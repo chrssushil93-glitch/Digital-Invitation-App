@@ -43,6 +43,7 @@ After that, more admins can be added from Settings → Admins. People who are no
 | `components/` | Editor, live preview with watermark, pay button, share card, header |
 | `lib/` | Designs and prices, translations, Supabase clients, Razorpay helpers |
 | `public/brand/logo.svg` | The logo tiled over unpaid previews. Replace it with your own |
+| `public/models/pooja-door/` | The 3D pooja door that opens every invitation (`components/DoorReveal.tsx`) |
 | `supabase/setup.sql` | The whole database: tables, row level security, guest and payment functions |
 | `prototype/nimantran.html` | The original single-file concept page, kept for reference |
 
@@ -112,8 +113,9 @@ Upload it in `/admin` → Settings → Logo. It is used in the header and as the
 
 More designs and languages, discount codes, refunds issued from the admin (today: refund in Razorpay, then record it), the Monday email report, video and PDF export, and rate limiting on the guest endpoints.
 
-## 3D model credits (CC BY 4.0)
-- Old wooden Door by Ellie3D (Sketchfab)
-- 700511 Classic Osgona chandelier by LIGHTSTAR GROUP (Sketchfab)
+## 3D models
+
+- The opening door is the carved pooja door from `source-assets/models/PoojaDoor.blend`, shipped as `public/models/pooja-door/PoojaDoor.glb` (1.5 MB). To rebuild it after editing in Blender, see `source-assets/tools/pooja-door/README.md`.
+- 700511 Classic Osgona chandelier by LIGHTSTAR GROUP (Sketchfab), CC BY 4.0.
 
 Original uploads live in `source-assets/`; only optimised copies ship from `public/`.
