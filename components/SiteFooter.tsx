@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo";
 import DoorCredit from "@/components/DoorCredit";
 import Icon from "@/components/Icon";
 import InstallApp from "@/components/InstallApp";
@@ -18,7 +19,7 @@ export default async function SiteFooter() {
       <footer className="bigfoot">
         <div className="footgrid">
           <div className="footbrand">
-            <Link className="logo" href="/">{s.siteName}</Link>
+            <Link className="logo" href="/" aria-label={`${s.siteName} home`}><BrandLogo s={s} size="foot" /></Link>
             <p className="note">Animated invitations in English, Hindi and Marathi. One link for every guest, with replies you can count.</p>
           </div>
           <nav aria-labelledby="fc-h">

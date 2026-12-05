@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdminNav from "@/components/admin/AdminNav";
 import { adminCall, requireAdmin } from "@/lib/admin";
+import { Monogram } from "@/components/BrandLogo";
 import { getSettings, logoUrl } from "@/lib/settings";
 import { signOut } from "@/app/studio/actions";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -22,7 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <img className="logoimg" src={logoUrl(s)} alt={s.siteName} />
           ) : (
             <>
-              <span className="logomark" aria-hidden="true">{s.siteName.slice(0, 1)}</span>
+              <Monogram />
               <span className="hide-sm">{s.siteName}</span>
             </>
           )}

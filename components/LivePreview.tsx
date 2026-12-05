@@ -12,7 +12,7 @@ import { G } from "@/lib/i18n";
  * is not a usable invitation.
  */
 export default function LivePreview({
-  watermark = true, logo = "/brand/logo.svg", prices = {}, freeAll = false,
+  watermark = true, logo = "/brand/watermark.svg", prices = {}, freeAll = false,
 }: {
   watermark?: boolean; logo?: string; prices?: Record<string, number>; freeAll?: boolean;
 }) {

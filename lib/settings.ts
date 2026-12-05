@@ -138,6 +138,11 @@ export function logoUrl(s: SiteSettings): string {
   return s.logoVersion ? `/api/brand/logo?v=${s.logoVersion}` : "/brand/logo.svg";
 }
 
+/** The watermark tile on unpaid previews: an uploaded logo, or the built-in one with room around it. */
+export function watermarkUrl(s: SiteSettings): string {
+  return s.logoVersion ? logoUrl(s) : "/brand/watermark.svg";
+}
+
 export function formatPrice(s: SiteSettings, design: string): string {
   return isFree(s, design) ? "Free" : `₹${priceOf(s, design).toLocaleString("en-IN")}`;
 }

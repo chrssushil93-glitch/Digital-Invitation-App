@@ -29,7 +29,7 @@ export default async function HowItWorks() {
           <p className="lead">No printing, no app for your guests and no chasing people for an answer. Here is everything that happens, step by step.</p>
         </section>
 
-        <ol className="steps" aria-label="Steps">
+        <ol className="guidesteps" aria-label="Steps">
           <li>
             <span className="hownum">1</span>
             <div><h2 className="h3">Pick a design</h2>

@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbf6f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16080b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#151110" media="(prefers-color-scheme: dark)">
 <title>You are offline</title>
 <style>
-  :root{--bg:#fbf6f1;--fg:#2a1216;--muted:#6e5558;--maroon:#6b1428;--on:#fbefe0;color-scheme:light}
-  @media (prefers-color-scheme: dark){:root{--bg:#16080b;--fg:#f6e9dc;--muted:#c3a9a3;--maroon:#8f2038;color-scheme:dark}}
+  :root{--bg:#fbf6f1;--fg:#2a1519;--muted:#6c5557;--maroon:#5e202b;--on:#dfbd7f;color-scheme:light}
+  @media (prefers-color-scheme: dark){:root{--bg:#151110;--fg:#f3e8da;--muted:#bcab9c;color-scheme:dark}}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
   body{background:var(--bg);color:var(--fg);font:17px/1.6 "Hind",system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;
     padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
   main{max-width:24rem;text-align:center;display:grid;gap:1rem;justify-items:center}
-  img{width:88px;height:88px;border-radius:22px}
+  img{width:88px;height:88px}
   h1{font-family:"Rozha One",Georgia,serif;font-weight:400;font-size:2rem;line-height:1.15;margin:0}
   p{margin:0;color:var(--muted)}
-  button{font:inherit;font-weight:600;min-height:48px;padding:.7rem 1.6rem;border-radius:999px;border:0;background:var(--maroon);color:var(--on);cursor:pointer}
-  button:focus-visible{outline:3px solid #b8862b;outline-offset:3px}
+  button{font:inherit;font-weight:600;min-height:48px;padding:.7rem 1.6rem;border-radius:999px;border:1.5px solid var(--maroon);background:var(--maroon);color:var(--on);
+    box-shadow:inset 0 0 0 1px rgba(193,150,81,.42);cursor:pointer}
+  button:focus-visible{outline:3px solid #c19651;outline-offset:3px}
 </style>
 </head>
 <body>

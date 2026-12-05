@@ -15,8 +15,9 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#fbf6f1",
-    theme_color: "#fbf6f1",
+    // The phone's splash screen while the app starts: the logo's dark card, which the logo intro then continues.
+    background_color: "#151110",
+    theme_color: "#151110",
     categories: ["lifestyle", "social"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

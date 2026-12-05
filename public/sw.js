@@ -3,7 +3,7 @@
  * connection: then it shows the offline page. Everything else goes straight to the network,
  * so hosts and guests always see the current invitation.
  */
-const CACHE = "nm-offline-v1";
+const CACHE = "nm-offline-v2";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (event) => {

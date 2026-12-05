@@ -27,7 +27,7 @@ export default async function Home() {
       <main>
         <section className="hero">
           <div className="herotext">
-            <p className="eyebrow">Animated invitations · हिन्दी · English · मराठी</p>
+            <p className="eyebrow">Animated invitations in हिन्दी, English and मराठी</p>
             <h1>{s.heroTitle}</h1>
             <p className="lead">{s.heroText}</p>
             <div className="row herobtns">
@@ -35,7 +35,7 @@ export default async function Home() {
               <Link className="btn ghost big wideonly-sm" href="/categories">Browse categories</Link>
             </div>
             <p className="note trust">
-              {freeAll ? "Free to design, preview and publish" : `Free to design and preview · pay from ₹${from.toLocaleString("en-IN")} only when you publish`}
+              {freeAll ? "Free to design, preview and publish." : `Free to design and preview. Pay from ₹${from.toLocaleString("en-IN")} only when you publish.`}
             </p>
             {/* Phones: the categories as a row of icons, right under the button and its note (the section below is for wider screens). */}
             <nav className="herocats" aria-label="Categories">

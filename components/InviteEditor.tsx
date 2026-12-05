@@ -5,7 +5,7 @@ import SaveBar from "@/components/SaveBar";
 import { artSvg, categoryOf, designBy } from "@/lib/designs";
 import OccasionOptions from "@/components/OccasionOptions";
 import FontPicker from "@/components/FontPicker";
-import { logoUrl, priceMap, visibleDesigns, type SiteSettings } from "@/lib/settings";
+import { priceMap, visibleDesigns, watermarkUrl, type SiteSettings } from "@/lib/settings";
 import { saveAndPay, saveDraft } from "@/app/studio/actions";
 
 export type EditorValues = {
@@ -75,7 +75,7 @@ export default function InviteEditor({
         >
         <div className="edmain">
           <div className="edpreview">
-            <LivePreview watermark={!published && settings.watermark} logo={logoUrl(settings)} prices={prices} freeAll={freeAll} />
+            <LivePreview watermark={!published && settings.watermark} logo={watermarkUrl(settings)} prices={prices} freeAll={freeAll} />
           </div>
           <div className="edtools">
             <CardTools />
