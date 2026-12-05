@@ -302,7 +302,7 @@ export function artSvg(d: Design, opts: { noName?: boolean; crop?: boolean } = {
   }
   const label = opts.noName
     ? ""
-    : `<text x="150" y="310" text-anchor="middle" font-family="Rozha One,Georgia,serif" font-size="24" fill="${d.b}">${d.n}</text>` +
+    : `<text x="150" y="310" text-anchor="middle" style="font-family:var(--legacy-display,Georgia,serif)" font-size="24" fill="${d.b}">${d.n}</text>` +
       `<line x1="110" y1="330" x2="190" y2="330" stroke="${d.b}" stroke-width="1.2"/>`;
   const viewBox = opts.crop ? "20 40 260 230" : "0 0 300 400";
   return (

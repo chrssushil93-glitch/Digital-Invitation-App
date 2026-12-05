@@ -87,7 +87,7 @@ export default function FontPicker({ formId, initialFont, initialLang, initialNa
       <div className="fontstrip" role="radiogroup" aria-labelledby="font-l">
         <label className="fopt">
           <input type="radio" name="font" value="" defaultChecked={!fontFor(initialLang, initialFont)} />
-          <span className="fsample" style={{ fontFamily: "var(--display)" }}>{sample}</span>
+          <span className="fsample" style={{ fontFamily: "var(--legacy-display)" }}>{sample}</span>
           <span className="fname">As designed</span>
           <span className="ffam">The template&apos;s own font</span>
         </label>

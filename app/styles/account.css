@@ -1,0 +1,13 @@
+/* ==========================================================================
+   Sign in
+   ========================================================================== */
+.authpage{display:grid;place-items:start center;padding-block:1rem 3rem}
+.authcard{width:100%;max-width:440px}
+.authtitle{font-size:clamp(1.7rem,5vw,2.1rem);margin-bottom:1rem}
+.pwrow{position:relative}
+.pwrow input{padding-right:4.4rem}
+.pwtoggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent-ink);font-weight:600;font-size:.85rem;padding:.4rem .6rem;cursor:pointer}
+.authmsg{margin-top:.8rem;min-height:1.5rem;font-size:.92rem}
+.authswitch{border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem;display:grid;gap:.5rem;font-size:.92rem;color:var(--muted)}
+.authwait{display:grid;justify-items:center;gap:1rem;padding-top:5rem;color:var(--muted)}
+

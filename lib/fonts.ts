@@ -44,8 +44,8 @@ export function fontsFor(lang: Lang): FontOption[] {
 /** CSS font-family value, with fallbacks that can still draw the names. */
 export function fontStack(f: FontOption): string {
   return f.langs.includes("en")
-    ? `"${f.family}", "Rozha One", Georgia, serif`
-    : `"${f.family}", "Rozha One", "Noto Serif Devanagari", serif`;
+    ? `"${f.family}", var(--f-rozha), "Rozha One", Georgia, serif`
+    : `"${f.family}", var(--f-rozha), "Rozha One", "Noto Serif Devanagari", serif`;
 }
 
 export function fontCssUrl(f: FontOption): string {

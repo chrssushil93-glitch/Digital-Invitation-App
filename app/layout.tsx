@@ -1,10 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import { DM_Sans, Hind, Playfair_Display, Rozha_One, Tiro_Devanagari_Hindi } from "next/font/google";
+// The design system, in cascade order: tokens, base, shared components, the app shell, then each area's own rules.
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/components.css";
+import "./styles/shell.css";
+import "./styles/marketing.css";
+import "./styles/account.css";
+import "./styles/studio.css";
+import "./styles/invite.css";
+import "./styles/admin.css";
+import "./styles/intro.css";
 import AppIntro from "@/components/AppIntro";
 import AuthHashHandler from "@/components/AuthHashHandler";
 import { BrandSprite, isNimantran } from "@/components/BrandLogo";
 import PwaSetup from "@/components/PwaSetup";
 import { getSettings } from "@/lib/settings";
+
+// Fonts are served from this site (no request to Google from a guest's phone) and swap in without a layout jump.
+// The app speaks Playfair Display (headings) and DM Sans (everything else); Devanagari text falls through to
+// Tiro Devanagari Hindi and Hind. Rozha One draws the names on invitations made with the original designs.
+// Only the two Latin faces are preloaded; the others download when a page first uses one of their letters.
+const sans = DM_Sans({ subsets: ["latin", "latin-ext"], axes: ["opsz"], variable: "--f-dmsans", display: "swap" });
+const serif = Playfair_Display({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--f-playfair", display: "swap" });
+const serifDeva = Tiro_Devanagari_Hindi({ weight: "400", subsets: ["devanagari"], variable: "--f-tiro", display: "swap", preload: false });
+const sansDeva = Hind({ weight: ["400", "500", "600"], subsets: ["devanagari", "latin"], variable: "--f-hind", display: "swap", preload: false });
+const legacy = Rozha_One({ weight: "400", subsets: ["devanagari", "latin"], variable: "--f-rozha", display: "swap", preload: false });
+const fontVars = [sans, serif, serifDeva, sansDeva, legacy].map((f) => f.variable).join(" ");
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
@@ -23,8 +45,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf6f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#151110" },
+    { media: "(prefers-color-scheme: light)", color: "#faf9f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#191817" },
   ],
 };
 
@@ -32,7 +54,7 @@ export const viewport: Viewport = {
 // gives the browser's bars the colour of what is on screen (the intro, or the chosen theme), and keeps the
 // browser's "install app" offer for the install button (lib/pwa.ts) in case it arrives before the page is interactive.
 const HEAD_SCRIPT = `try{var t=localStorage.getItem("nm-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
-window.__nmTc=function(){var d=document.documentElement,t=d.dataset.theme;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){if(m.dataset.c==null)m.dataset.c=m.getAttribute("content")||"";m.setAttribute("content",d.dataset.intro||t==="dark"?"#151110":t==="light"?"#fbf6f1":m.dataset.c)})};
+window.__nmTc=function(){var d=document.documentElement,t=d.dataset.theme;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){if(m.dataset.c==null)m.dataset.c=m.getAttribute("content")||"";m.setAttribute("content",d.dataset.intro?"#151110":t==="dark"?"#191817":t==="light"?"#faf9f6":m.dataset.c)})};
 document.addEventListener("DOMContentLoaded",window.__nmTc);
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__nmBip=e;window.dispatchEvent(new Event("nm-bip"))});`;
 
@@ -52,15 +74,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const intro = !s.logoVersion;
   return (
     // The head script sets data-theme on <html> before React loads, so React must not object to it.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={fontVars} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: intro ? HEAD_SCRIPT + "\n" + INTRO_SCRIPT : HEAD_SCRIPT }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Rozha+One&display=swap"
-        />
       </head>
       <body>
         <BrandSprite />

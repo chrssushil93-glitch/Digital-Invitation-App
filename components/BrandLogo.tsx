@@ -33,7 +33,7 @@ export function WordmarkLetters() {
 /** The monogram: a gold न on a maroon plate. Decorative; the link or text around it names it. */
 export function Monogram({ className }: { className?: string }) {
   return (
-    <svg className={className ? `mono ${className}` : "mono"} viewBox={VIEWBOX.mark} aria-hidden="true" focusable="false">
+    <svg className={className ? `monogram ${className}` : "monogram"} viewBox={VIEWBOX.mark} aria-hidden="true" focusable="false">
       <use href="#nm-plate" fill={BRAND.maroon} />
       <use href="#nm-glyph" fill={BRAND.gold} />
     </svg>
