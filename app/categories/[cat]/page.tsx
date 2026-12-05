@@ -5,6 +5,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import DesignGallery from "@/components/DesignGallery";
 import CategoryTiles from "@/components/CategoryTiles";
+import { CatMark } from "@/components/Icon";
 import { categories, categoryArt, categoryBy, categoryOf } from "@/lib/designs";
 import { getSettings, priceMap, visibleDesigns } from "@/lib/settings";
 
@@ -34,7 +35,10 @@ export default async function CategoryPage({ params }: { params: { cat: string }
         <section className="catband" style={{ "--ca": c.a, "--cb": c.b } as React.CSSProperties} aria-labelledby="cat-h">
           <div>
             <p className="crumbs"><Link href="/categories">Categories</Link> / {c.name}</p>
-            <h1 id="cat-h">{c.title}</h1>
+            <div className="cattitle">
+              <CatMark id={c.id} a={c.a} b={c.b} />
+              <h1 id="cat-h">{c.title}</h1>
+            </div>
             <p className="lead">{c.blurb}</p>
             {first && (
               <Link className="btn big catbtn" href={`/create?d=${encodeURIComponent(first.n)}`}>Create a {c.name.toLowerCase()} invitation</Link>
@@ -71,7 +75,7 @@ export default async function CategoryPage({ params }: { params: { cat: string }
 
         <section className="block" aria-labelledby="more-h">
           <h2 id="more-h" style={{ marginBottom: "1.2rem" }}>Celebrating something else?</h2>
-          <CategoryTiles offered={offered} only={categories.filter((x) => x.id !== c.id).map((x) => x.id)} compact headingLevel={3} />
+          <CategoryTiles offered={offered} only={categories.filter((x) => x.id !== c.id).map((x) => x.id)} compact headingLevel={3} phone="row" />
         </section>
       </main>
       <SiteFooter />

@@ -2,9 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SupportLine from "@/components/SupportLine";
+import TabBar from "@/components/TabBar";
 import { currentAccount } from "@/lib/auth";
 
-/** Signed-in frame for the host studio. Sends signed-out visitors to the login page. */
+/**
+ * Signed-in frame for the host studio. Sends signed-out visitors to the login page.
+ * The invitation list shows the phone tab bar; an invitation's own page (`back`) has the editor's save bar instead.
+ */
 export default async function StudioShell({ back = false, children }: { back?: boolean; children: React.ReactNode }) {
   const acct = await currentAccount();
   if (!acct) redirect("/login");
@@ -22,6 +26,7 @@ export default async function StudioShell({ back = false, children }: { back?: b
         )}
         {children}
       </main>
+      {!back && <TabBar account={{ email: acct.email, admin: acct.admin }} />}
     </div>
   );
 }

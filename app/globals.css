@@ -9,15 +9,18 @@
   --display:"Rozha One","Noto Serif Devanagari",Georgia,serif;
   --body:"Hind","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",sans-serif;
   --gutter:max(16px,env(safe-area-inset-left,0px));
+  --mkring:none;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#16080b; --surface:#220d12; --sunk:#1b0a0e; --fg:#f6e9dc; --muted:#c3a9a3; --line:#432127;
   --maroon:#8f2038; --maroon-deep:#3a0a16; --gold:#d9ac55; --ok:#5fc08a; --ok-bg:#12291c; --warn:#e0a24a; --warn-bg:#2d2010;
-  --bad:#e07a7a; --bad-bg:#2e1214; --accent-ink:var(--gold); --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}}
+  --bad:#e07a7a; --bad-bg:#2e1214; --accent-ink:var(--gold); --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark;
+  --mkring:inset 0 0 0 1px rgba(255,236,220,.16)}}
 :root[data-theme="dark"]{
   --bg:#16080b; --surface:#220d12; --sunk:#1b0a0e; --fg:#f6e9dc; --muted:#c3a9a3; --line:#432127;
   --maroon:#8f2038; --maroon-deep:#3a0a16; --gold:#d9ac55; --ok:#5fc08a; --ok-bg:#12291c; --warn:#e0a24a; --warn-bg:#2d2010;
-  --bad:#e07a7a; --bad-bg:#2e1214; --accent-ink:var(--gold); --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}
+  --bad:#e07a7a; --bad-bg:#2e1214; --accent-ink:var(--gold); --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark;
+  --mkring:inset 0 0 0 1px rgba(255,236,220,.16)}
 :root[data-theme="light"]{color-scheme:light}
 
 /* ============================================================ base */
@@ -102,8 +105,11 @@ section.block{padding-block:clamp(2.2rem,6vw,3.5rem);border-top:1px solid var(--
 .how p{color:var(--muted);font-size:.98rem;margin-top:.3rem}
 .hownum{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--maroon);color:var(--on-maroon);font-weight:700;margin-bottom:.7rem}
 .chips{display:flex;gap:.5rem;overflow-x:auto;padding:2px 2px 10px;margin-bottom:.8rem;scrollbar-width:thin}
-.chips button{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:.4rem 1rem;font-weight:500;cursor:pointer;min-height:40px}
+.chips button{flex:none;display:inline-flex;align-items:center;gap:.45rem;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);
+  border-radius:999px;padding:.4rem 1rem .4rem .8rem;font-weight:500;cursor:pointer;min-height:40px}
+.chips .ic{width:1.15em;height:1.15em;color:var(--accent-ink)}
 .chips button[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:var(--on-maroon)}
+.chips button[aria-pressed="true"] .ic{color:inherit}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,44vw),1fr));gap:clamp(.8rem,2vw,1.3rem)}
 .art{display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .art svg{width:100%;height:100%;display:block}
@@ -649,7 +655,9 @@ input[type=tel],input[type=search]{width:100%;min-height:46px;padding:.6rem .8re
 .droppop a:hover{background:var(--sunk)}
 .droppop a[aria-current="page"],.menupop a[aria-current="page"]{color:var(--accent-ink);background:var(--sunk)}
 .droppop .dropall{border-top:1px solid var(--line);margin-top:.35rem;padding-top:.6rem;border-radius:0 0 10px 10px;color:var(--muted);font-weight:500}
-.dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--line)}
+.allmark{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;background:var(--sunk);color:var(--accent-ink)}
+.allmark .ic{width:62%;height:62%}
+.menulinks .ic{width:20px;height:20px;color:var(--accent-ink)}
 .navacts{display:flex;align-items:center;gap:.5rem;margin-left:auto;white-space:nowrap}
 .navmenu summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);
   background:var(--surface);color:var(--fg);cursor:pointer}
@@ -694,17 +702,37 @@ input[type=tel],input[type=search]{width:100%;min-height:46px;padding:.6rem .8re
 .catart{width:min(300px,72%);justify-self:center}
 .catart svg{display:block;width:100%;height:auto}
 @media (min-width:860px){.catband{grid-template-columns:1.35fr .65fr}.catart{width:100%}}
-.cattiles{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
-.cattile{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:.8rem;align-items:center;padding:1.3rem 1.2rem 1.3rem 1.4rem;border-radius:22px;
-  background:var(--ca);color:var(--cb);text-decoration:none;min-height:150px;transition:transform .2s}
+.cattitle{display:grid;gap:.9rem;justify-items:start}
+.catband .catmark{--mk:58px;display:none}
+.cattiles{display:grid;gap:1rem;grid-template-columns:repeat(6,minmax(0,1fr))}
+.cattile{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"mark chev" "text text";align-content:start;
+  align-items:start;gap:1rem .6rem;padding:1.3rem 1.3rem 1.25rem;border-radius:22px;background:var(--ca);color:var(--cb);text-decoration:none;
+  min-height:150px;transition:transform .2s}
 .cattile:hover{transform:translateY(-3px)}
-.cattile h2,.cattile h3{font-size:1.65rem}
-.cattile p{font-size:.95rem;opacity:.9;margin-top:.35rem}
-.cattile .count{display:block;font-weight:600;margin-top:.7rem;font-size:.92rem}
-.cattile svg{display:block;width:92px;height:92px}
-.cattiles.compact .cattile{min-height:0;padding:1rem 1rem 1rem 1.2rem;grid-template-columns:minmax(0,1fr) 64px}
-.cattiles.compact .cattile svg{width:64px;height:64px}
-.cattiles.compact p{display:none}
+.cattile .catmark{grid-area:mark;--mk:54px}
+.cattile .chev{grid-area:chev;width:22px;height:22px;opacity:.75;transition:transform .2s}
+.cattile:hover .chev{transform:translateX(3px)}
+.cattext{grid-area:text;display:block;min-width:0}
+.cattile .catname{display:block;font-family:var(--display);font-weight:400;font-size:1.55rem;line-height:1.15}
+.cattile p{font-size:.93rem;opacity:.9;margin-top:.35rem}
+.cattile .count{display:block;font-weight:600;margin-top:.7rem;font-size:.9rem}
+@media (min-width:640px) and (max-width:1099px){
+  .cattiles[data-n="5"] .cattile:nth-child(-n+2),.cattiles[data-n="4"] .cattile,.cattiles[data-n="2"] .cattile{grid-column:span 3}
+  .cattiles[data-n="1"] .cattile{grid-column:1/-1}
+}
+@media (min-width:1100px){
+  .cattiles{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+  .cattile{grid-column:auto}
+}
+@media (min-width:640px){
+  /* compact: the name and count beside the seal */
+  .cattiles.compact .cattile{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"mark text chev";align-items:center;min-height:0;
+    padding:1rem 1.1rem;gap:.9rem}
+  .cattiles.compact .catmark{--mk:46px}
+  .cattiles.compact .catname{font-size:1.3rem}
+  .cattiles.compact p{display:none}
+  .cattiles.compact .count{margin-top:.15rem}
+}
 .sectionhead{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.2rem}
 .sectionhead p{max-width:40rem}
 
@@ -853,3 +881,112 @@ input[type=tel],input[type=search]{width:100%;min-height:46px;padding:.6rem .8re
   :root:not([data-theme="light"]) .themetog .sun{display:block}
   :root:not([data-theme="light"]) .themetog .moon{display:none}
 }
+
+/* ============================================================ icons */
+.ic{display:block;flex:none;width:1.25em;height:1.25em}
+/* A category's seal: its icon in its two colours (components/Icon.tsx). */
+.catmark{--mk:44px;display:grid;place-items:center;flex:none;width:var(--mk);height:var(--mk);border-radius:50%;
+  background:var(--ca);color:var(--cb);box-shadow:var(--mkring)}
+.catmark .ic{width:58%;height:58%}
+.catmark.sm{--mk:30px}
+.catmark.sm .ic{width:64%;height:64%}
+/* On the category's own colour the seal flips, with a thin ring around it. */
+.cattile .catmark,.catband .catmark{background:var(--cb);color:var(--ca);
+  box-shadow:0 0 0 3px var(--ca),0 0 0 4.5px color-mix(in srgb,var(--cb) 55%,transparent)}
+.footcats a{display:inline-flex;align-items:center;gap:.55rem}
+.footcats .ic{width:18px;height:18px;color:var(--gold)}
+.footlink{background:none;border:0;padding:0;color:var(--muted);font:inherit;text-align:left;cursor:pointer}
+.footlink:hover{color:var(--accent-ink);text-decoration:underline}
+.installhint{margin-top:.3rem}
+.herocats{display:none}
+
+/* ============================================================ phones: app layout */
+.tabbar,.tabspace{display:none}
+@media (max-width:639px){
+  /* home: the categories as a row of icons under the main button */
+  .herocats{display:block;margin-top:1.7rem}
+  .catsblock{display:none}
+  .wideonly-sm{display:none!important}
+  .herobtns .btn{flex:1 1 100%}
+
+  /* category list: full-width rows */
+  .cattiles.ph-list{grid-template-columns:minmax(0,1fr);gap:.7rem}
+  .ph-list .cattile{grid-column:auto;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"mark text chev";align-items:center;
+    gap:.9rem;padding:1rem 1rem 1rem 1.1rem;min-height:0;border-radius:20px}
+  .ph-list .catmark{--mk:50px}
+  .ph-list .catname{font-size:1.35rem}
+  .ph-list p{font-size:.88rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ph-list .count{margin-top:.35rem;font-size:.85rem}
+  .ph-list .chev{align-self:center}
+
+  /* category row: round icons with their names, like an app's category bar */
+  .cattiles.ph-row{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.35rem}
+  .ph-row .cattile{grid-column:auto;display:flex;flex-direction:column;align-items:center;gap:.45rem;padding:.25rem 0;min-height:0;
+    background:none;color:var(--fg);border-radius:14px;text-align:center}
+  .ph-row .cattile:hover{transform:none}
+  .ph-row .cattile:focus-visible{outline-color:var(--gold)}
+  .ph-row .catmark{--mk:min(58px,14.5vw);background:var(--ca);color:var(--cb);box-shadow:var(--mkring);transition:transform .15s}
+  .ph-row .cattile:active .catmark{transform:scale(.93)}
+  .ph-row .catname{font-family:var(--body);font-size:.78rem;font-weight:600;line-height:1.2;white-space:nowrap}
+  .ph-row p,.ph-row .count,.ph-row .chev{display:none}
+
+  /* category page: the seal above the title instead of the big drawing */
+  .catband{border-radius:22px;padding:1.4rem 1.25rem 1.5rem}
+  .catband .catmark{display:grid}
+  .catart{display:none}
+  .catband .btn.catbtn{width:100%}
+
+  /* designs: filters run to the screen's edges; a tap on the card opens it */
+  .chips{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .tcard .tuse{display:none}
+
+  /* the tab bar */
+  .tabspace{display:block;height:calc(66px + env(safe-area-inset-bottom,0px))}
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:60;left:0;right:0;bottom:0;
+    padding:5px max(6px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px));
+    background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(60,10,20,.06)}
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:0;border:0;background:none;
+    color:var(--muted);font:inherit;font-size:.7rem;font-weight:600;line-height:1.1;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tabico{display:grid;place-items:center;width:54px;height:30px;border-radius:999px;transition:background .15s,transform .1s}
+  .tabico .ic{width:23px;height:23px}
+  .tab[aria-current="page"]{color:var(--accent-ink)}
+  .tab[aria-current="page"] .tabico{background:var(--sunk);background:color-mix(in srgb,var(--accent-ink) 13%,transparent)}
+  .tab:active .tabico{transform:scale(.94)}
+  .tab:focus-visible{outline-offset:-3px;border-radius:14px}
+  .tabcreate{color:var(--fg)}
+  .tabcreate .tabico,.tabcreate[aria-current="page"] .tabico{width:48px;height:48px;margin-top:-22px;background:var(--maroon);color:var(--on-maroon);
+    box-shadow:0 0 0 4px var(--surface),0 6px 14px rgba(107,20,40,.32)}
+  .tabcreate .ic{width:26px;height:26px;stroke-width:2.1}
+  .tablabel{white-space:nowrap}
+  /* The bar replaces the header's menu button and its main button. */
+  body:has(.tabbar) .sitehead .navmenu,body:has(.tabbar) .sitehead .navacts > .btn{display:none}
+}
+@media (max-width:639px) and (prefers-reduced-motion:reduce){.tabico,.ph-row .catmark{transition:none}}
+
+/* the "More" sheet (opened from the tab bar) */
+.sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;max-height:min(86svh,660px);padding:0;border:0;
+  border-radius:22px 22px 0 0;background:var(--surface);color:var(--fg);box-shadow:0 -10px 40px rgba(20,4,8,.25);overflow:auto;overscroll-behavior:contain}
+.sheet::backdrop{background:rgba(20,6,9,.5)}
+.sheet[open]{animation:sheetup .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.sheet[open]{animation:none}}
+.sheetbody{display:grid;gap:.8rem;padding:.9rem 1rem calc(1.1rem + env(safe-area-inset-bottom,0px))}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-left:.4rem}
+.sheetx{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.sheetx .ic{width:20px;height:20px}
+.sheetlinks{list-style:none;margin:0;padding:0;display:grid}
+.sheetlinks li + li{border-top:1px solid var(--line)}
+.sheetrow{display:flex;align-items:center;gap:.9rem;width:100%;min-height:54px;padding:.5rem .4rem;border:0;border-radius:12px;background:none;
+  color:var(--fg);font:inherit;font-weight:600;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sheetrow:active{background:var(--sunk)}
+.sheetrow > span{flex:1;min-width:0;display:grid}
+.sheetrow small{font-weight:400;font-size:.82rem;color:var(--muted)}
+.sheetrow .ic{width:22px;height:22px;color:var(--accent-ink)}
+.sheetrow .chev{width:18px;height:18px;color:var(--muted)}
+.sheetrow[aria-current="page"]{color:var(--accent-ink)}
+.installrow{background:var(--sunk);border-radius:14px;padding:.1rem .4rem}
+.installrow .installhint{font-size:.9rem;color:var(--muted);margin:0;padding:0 .4rem .7rem 2.75rem}
+.sheetacct{display:grid;gap:.3rem;border-top:1px solid var(--line);padding-top:.8rem}
+.sheetacct .note{padding-inline:.4rem}
+.sheetacct .note b{color:var(--fg);overflow-wrap:anywhere}

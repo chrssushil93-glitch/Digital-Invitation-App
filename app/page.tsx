@@ -30,13 +30,17 @@ export default async function Home() {
             <p className="eyebrow">Animated invitations · हिन्दी · English · मराठी</p>
             <h1>{s.heroTitle}</h1>
             <p className="lead">{s.heroText}</p>
-            <div className="row">
+            <div className="row herobtns">
               <Link className="btn big" href="/create">Create an invitation</Link>
-              <Link className="btn ghost big" href="/categories">Browse categories</Link>
+              <Link className="btn ghost big wideonly-sm" href="/categories">Browse categories</Link>
             </div>
             <p className="note trust">
               {freeAll ? "Free to design, preview and publish" : `Free to design and preview · pay from ₹${from.toLocaleString("en-IN")} only when you publish`}
             </p>
+            {/* Phones: the categories as a row of icons, right under the button and its note (the section below is for wider screens). */}
+            <nav className="herocats" aria-label="Categories">
+              <CategoryTiles offered={offered} headingLevel="none" phone="row" />
+            </nav>
           </div>
           <div className="heroart">
             <DoorReveal hint="Tap to open" replayLabel="Replay the doors" autoOpenMs={2600}>
@@ -46,7 +50,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="block" aria-labelledby="cats-h">
+        <section className="block catsblock" aria-labelledby="cats-h">
           <div className="sectionhead">
             <h2 id="cats-h">What are we celebrating?</h2>
             <Link className="linkbtn" href="/categories">All categories</Link>

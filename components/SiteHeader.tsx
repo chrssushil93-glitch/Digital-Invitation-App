@@ -28,7 +28,7 @@ export default async function SiteHeader({ minimal = false }: { minimal?: boolea
           <ThemeToggle />
         ) : (
           <MainNav
-            categories={categories.map((c) => ({ id: c.id, name: c.name, color: c.a }))}
+            categories={categories.map((c) => ({ id: c.id, name: c.name, a: c.a, b: c.b }))}
             account={acct ? { email: acct.email, admin: acct.admin } : null}
           />
         )}

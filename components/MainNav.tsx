@@ -3,21 +3,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { signOut } from "@/app/studio/actions";
+import Icon, { CatMark } from "@/components/Icon";
 import ThemeToggle from "@/components/ThemeToggle";
+import type { CategoryId } from "@/lib/designs";
+import { PAGES } from "@/lib/nav";
 
-type NavCategory = { id: string; name: string; color: string };
+type NavCategory = { id: CategoryId; name: string; a: string; b: string };
 type NavAccount = { email: string; admin: boolean } | null;
-
-const PAGES = [
-  { href: "/how-it-works", label: "How it works" },
-  { href: "/reviews", label: "Reviews" },
-  { href: "/about", label: "About us" },
-  { href: "/contact", label: "Contact" },
-];
 
 /**
  * The site's main menu. Wide screens: a Categories drop-down and page links inline.
- * Phones and tablets: one Menu button that opens everything, including the account links.
+ * Tablets (and phones on pages without the tab bar): one Menu button that opens everything, including the
+ * account links. Phones with the tab bar (components/TabBar.tsx) hide that button and use the bar instead.
  * Open menus close on navigation, on Escape and on a click outside them.
  */
 export default function MainNav({ categories, account }: { categories: NavCategory[]; account: NavAccount }) {
@@ -65,7 +62,7 @@ export default function MainNav({ categories, account }: { categories: NavCatego
                 {categories.map((c) => (
                   <li key={c.id}>
                     <Link href={`/categories/${c.id}`} aria-current={here(`/categories/${c.id}`)}>
-                      <span className="dot" style={{ background: c.color }} aria-hidden="true" />{c.name}
+                      <CatMark id={c.id} a={c.a} b={c.b} className="sm" />{c.name}
                     </Link>
                   </li>
                 ))}
@@ -113,15 +110,15 @@ export default function MainNav({ categories, account }: { categories: NavCatego
               {categories.map((c) => (
                 <li key={c.id}>
                   <Link href={`/categories/${c.id}`} aria-current={here(`/categories/${c.id}`)}>
-                    <span className="dot" style={{ background: c.color }} aria-hidden="true" />{c.name}
+                    <CatMark id={c.id} a={c.a} b={c.b} className="sm" />{c.name}
                   </Link>
                 </li>
               ))}
-              <li><Link href="/categories" aria-current={path === "/categories" ? "page" : undefined}>All categories</Link></li>
+              <li><Link href="/categories" aria-current={path === "/categories" ? "page" : undefined}><span className="allmark" aria-hidden="true"><Icon name="grid" /></span>All categories</Link></li>
             </ul>
             <ul className="menulinks">
               {PAGES.map((p) => (
-                <li key={p.href}><Link href={p.href} aria-current={here(p.href)}>{p.label}</Link></li>
+                <li key={p.href}><Link href={p.href} aria-current={here(p.href)}><Icon name={p.icon} />{p.label}</Link></li>
               ))}
             </ul>
             <div className="menuacct">

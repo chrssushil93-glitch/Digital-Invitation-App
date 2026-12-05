@@ -1,7 +1,15 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const KEY = "nm-theme";
+
+declare global {
+  interface Window {
+    /** Gives the browser's bars the chosen theme's colour (defined by the script in app/layout.tsx). */
+    __nmTc?: () => void;
+  }
+}
 
 /**
  * Light / dark switch for the top right of every header. With no choice saved the site follows
@@ -11,6 +19,12 @@ const KEY = "nm-theme";
  */
 export default function ThemeToggle() {
   const [dark, setDark] = useState(false);
+  const path = usePathname();
+
+  // A new page can bring fresh copies of the bar colour tags: colour them again.
+  useEffect(() => {
+    window.__nmTc?.();
+  }, [path]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -23,6 +37,7 @@ export default function ThemeToggle() {
       if (e.key !== KEY) return;
       if (e.newValue === "light" || e.newValue === "dark") document.documentElement.dataset.theme = e.newValue;
       else delete document.documentElement.dataset.theme;
+      window.__nmTc?.();
       read();
     };
     read();
@@ -37,6 +52,7 @@ export default function ThemeToggle() {
   const flip = () => {
     const next = dark ? "light" : "dark";
     document.documentElement.dataset.theme = next;
+    window.__nmTc?.();
     try {
       localStorage.setItem(KEY, next);
     } catch {

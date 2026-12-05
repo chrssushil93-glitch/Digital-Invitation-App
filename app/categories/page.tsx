@@ -24,7 +24,7 @@ export default async function Categories() {
             Pick what you are celebrating. Every design works in English, Hindi and Marathi, and every invitation opens with the same carved wooden door.
           </p>
         </section>
-        <CategoryTiles offered={offered} />
+        <CategoryTiles offered={offered} phone="list" />
         <section className="ctaband" style={{ marginTop: "3rem" }}>
           <h2>Not sure where to start? Try any design for free.</h2>
           <Link className="btn big light" href="/create">Open the editor</Link>
