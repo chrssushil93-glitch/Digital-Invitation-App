@@ -4,10 +4,21 @@ import { serverClient } from "@/lib/supabase/server";
 
 /** Where someone may be sent after signing in. Anything else falls back to the studio. */
 export function safeNext(v: string | null | undefined): string {
-  return v && /^\/(studio|create|admin|reviews)(\/[\w-]+)*$/.test(v) ? v : "/studio";
+  return v && /^\/(studio|create|admin|reviews|templates)(\/[\w-]+)*$/.test(v) ? v : "/studio";
 }
 
-export type Account = { userId: string; email: string; admin: boolean; blocked: boolean; reason: string };
+export type Account = {
+  userId: string;
+  email: string;
+  /** The name the host gave in Profile (or their Google name); empty until they add one. */
+  name: string;
+  /** How they signed up: "email" or "google". */
+  provider: string;
+  createdAt: string;
+  admin: boolean;
+  blocked: boolean;
+  reason: string;
+};
 
 /** The signed-in person, checked with Supabase, plus their standing. Once per request. */
 export const currentAccount = cache(async (): Promise<Account | null> => {
@@ -18,7 +29,18 @@ export const currentAccount = cache(async (): Promise<Account | null> => {
   // Before the admin part of supabase/setup.sql is run, my_account does not exist: treat as a regular host.
   const { data, error } = await sb.rpc("my_account");
   const a = (error ? null : data) as { admin?: boolean; blocked?: boolean; reason?: string | null } | null;
-  return { userId: user.id, email: user.email ?? "", admin: Boolean(a?.admin), blocked: Boolean(a?.blocked), reason: a?.reason ?? "" };
+  const meta = (user.user_metadata ?? {}) as { name?: unknown; full_name?: unknown };
+  const name = [meta.name, meta.full_name].find((v): v is string => typeof v === "string" && v.trim() !== "") ?? "";
+  return {
+    userId: user.id,
+    email: user.email ?? "",
+    name: name.trim().slice(0, 80),
+    provider: String((user.app_metadata as { provider?: unknown } | undefined)?.provider ?? "email"),
+    createdAt: user.created_at ?? "",
+    admin: Boolean(a?.admin),
+    blocked: Boolean(a?.blocked),
+    reason: a?.reason ?? "",
+  };
 });
 
 /** Cheap check for the header: is there a Supabase session cookie? (Pages that need the user verify it properly.) */
@@ -73,4 +95,20 @@ export async function authOptions(): Promise<AuthOptions> {
   } catch {
     return fallback;
   }
+}
+
+/** What the app calls the host: their name, else the part of their email before the @. */
+export function displayName(a: Pick<Account, "name" | "email">): string {
+  if (a.name) return a.name;
+  const local = a.email.split("@")[0] ?? "";
+  const word = local.split(/[._+-]/)[0] || local;
+  return word ? word.charAt(0).toUpperCase() + word.slice(1) : "there";
+}
+
+/** Up to two letters for the avatar. */
+export function initials(a: Pick<Account, "name" | "email">): string {
+  const src = a.name || a.email.split("@")[0] || "?";
+  const parts = src.trim().split(/[\s._+-]+/).filter(Boolean);
+  const two = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : src.slice(0, 1);
+  return two.toUpperCase();
 }

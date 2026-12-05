@@ -46,7 +46,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </header>
       <div className="adminbody">
         <AdminNav counts={counts} />
-        <main className="admincontent">{children}</main>
+        <main id="main" className="admincontent">{children}</main>
       </div>
     </div>
   );

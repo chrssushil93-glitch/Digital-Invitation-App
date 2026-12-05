@@ -49,6 +49,7 @@
 .tprice{font-size:.75rem;text-align:center;color:var(--gold-ink);font-weight:700}
 .edmain{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;align-items:start;min-width:0}
 .edpreview,.edtools{min-width:0;width:100%;max-width:360px;justify-self:center}
+.edtpl{min-width:0;width:100%}
 .livepv{display:grid;gap:.7rem}
 .pvhead{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
 .phone{border-radius:32px;padding:8px;background:#1d1214;box-shadow:0 18px 40px rgba(60,10,20,.25)}
@@ -94,11 +95,13 @@
   .publish{grid-template-columns:minmax(0,1fr) minmax(240px,320px);align-items:center}
 }
 @media (min-width:900px){
-  .edmain{grid-template-columns:minmax(280px,340px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:1.25rem 1.5rem}
-  .edpreview{grid-column:1;grid-row:1 / span 2;position:sticky;top:1rem;max-width:none}
-  .edpreview .phone{width:100%;max-width:max(250px,calc((100svh - 100px) * 9 / 16 + 16px));justify-self:center}
-  .edtools{grid-column:2;grid-row:1;max-width:none}
-  .edfields{grid-column:2;grid-row:2}
+  .edmain{grid-template-columns:minmax(280px,340px) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:1.25rem 1.5rem}
+  /* the card stays in view below the sticky site header while the right column scrolls */
+  .edpreview{grid-column:1;grid-row:1 / span 3;position:sticky;top:calc(64px + var(--sp-4));max-width:none}
+  .edpreview .phone{width:100%;max-width:max(250px,calc((100svh - 64px - 120px) * 9 / 16 + 16px));justify-self:center}
+  .edtpl{grid-column:2;grid-row:1}
+  .edtools{grid-column:2;grid-row:2;max-width:none}
+  .edfields{grid-column:2;grid-row:3}
   .stats{grid-template-columns:repeat(6,1fr)}
   .tstrip{grid-auto-columns:104px}
 }
@@ -116,10 +119,6 @@
 .fsample{font-size:clamp(1.1rem,4vw,1.35rem);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
 .fname{font-size:.8rem;color:var(--fg);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ffam{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-.15rem}
-.gcard[data-font] .sname,.gcard[data-font] .gn{font-family:var(--nf);font-weight:var(--nw)}
-.gcard[data-font] .samp,.gcard[data-font] .gamp{font-family:var(--nf)}
-.gcard[data-font] .sname{font-size:calc(14cqw * var(--s,1) * var(--ns));line-height:1.2}
-.gcard[data-font] .gn{font-size:calc(8.4cqw * var(--s,1) * var(--ns) * 1.15);line-height:1.2}
 
 
 /* ---- editor: picking things up on the preview card */

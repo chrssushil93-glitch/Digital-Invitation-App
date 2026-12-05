@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import DesignGallery from "@/components/DesignGallery";
 import CategoryTiles from "@/components/CategoryTiles";
 import { CatMark } from "@/components/Icon";
-import { categories, categoryArt, categoryBy, categoryOf } from "@/lib/designs";
+import { categories, categoryArt, categoryBy, categoryOf, sampleDates } from "@/lib/designs";
 import { getSettings, priceMap, visibleDesigns } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -31,10 +32,10 @@ export default async function CategoryPage({ params }: { params: { cat: string }
   return (
     <div className="wrap">
       <SiteHeader />
-      <main>
+      <main id="main">
         <section className="catband" style={{ "--ca": c.a, "--cb": c.b } as React.CSSProperties} aria-labelledby="cat-h">
           <div>
-            <p className="crumbs"><Link href="/categories">Categories</Link> / {c.name}</p>
+            <nav className="crumbs" aria-label="Breadcrumb"><Link href="/categories">Occasions</Link><ChevronRight aria-hidden="true" /><span aria-current="page">{c.name}</span></nav>
             <div className="cattitle">
               <CatMark id={c.id} a={c.a} b={c.b} />
               <h1 id="cat-h">{c.title}</h1>
@@ -55,10 +56,10 @@ export default async function CategoryPage({ params }: { params: { cat: string }
         <section className="block" aria-labelledby="designs-h">
           <div className="sectionhead">
             <h2 id="designs-h">Choose a design</h2>
-            <p className="note">Each design opens in the editor with sample text for this occasion. Change anything, preview it, and pay only when you publish.</p>
+            <p className="note">Open a design to see it filled in for this occasion, in English, हिन्दी or मराठी. Change anything in the editor and pay only when you publish.</p>
           </div>
           {items.length ? (
-            <DesignGallery visible={items.map((d) => d.n)} prices={prices} freeAll={freeAll} group="occasion" />
+            <DesignGallery visible={items.map((d) => d.n)} prices={prices} freeAll={freeAll} dates={sampleDates()} group="occasion" />
           ) : (
             <p className="panel empty-inline">No {c.name.toLowerCase()} designs are on offer right now. Browse the other categories below.</p>
           )}

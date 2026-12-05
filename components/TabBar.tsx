@@ -2,38 +2,50 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { signOut } from "@/app/studio/actions";
+import { ChevronRight, Ellipsis, House, LayoutTemplate, LogIn, Mail, PartyPopper, Plus, UsersRound, X, type LucideIcon } from "lucide-react";
 import Icon from "@/components/Icon";
 import InstallApp from "@/components/InstallApp";
-import type { IconName } from "@/lib/icons";
-import { PAGES } from "@/lib/nav";
+import { HOST_NAV, PAGES, here } from "@/lib/nav";
 
-type Account = { email: string; admin: boolean } | null;
+type Tab = { href: string; label: string; icon: LucideIcon; on: (path: string) => boolean; create?: boolean };
 
-const TABS: { href: string; label: string; icon: IconName; on: (path: string) => boolean }[] = [
-  { href: "/", label: "Home", icon: "home", on: (p) => p === "/" },
-  { href: "/categories", label: "Categories", icon: "grid", on: (p) => p.startsWith("/categories") },
-  { href: "/create", label: "Create", icon: "plus", on: (p) => p.startsWith("/create") },
-  { href: "/studio", label: "My invites", icon: "envelope", on: (p) => p.startsWith("/studio") },
+const CREATE: Tab = { href: "/create", label: "Create", icon: Plus, on: (p) => p.startsWith("/create"), create: true };
+
+/** A signed-in host's tabs: the same sections as the header, with Create in the middle. */
+const HOST_TABS: Tab[] = [
+  { ...HOST_NAV[0], icon: House },
+  { ...HOST_NAV[1], icon: LayoutTemplate },
+  CREATE,
+  { ...HOST_NAV[2], label: HOST_NAV[2].short ?? HOST_NAV[2].label, icon: Mail },
+  { ...HOST_NAV[3], icon: UsersRound },
+];
+
+const VISITOR_TABS: Tab[] = [
+  { href: "/", label: "Home", icon: House, on: (p) => p === "/" },
+  { href: "/templates", label: "Templates", icon: LayoutTemplate, on: (p) => p.startsWith("/templates") },
+  CREATE,
+  { href: "/categories", label: "Occasions", icon: PartyPopper, on: (p) => p.startsWith("/categories") },
 ];
 
 /**
- * Phones only (CSS hides it from 640px up): the app-style bar at the bottom of the screen, and the
- * "More" sheet with the other pages, installing the app and the account. Pages with their own
- * bottom bar (the editor) do not show it.
+ * Phones only (CSS hides it from 640px up): the app-style bar at the bottom of the screen.
+ * Hosts get their four sections and Create; their account is the avatar in the header.
+ * Visitors get Home, Templates, Create, Occasions and a "More" sheet with the other pages,
+ * installing the app and Log in. Pages with their own bottom bar (the editor) leave it out.
  */
-export default function TabBar({ account }: { account: Account }) {
+/** The editor (public or a host's own invitation) has its save bar at the bottom instead. */
+const OWN_BAR = /^\/(create|studio\/new|studio\/[0-9a-f-]{36})(\/|$)/i;
+
+export default function TabBar({ signedIn }: { signedIn: boolean }) {
   const path = usePathname() ?? "/";
   const sheet = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const close = () => sheet.current?.close();
 
-  // A new page closes the sheet.
   useEffect(() => {
     sheet.current?.close();
   }, [path]);
 
-  // The page behind the sheet stays still while it is open.
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;
@@ -51,72 +63,61 @@ export default function TabBar({ account }: { account: Account }) {
     setOpen(true);
   };
 
-  const here = (href: string) => (path === href || path.startsWith(`${href}/`) ? "page" : undefined);
+  const tabs = signedIn ? HOST_TABS : VISITOR_TABS;
+  if (OWN_BAR.test(path)) return null;
 
   return (
     <>
       <div className="tabspace" aria-hidden="true" />
       <nav className="tabbar" aria-label="App">
-        {TABS.map((t) => (
-          <Link key={t.href} href={t.href} className={t.href === "/create" ? "tab tabcreate" : "tab"} aria-current={t.on(path) ? "page" : undefined}>
-            <span className="tabico"><Icon name={t.icon} /></span>
+        {tabs.map((t) => (
+          <Link key={t.href} href={t.href} className={t.create ? "tab tabcreate" : "tab"} aria-current={here(t.on(path))}>
+            <span className="tabico"><t.icon aria-hidden="true" /></span>
             <span className="tablabel">{t.label}</span>
           </Link>
         ))}
-        <button type="button" className="tab" aria-haspopup="dialog" aria-expanded={open} onClick={show}>
-          <span className="tabico"><Icon name="more" /></span>
-          <span className="tablabel">More</span>
-        </button>
+        {!signedIn && (
+          <button type="button" className="tab" aria-haspopup="dialog" aria-expanded={open} onClick={show}>
+            <span className="tabico"><Ellipsis aria-hidden="true" /></span>
+            <span className="tablabel">More</span>
+          </button>
+        )}
       </nav>
 
-      <dialog
-        ref={sheet}
-        className="sheet"
-        aria-labelledby="sheet-h"
-        onClose={() => setOpen(false)}
-        // A tap on the dimmed page around the sheet closes it.
-        onClick={(e) => {
-          if (e.target === e.currentTarget) close();
-        }}
-      >
-        <div className="sheetbody">
-          <div className="sheethead">
-            <h2 className="h3" id="sheet-h">More</h2>
-            <button type="button" className="sheetx" aria-label="Close" onClick={close}><Icon name="close" /></button>
-          </div>
-          <ul className="sheetlinks">
-            {PAGES.map((p) => (
-              <li key={p.href}>
-                <Link className="sheetrow" href={p.href} aria-current={here(p.href)} onClick={close}>
-                  <Icon name={p.icon} />
-                  <span>{p.label}</span>
-                  <Icon name="chevron" className="chev" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <InstallApp variant="row" />
-          <div className="sheetacct">
-            {account ? (
-              <>
-                <p className="note">Signed in as <b>{account.email}</b></p>
-                {account.admin && (
-                  <Link className="sheetrow" href="/admin" onClick={close}>
-                    <Icon name="shield" />
-                    <span>Admin dashboard</span>
-                    <Icon name="chevron" className="chev" />
+      {!signedIn && (
+        <dialog
+          ref={sheet}
+          className="sheet"
+          aria-labelledby="sheet-h"
+          onClose={() => setOpen(false)}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) close();
+          }}
+        >
+          <div className="sheetbody">
+            <div className="sheethead">
+              <h2 className="h3" id="sheet-h">More</h2>
+              <button type="button" className="sheetx" aria-label="Close" onClick={close}><X aria-hidden="true" /></button>
+            </div>
+            <ul className="sheetlinks">
+              {PAGES.map((p) => (
+                <li key={p.href}>
+                  <Link className="sheetrow" href={p.href} aria-current={here(path === p.href)} onClick={close}>
+                    <Icon name={p.icon} />
+                    <span>{p.label}</span>
+                    <ChevronRight className="chev" aria-hidden="true" />
                   </Link>
-                )}
-                <form action={signOut}>
-                  <button className="sheetrow" type="submit"><Icon name="logout" /><span>Log out</span></button>
-                </form>
-              </>
-            ) : (
-              <Link className="btn block" href="/login" onClick={close}><Icon name="user" />Log in</Link>
-            )}
+                </li>
+              ))}
+            </ul>
+            <InstallApp variant="row" />
+            <div className="sheetacct">
+              <p className="note">Already have an account?</p>
+              <Link className="btn block" href="/login" onClick={close}><LogIn aria-hidden="true" />Log in</Link>
+            </div>
           </div>
-        </div>
-      </dialog>
+        </dialog>
+      )}
     </>
   );
 }

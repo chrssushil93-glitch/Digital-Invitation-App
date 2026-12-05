@@ -8,6 +8,8 @@ import "./styles/shell.css";
 import "./styles/marketing.css";
 import "./styles/account.css";
 import "./styles/studio.css";
+import "./styles/host.css";
+import "./styles/gallery.css";
 import "./styles/invite.css";
 import "./styles/admin.css";
 import "./styles/intro.css";
@@ -79,6 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: intro ? HEAD_SCRIPT + "\n" + INTRO_SCRIPT : HEAD_SCRIPT }} />
       </head>
       <body>
+        <a className="skip" href="#main">Skip to content</a>
         <BrandSprite />
         {intro && <AppIntro name={isNimantran(s) ? null : s.siteName} />}
         <AuthHashHandler />

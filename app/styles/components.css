@@ -52,7 +52,7 @@
 /* ------------------------------------------------------------------ fields */
 label{display:block;font-size:var(--fs-14);font-weight:500;color:var(--fg-2);margin-bottom:6px;line-height:1.4}
 .opt{font-weight:400;color:var(--muted);font-size:var(--fs-13)}
-input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],input[type=url],input[type=search],
+input:not([type]),input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],input[type=url],input[type=search],
 input[type=date],input[type=time],input[type=datetime-local],select,textarea,.input{
   width:100%;min-height:44px;padding:.62rem .85rem;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);
   font-size:var(--fs-16);line-height:1.4;box-shadow:inset 0 1px 1px rgba(42,34,24,.03);
@@ -358,6 +358,12 @@ dialog.modal::backdrop,dialog.sheet::backdrop{background:var(--scrim);backdrop-f
 .step.done:not(:last-child)::after{background:var(--fg)}
 a.step{text-decoration:none}
 a.step:hover .steplabel{color:var(--fg)}
+/* phones: only the current step keeps its name, so the whole journey fits on one line */
+@media (max-width:519px){
+  .steps{gap:var(--sp-1)}
+  .step:not(.now) .steplabel{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .step:not(:last-child)::after{margin-left:var(--sp-1)}
+}
 
 /* ------------------------------------------------------------------ pagination, breadcrumbs */
 .pager{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding-top:var(--sp-2)}

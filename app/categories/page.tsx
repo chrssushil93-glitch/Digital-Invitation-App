@@ -17,7 +17,7 @@ export default async function Categories() {
   return (
     <div className="wrap">
       <SiteHeader />
-      <main>
+      <main id="main">
         <section className="pagehero">
           <h1>Invitations for every occasion</h1>
           <p className="lead">

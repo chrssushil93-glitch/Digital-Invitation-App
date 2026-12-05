@@ -26,7 +26,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     ],
     shortcuts: [
       { name: "Create an invitation", short_name: "Create", url: "/create", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "My invitations", short_name: "My invites", url: "/studio", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "My invitations", short_name: "My invites", url: "/studio/invitations", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

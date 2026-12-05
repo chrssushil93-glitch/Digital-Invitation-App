@@ -134,3 +134,9 @@
 
 /* editor: picking things up on the preview card */
 .editcard{position:relative;outline:none;border-radius:25px}
+
+/* the host's own font for the names (lib/fonts.ts); after the card rules above so it wins */
+.gcard[data-font] .sname,.gcard[data-font] .gn{font-family:var(--nf);font-weight:var(--nw)}
+.gcard[data-font] .samp,.gcard[data-font] .gamp{font-family:var(--nf)}
+.gcard[data-font] .sname{font-size:calc(14cqw * var(--s,1) * var(--ns));line-height:1.2}
+.gcard[data-font] .gn{font-size:calc(8.4cqw * var(--s,1) * var(--ns) * 1.15);line-height:1.2}

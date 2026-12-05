@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-type Mode = "signin" | "signup" | "link";
+type Mode = "signin" | "signup" | "link" | "reset";
 
 function readDraft(): Record<string, string> | null {
   try {
@@ -15,12 +15,13 @@ const TITLES: Record<Mode, string> = {
   signin: "Welcome back",
   signup: "Create your account",
   link: "Sign in with an email link",
+  reset: "Reset your password",
 };
 
 /** Password sign-in / sign-up, an emailed sign-in link, and Google when it is switched on in Supabase. */
 export default function LoginForm({
-  google, saving, next, siteName, error,
-}: { google: boolean; saving: boolean; next: string; siteName: string; error: string }) {
+  google, saving, next, siteName, error, notice = "",
+}: { google: boolean; saving: boolean; next: string; siteName: string; error: string; notice?: string }) {
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,7 +32,9 @@ export default function LoginForm({
       ? { text: "Google sign-in is not available right now. Please use your email instead.", bad: true }
       : error
         ? { text: "That sign-in link did not work or has expired. Please sign in again.", bad: true }
-        : null
+        : notice
+          ? { text: notice, bad: false }
+          : null
   );
 
   const switchTo = (m: Mode) => {
@@ -44,6 +47,17 @@ export default function LoginForm({
     setBusy(true);
     setMsg(null);
     try {
+      if (mode === "reset") {
+        const res = await fetch("/api/auth/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim() }),
+        });
+        const data = (await res.json().catch(() => ({ ok: false }))) as { ok: boolean; error?: string };
+        if (!data.ok) throw new Error(data.error ?? "Could not send the reset link.");
+        setMsg({ text: `If ${email.trim()} has an account, a link to set a new password is on its way. It can take a minute; check spam too.`, bad: false });
+        return;
+      }
       if (mode === "link") {
         const res = await fetch("/api/auth/send", {
           method: "POST",
@@ -76,8 +90,8 @@ export default function LoginForm({
   }
 
   const cta = busy
-    ? mode === "link" ? "Sending…" : "Please wait…"
-    : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Email me a link";
+    ? mode === "link" || mode === "reset" ? "Sending…" : "Please wait…"
+    : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : mode === "reset" ? "Email me a reset link" : "Email me a link";
 
   return (
     <div className="authcard panel">
@@ -87,7 +101,7 @@ export default function LoginForm({
         <p className="callout">Your invitation is safe. Sign in to save it; it will be waiting exactly as you left it.</p>
       )}
 
-      {google && mode !== "link" && (
+      {google && mode !== "link" && mode !== "reset" && (
         <>
           <a className="btn google" href={`/auth/google?next=${encodeURIComponent(next)}`}>
             <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
@@ -108,12 +122,12 @@ export default function LoginForm({
           <input id="email" type="email" inputMode="email" autoComplete="email" required value={email}
             onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
         </div>
-        {mode !== "link" && (
+        {mode !== "link" && mode !== "reset" && (
           <div className="field">
             <div className="labelrow">
               <label htmlFor="password">Password</label>
               {mode === "signin" && (
-                <button type="button" className="linkbtn" onClick={() => switchTo("link")}>Forgot password?</button>
+                <button type="button" className="linkbtn" onClick={() => switchTo("reset")}>Forgot password?</button>
               )}
             </div>
             <div className="pwrow">
@@ -127,7 +141,7 @@ export default function LoginForm({
             {mode === "signup" && <p className="hint">At least 8 characters.</p>}
           </div>
         )}
-        <button className="btn block" type="submit" disabled={busy}>{cta}</button>
+        <button className="btn block big" type="submit" disabled={busy} aria-busy={busy || undefined}>{cta}</button>
         <p role="status" aria-live="polite" className={`authmsg ${msg?.bad ? "err" : "okmsg"}`}>{msg?.text ?? ""}</p>
       </form>
 
@@ -143,6 +157,9 @@ export default function LoginForm({
         )}
         {mode === "link" && (
           <p>We will email you a one-time link, no password needed. <button type="button" className="linkbtn" onClick={() => switchTo("signin")}>Use a password instead</button></p>
+        )}
+        {mode === "reset" && (
+          <p>We will email you a link that signs you in, so you can choose a new password. <button type="button" className="linkbtn" onClick={() => switchTo("signin")}>Back to sign in</button></p>
         )}
       </div>
     </div>

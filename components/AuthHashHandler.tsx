@@ -14,6 +14,8 @@ export default function AuthHashHandler() {
     }
     const access_token = h.get("access_token");
     const refresh_token = h.get("refresh_token");
+    // A password reset link: once signed in, the host sets a new password in Profile.
+    const recovery = h.get("type") === "recovery";
     if (!access_token || !refresh_token) return;
     history.replaceState(null, "", window.location.pathname + window.location.search);
     fetch("/api/auth/session", {
@@ -23,6 +25,7 @@ export default function AuthHashHandler() {
     })
       .then((r) => {
         if (!r.ok) return window.location.replace("/login?error=1");
+        if (recovery) return window.location.replace("/studio/profile?reset=1#password");
         const packed = new URLSearchParams(window.location.search).get("draft");
         if (packed) {
           try {

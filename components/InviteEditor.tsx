@@ -16,7 +16,8 @@ export type EditorValues = {
 };
 
 /**
- * The invitation editor: template strip, then the live phone preview, then the text boxes.
+ * The invitation editor. Wide screens: the live card on the left (it stays in view), and on the right
+ * the template strip, the tools for arranging the card, then the text boxes. Phones: the same, stacked.
  * Works without an account; saving asks the host to log in and keeps what they typed.
  * Prices, the templates on offer, free publishing and the watermark come from the admin settings.
  */
@@ -45,26 +46,6 @@ export default function InviteEditor({
       <form className="editor" id="invform" action={saveDraft}>
         <input type="hidden" name="id" value={v.id} />
 
-        <section className="panel edsec" aria-labelledby="tpl-h">
-          <div className="sechead">
-            <h2 className="h3" id="tpl-h">Choose a template</h2>
-            <span className="note">{offered.length} designs · swipe for more</span>
-          </div>
-          <fieldset className="tpick">
-            <legend className="sr-only">Template</legend>
-            <div className="tstrip">
-              {offered.map((x) => (
-                <label key={x.n} className="topt" title={locked(prices[x.n]) ? "Costs more than you paid for this invitation" : undefined}>
-                  <input type="radio" name="design" value={x.n} defaultChecked={x.n === v.design} disabled={locked(prices[x.n])} />
-                  <span className="art" dangerouslySetInnerHTML={{ __html: artSvg(x) }} />
-                  <span className="tname">{x.n}</span>
-                  <span className="tprice">{locked(prices[x.n]) ? "🔒 " : ""}{label(x.n)}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </section>
-
         <CardEditor
           formId="invform"
           initialLang={lang}
@@ -74,6 +55,26 @@ export default function InviteEditor({
           loginHref={loginHref}
         >
         <div className="edmain">
+          <section className="panel edsec edtpl" aria-labelledby="tpl-h">
+            <div className="sechead">
+              <h2 className="h3" id="tpl-h">Choose a template</h2>
+              <span className="note">{offered.length} designs · swipe for more</span>
+            </div>
+            <fieldset className="tpick">
+              <legend className="sr-only">Template</legend>
+              <div className="tstrip">
+                {offered.map((x) => (
+                  <label key={x.n} className="topt" title={locked(prices[x.n]) ? "Costs more than you paid for this invitation" : undefined}>
+                    <input type="radio" name="design" value={x.n} defaultChecked={x.n === v.design} disabled={locked(prices[x.n])} />
+                    <span className="art" dangerouslySetInnerHTML={{ __html: artSvg(x) }} />
+                    <span className="tname">{x.n}</span>
+                    <span className="tprice">{locked(prices[x.n]) ? "🔒 " : ""}{label(x.n)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </section>
+
           <div className="edpreview">
             <LivePreview watermark={!published && settings.watermark} logo={watermarkUrl(settings)} prices={prices} freeAll={freeAll} />
           </div>

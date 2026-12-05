@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const type = url.searchParams.get("type") as EmailOtpType | null;
   if (tokenHash && type) {
     const { error } = await serverClient().auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(new URL("/studio", url.origin));
+    if (!error) return NextResponse.redirect(new URL(type === "recovery" ? "/studio/profile?reset=1#password" : "/studio", url.origin));
   }
   return NextResponse.redirect(new URL("/login?error=1", url.origin));
 }

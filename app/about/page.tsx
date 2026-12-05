@@ -28,7 +28,7 @@ export default async function About() {
   return (
     <div className="wrap">
       <SiteHeader />
-      <main>
+      <main id="main">
         <section className="pagehero">
           <h1>About {s.siteName}</h1>
         </section>

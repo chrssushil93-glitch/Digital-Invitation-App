@@ -45,7 +45,7 @@ export default async function GuestPage({ params }: { params: { slug: string } }
   return (
     <div className="wrap">
       {font && <link rel="stylesheet" href={fontCssUrl(font)} />}
-      <div className="gwrap">
+      <main id="main" className="gwrap">
         <MusicPlayer src="/audio/wedding-music.mp3" on="Play music" off="Mute music" />
         <DoorReveal hint={g.tap}>
           <InviteCard inv={inv} lang={lang} />
@@ -53,7 +53,7 @@ export default async function GuestPage({ params }: { params: { slug: string } }
         <GuestForm slug={inv.slug} strings={g} />
         <p className="gfoot">{g.foot.replace("Nimantran", siteName)}</p>
         <DoorCredit />
-      </div>
+      </main>
     </div>
   );
 }

@@ -23,7 +23,7 @@ export default async function HowItWorks() {
   return (
     <div className="wrap">
       <SiteHeader />
-      <main>
+      <main id="main">
         <section className="pagehero">
           <h1>From a blank card to replies in five minutes</h1>
           <p className="lead">No printing, no app for your guests and no chasing people for an answer. Here is everything that happens, step by step.</p>

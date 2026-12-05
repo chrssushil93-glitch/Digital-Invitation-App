@@ -10,15 +10,8 @@ section.block{padding-block:clamp(2.2rem,6vw,3.5rem);border-top:1px solid var(--
 .how li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem}
 .how p{color:var(--muted);font-size:.98rem;margin-top:.3rem}
 .hownum{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--maroon);color:var(--on-maroon);font-weight:700;margin-bottom:.7rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,44vw),1fr));gap:clamp(.8rem,2vw,1.3rem)}
 .art{display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .art svg{width:100%;height:100%;display:block}
-.tcard{display:grid;gap:.45rem;color:inherit;text-decoration:none;border-radius:16px;transition:transform .2s}
-.tcard:hover{transform:translateY(-3px)}
-.tcardname{font-family:var(--display);font-size:1.15rem;line-height:1.2}
-.meta{display:flex;justify-content:space-between;gap:.5rem;font-size:.88rem;color:var(--muted)}
-.price{color:var(--gold-ink);font-weight:700}
-.tcard .tuse{justify-self:start}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.6rem 2.2rem;margin-top:1.6rem}
 .feat p{color:var(--muted);font-size:.98rem;margin-top:.3rem}
 /* the closing invitation: maroon card stock with a gold printed border */
@@ -39,8 +32,10 @@ section.block{padding-block:clamp(2.2rem,6vw,3.5rem);border-top:1px solid var(--
   margin-block:.4rem 1rem;overflow:hidden}
 .catband h1{font-size:clamp(2.2rem,6vw,3.7rem)}
 .catband .lead{color:inherit;opacity:.92;margin-block:.9rem 1.5rem}
-.crumbs{font-size:.92rem;margin-bottom:.7rem;opacity:.85}
-.crumbs a{color:inherit}
+/* on the coloured band the trail takes the band's ink, not the page's muted grey */
+.catband .crumbs{color:inherit;font-size:.92rem;margin-bottom:.7rem;opacity:.9}
+.catband .crumbs a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:3px}
+.catband .crumbs a:hover{color:inherit;text-decoration-color:currentColor}
 .btn.catbtn{background:var(--cb);border-color:var(--cb);color:var(--ca)}
 .btn.catbtn:hover{background:var(--cb);border-color:var(--cb);filter:brightness(1.07)}
 .btn.catbtn:focus-visible,.cattile:focus-visible{outline-color:var(--cb)}
@@ -182,5 +177,4 @@ section.block{padding-block:clamp(2.2rem,6vw,3.5rem);border-top:1px solid var(--
   /* designs: filters run to the screen's edges; a tap on the card opens it */
   .chips{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .tcard .tuse{display:none}
 }

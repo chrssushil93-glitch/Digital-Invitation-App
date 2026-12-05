@@ -113,7 +113,9 @@
   .tabcreate .lucide{width:24px;height:24px;stroke-width:2.2}
   .tablabel{white-space:nowrap}
   /* the bar takes over the header's menu and main button */
-  body:has(.tabbar) .sitehead .navmenu,body:has(.tabbar) .sitehead .navacts>.btn{display:none}
+  body:has(.tabbar) .sitehead .navmenu{display:none}
+  /* Create lives in the tab bar; on an invitation's own page (no bar) the menu is enough */
+  .sitehead .navacts>.btn{display:none}
   .sitehead{min-height:56px}
   .fulllogo{height:30px}
 }

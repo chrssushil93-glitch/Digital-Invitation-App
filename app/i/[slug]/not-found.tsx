@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function InviteNotFound() {
   return (
-    <main className="wrap">
+    <main id="main" className="wrap">
       <div className="panel empty" style={{ maxWidth: 520, margin: "3rem auto" }}>
         <div className="emptyart" aria-hidden="true">✉️</div>
         <h1 className="h3">This invitation is not available</h1>

@@ -8,7 +8,7 @@ import CategoryTiles from "@/components/CategoryTiles";
 import SiteFooter from "@/components/SiteFooter";
 import Stars from "@/components/Stars";
 import { serverClient } from "@/lib/supabase/server";
-import { categoryBy } from "@/lib/designs";
+import { categoryBy, sampleDates } from "@/lib/designs";
 import { getSettings, priceMap, visibleDesigns } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export default async function Home() {
   return (
     <div className="wrap">
       <SiteHeader />
-      <main>
+      <main id="main">
         <section className="hero">
           <div className="herotext">
             <p className="eyebrow">Animated invitations in हिन्दी, English and मराठी</p>
@@ -71,8 +71,12 @@ export default async function Home() {
         </section>
 
         <section className="block" id="designs" aria-labelledby="designs-h">
-          <h2 id="designs-h" style={{ marginBottom: "1.2rem" }}>All designs</h2>
-          <DesignGallery visible={offered.map((d) => d.n)} prices={prices} freeAll={s.paymentsMode === "free"} />
+          <div className="sectionhead">
+            <h2 id="designs-h">Start with a design</h2>
+            <Link className="linkbtn" href="/templates">All {offered.length} templates</Link>
+          </div>
+          <DesignGallery visible={offered.map((d) => d.n)} prices={prices} freeAll={s.paymentsMode === "free"} dates={sampleDates()} limit={8} />
+          <div className="gmore"><Link className="btn ghost" href="/templates">See all {offered.length} templates</Link></div>
         </section>
 
         <section className="block" aria-labelledby="after-h">

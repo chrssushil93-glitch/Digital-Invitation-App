@@ -78,7 +78,7 @@ async function save(fd: FormData, intent: "draft" | "pay"): Promise<void> {
     // Row level security limits this to the host's own invitation.
     const { data: cur, error: readErr } = await sb.from("invites").select("status,paid_amount,design,layout").eq("id", id).maybeSingle();
     if (readErr) redirect(`${back}?${dbFail("saveInvite read failed", readErr)}`);
-    if (!cur) redirect("/studio");
+    if (!cur) redirect("/studio/invitations");
     if (!visibleDesigns(s, cur.design).some((d) => d.n === fields.design)) redirect(`${back}?error=design`);
     const live = cur.status === "published";
     // After paying, the host can switch to any template that costs the same or less.
@@ -122,7 +122,7 @@ export async function publishFree(fd: FormData): Promise<void> {
   const acct = await currentAccount();
   if (!acct) redirect("/login");
   const id = str(fd, "id", 40);
-  if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/studio");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) redirect("/studio/invitations");
   if (acct.blocked) redirect(`/studio/${id}?error=hold`);
   await goLiveFree(id, `/studio/${id}`);
 }
@@ -138,7 +138,7 @@ export async function deleteInvite(fd: FormData): Promise<void> {
     const { error } = await sb.from("invites").delete().eq("id", id);
     if (!error && row) await dropUnused(sb, user.id, photoPaths(cleanLayout(row.layout)));
   }
-  redirect("/studio?deleted=1");
+  redirect("/studio/invitations?deleted=1");
 }
 
 export async function signOut(): Promise<void> {

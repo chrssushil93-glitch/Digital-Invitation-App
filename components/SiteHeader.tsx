@@ -1,7 +1,7 @@
 import Link from "next/link";
 import MainNav from "@/components/MainNav";
 import ThemeToggle from "@/components/ThemeToggle";
-import { currentAccount, hasSessionCookie } from "@/lib/auth";
+import { currentAccount, hasSessionCookie, initials } from "@/lib/auth";
 import { categories } from "@/lib/designs";
 import BrandLogo from "@/components/BrandLogo";
 import { getSettings } from "@/lib/settings";
@@ -14,15 +14,15 @@ export default async function SiteHeader({ minimal = false }: { minimal?: boolea
     <>
       {s.bannerOn && s.bannerText && <p className="sitebanner" role="note">{s.bannerText}</p>}
       <header className="sitehead">
-        <Link className="logo" href="/" aria-label={`${s.siteName} home`}>
+        <Link className="logo" href={acct ? "/studio" : "/"} aria-label={`${s.siteName} home`}>
           <BrandLogo s={s} />
         </Link>
         {minimal ? (
-          <ThemeToggle />
+          <div className="navacts"><ThemeToggle /></div>
         ) : (
           <MainNav
             categories={categories.map((c) => ({ id: c.id, name: c.name, a: c.a, b: c.b }))}
-            account={acct ? { email: acct.email, admin: acct.admin } : null}
+            account={acct ? { email: acct.email, name: acct.name, initials: initials(acct), admin: acct.admin } : null}
           />
         )}
       </header>

@@ -8,13 +8,13 @@ export const metadata: Metadata = { title: "Demo invitation", robots: { index: f
 export default function Demo({ searchParams }: { searchParams: { d?: string; notext?: string } }) {
   const name = searchParams.d && designs.some((x) => x.n === searchParams.d) ? searchParams.d : designs[0].n;
   return (
-    <div className="wrap"><div className="gwrap">
+    <div className="wrap"><main id="main" className="gwrap">
       <InviteCard
         lang="en"
         hideText={searchParams.notext === "1"}
         inv={{ n1: "Meera", n2: "Kabir", occ: "wedding", date_text: "14 February 2027", time_text: "7:30 PM",
           venue: "City Palace, Udaipur", msg: "With the blessings of our families, we invite you to celebrate with us.", design: name }}
       />
-    </div></div>
+    </main></div>
   );
 }

@@ -23,7 +23,7 @@ export default async function SiteFooter() {
             <p className="note">Animated invitations in English, Hindi and Marathi. One link for every guest, with replies you can count.</p>
           </div>
           <nav aria-labelledby="fc-h">
-            <h2 className="foothead" id="fc-h">Categories</h2>
+            <h2 className="foothead" id="fc-h">Occasions</h2>
             <ul className="footcats">
               {categories.map((c) => (
                 <li key={c.id}><Link href={`/categories/${c.id}`}><Icon name={CATEGORY_ICON[c.id]} />{c.name}</Link></li>
@@ -33,6 +33,7 @@ export default async function SiteFooter() {
           <nav aria-labelledby="fp-h">
             <h2 className="foothead" id="fp-h">{s.siteName}</h2>
             <ul>
+              <li><Link href="/templates">Templates</Link></li>
               <li><Link href="/how-it-works">How it works</Link></li>
               <li><Link href="/reviews">Reviews</Link></li>
               <li><Link href="/about">About us</Link></li>
@@ -45,7 +46,7 @@ export default async function SiteFooter() {
               {s.supportEmail && <li><a href={`mailto:${s.supportEmail}`}>{s.supportEmail}</a></li>}
               {phone && <li><a href={`https://wa.me/${phone.replace(/^\+/, "")}`} target="_blank" rel="noreferrer">WhatsApp {s.supportPhone}</a></li>}
               <li><Link href="/contact">Send us a message</Link></li>
-              <li><Link href="/studio">My invitations</Link></li>
+              <li><Link href={acct ? "/studio/invitations" : "/login"}>{acct ? "My invitations" : "Log in"}</Link></li>
               <InstallApp variant="item" />
             </ul>
           </div>
@@ -55,7 +56,7 @@ export default async function SiteFooter() {
           <DoorCredit />
         </div>
       </footer>
-      <TabBar account={acct ? { email: acct.email, admin: acct.admin } : null} />
+      <TabBar signedIn={Boolean(acct)} />
     </>
   );
 }

@@ -47,7 +47,7 @@ export default async function Reviews({ searchParams }: { searchParams: { sent?:
   return (
     <div className="wrap">
       <SiteHeader />
-      <main>
+      <main id="main">
         <section className="pagehero">
           <h1>What hosts say</h1>
           {data.count > 0 ? (

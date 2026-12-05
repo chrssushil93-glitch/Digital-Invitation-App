@@ -89,7 +89,7 @@ export default async function InvitePage({ params, searchParams }: { params: { i
           <h2 className="h3">New invitations are paused</h2>
           <p>We are not taking new invitations at the moment. Your existing invitations still work.</p>
           <SupportLine />
-          <div className="row"><Link className="btn ghost small" href="/studio">Back to my invitations</Link></div>
+          <div className="row"><Link className="btn ghost small" href="/studio/invitations">Back to my invitations</Link></div>
         </div>
       )}
 

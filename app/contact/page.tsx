@@ -23,7 +23,7 @@ export default async function Contact({ searchParams }: { searchParams: { sent?:
   return (
     <div className="wrap">
       <SiteHeader />
-      <main>
+      <main id="main">
         <section className="pagehero">
           <h1>Contact us</h1>
           <p className="lead">Questions about an invitation, a payment, or working with us? Send a message and we will reply by email.</p>

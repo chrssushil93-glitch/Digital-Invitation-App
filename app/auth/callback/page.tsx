@@ -10,7 +10,7 @@ export default function AuthCallback({ searchParams }: { searchParams: Record<st
     redirect(`/auth/confirm?token_hash=${encodeURIComponent(searchParams.token_hash)}&type=${encodeURIComponent(searchParams.type)}`);
   if (searchParams.error || searchParams.error_description) redirect("/login?error=1");
   return (
-    <main className="authwait" aria-busy="true">
+    <main id="main" className="authwait" aria-busy="true">
       <span className="spinner" aria-hidden="true" />
       <p>Signing you in…</p>
     </main>

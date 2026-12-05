@@ -129,8 +129,51 @@ const SAMPLES: Record<string, Sample> = {
   eid: { n1: "The Qureshi family", n2: "", time_text: "1:00 PM onwards", venue: "Our home, Hyderabad", msg: "Eid Mubarak! Please join us for a festive lunch with family and friends." },
   christmas: { n1: "The D'Souza family", n2: "", time_text: "7:00 PM onwards", venue: "Our home, Bandra, Mumbai", msg: "Carols, cake and good cheer. Please join us for Christmas Eve dinner." },
 };
-export function sampleFor(occ: string): Sample {
-  return SAMPLES[occ] ?? SAMPLES[categoryOf(occ)] ?? SAMPLES.wedding;
+/** The same samples in Hindi and Marathi, for previewing a template in those languages. */
+const SAMPLES_HI: Record<string, Sample> = {
+  wedding: { n1: "मीरा", n2: "कबीर", time_text: "शाम 7:30 बजे से", venue: "सिटी पैलेस, उदयपुर", msg: "परिवार के आशीर्वाद के साथ, हम आपको इस शुभ अवसर पर सादर आमंत्रित करते हैं।" },
+  birthday: { n1: "आरव", n2: "", time_text: "शाम 5 बजे से", venue: "सनशाइन बैंक्वेट्स, पुणे", msg: "आरव 5 साल का हो रहा है! केक, खेल और ढेर सारी मस्ती के लिए ज़रूर आइए।" },
+  anniversary: { n1: "सुनीता", n2: "राजेश", time_text: "शाम 7 बजे से", venue: "द ग्रैंड पवेलियन, नागपुर", msg: "साथ के पच्चीस साल। हमारी रजत जयंती के जश्न में शामिल होइए।" },
+  party: { n1: "नेहा", n2: "", time_text: "रात 8 बजे से", venue: "स्काईलाइन रूफ़टॉप, बांद्रा, मुंबई", msg: "अच्छा खाना, संगीत और आपका साथ। आइए, मिलकर जश्न मनाएँ!" },
+  baby: { n1: "प्रिया", n2: "रोहन", time_text: "सुबह 11 बजे से", venue: "हमारा घर, ठाणे", msg: "घर में नन्हा मेहमान आने वाला है! गोद भराई में आकर होने वाली माँ को आशीर्वाद दीजिए।" },
+  home: { n1: "कुलकर्णी परिवार", n2: "", time_text: "पूजा सुबह 10 बजे, फिर भोजन", venue: "फ़्लैट 402, शांति हाइट्स, नासिक", msg: "हम अपने नए घर में प्रवेश कर रहे हैं। गृह प्रवेश पूजा और भोजन के लिए पधारें।" },
+  festival: { n1: "शर्मा परिवार", n2: "", time_text: "सुबह 10 बजे से", venue: "हमारा घर, इंदौर", msg: "सत्यनारायण कथा, प्रसाद और भोजन के लिए आप सादर आमंत्रित हैं।" },
+  diwali: { n1: "जोशी परिवार", n2: "", time_text: "शाम 7 बजे से", venue: "हमारा घर, अहमदाबाद", msg: "दीये, मिठाइयाँ और अपनों का साथ। दीवाली की शाम हमारे साथ मनाइए।" },
+  holi: { n1: "मेहता परिवार", n2: "", time_text: "सुबह 10 बजे से", venue: "ग्रीन लॉन्स सोसाइटी, जयपुर", msg: "रंग, ठंडाई और संगीत। आइए, हमारे साथ होली खेलिए!" },
+  ganesh: { n1: "पाटिल परिवार", n2: "", time_text: "आरती शाम 7:30 बजे", venue: "हमारा घर, दादर, मुंबई", msg: "गणपति बप्पा घर आ रहे हैं। दर्शन, आरती और प्रसाद के लिए पधारें।" },
+  navratri: { n1: "श्री साई सोसाइटी", n2: "", time_text: "रात 8 बजे से", venue: "सोसाइटी ग्राउंड, वडोदरा", msg: "गरबा और डांडिया की नौ रातें। नाचने के लिए तैयार होकर आइए!" },
+  eid: { n1: "क़ुरैशी परिवार", n2: "", time_text: "दोपहर 1 बजे से", venue: "हमारा घर, हैदराबाद", msg: "ईद मुबारक! परिवार और दोस्तों के साथ दावत में शामिल होइए।" },
+  christmas: { n1: "डिसूज़ा परिवार", n2: "", time_text: "शाम 7 बजे से", venue: "हमारा घर, बांद्रा, मुंबई", msg: "कैरल, केक और ढेर सारी खुशियाँ। क्रिसमस ईव के डिनर पर ज़रूर आइए।" },
+};
+const SAMPLES_MR: Record<string, Sample> = {
+  wedding: { n1: "मीरा", n2: "कबीर", time_text: "सायंकाळी 7:30 पासून", venue: "सिटी पॅलेस, उदयपूर", msg: "कुटुंबीयांच्या आशीर्वादाने, या शुभप्रसंगी आपण अवश्य उपस्थित राहावे ही नम्र विनंती." },
+  birthday: { n1: "आरव", n2: "", time_text: "सायंकाळी 5 पासून", venue: "सनशाइन बँक्वेट्स, पुणे", msg: "आरव 5 वर्षांचा होतोय! केक, खेळ आणि भरपूर धमाल करायला नक्की या." },
+  anniversary: { n1: "सुनीता", n2: "राजेश", time_text: "सायंकाळी 7 पासून", venue: "द ग्रँड पॅव्हिलियन, नागपूर", msg: "सहजीवनाची पंचवीस वर्षे. आमच्या रौप्य महोत्सवाच्या आनंदात सहभागी व्हा." },
+  party: { n1: "नेहा", n2: "", time_text: "रात्री 8 पासून", venue: "स्कायलाइन रूफटॉप, वांद्रे, मुंबई", msg: "छान जेवण, संगीत आणि तुमची सोबत. चला, एकत्र साजरं करूया!" },
+  baby: { n1: "प्रिया", n2: "रोहन", time_text: "सकाळी 11 पासून", venue: "आमचे घर, ठाणे", msg: "घरी लवकरच छोटा पाहुणा येणार आहे! डोहाळे जेवणाला येऊन होणाऱ्या आईला आशीर्वाद द्या." },
+  home: { n1: "कुलकर्णी कुटुंब", n2: "", time_text: "पूजा सकाळी 10 वाजता, नंतर भोजन", venue: "फ्लॅट 402, शांती हाइट्स, नाशिक", msg: "आम्ही नव्या घरात प्रवेश करत आहोत. गृहप्रवेश पूजा आणि भोजनासाठी अवश्य या." },
+  festival: { n1: "शर्मा कुटुंब", n2: "", time_text: "सकाळी 10 पासून", venue: "आमचे घर, इंदूर", msg: "सत्यनारायण पूजा, प्रसाद आणि भोजनासाठी आपणास सादर निमंत्रण." },
+  diwali: { n1: "जोशी कुटुंब", n2: "", time_text: "सायंकाळी 7 पासून", venue: "आमचे घर, अहमदाबाद", msg: "दिवे, फराळ आणि आपल्या माणसांची सोबत. दिवाळीची संध्याकाळ आमच्यासोबत साजरी करा." },
+  holi: { n1: "मेहता कुटुंब", n2: "", time_text: "सकाळी 10 पासून", venue: "ग्रीन लॉन्स सोसायटी, जयपूर", msg: "रंग, थंडाई आणि संगीत. चला, आमच्यासोबत होळी खेळूया!" },
+  ganesh: { n1: "पाटील कुटुंब", n2: "", time_text: "आरती सायंकाळी 7:30 वाजता", venue: "आमचे घर, दादर, मुंबई", msg: "गणपती बाप्पा घरी येत आहेत. दर्शन, आरती आणि प्रसादासाठी अवश्य या." },
+  navratri: { n1: "श्री साई सोसायटी", n2: "", time_text: "रात्री 8 पासून", venue: "सोसायटी मैदान, वडोदरा", msg: "गरबा आणि दांडियाच्या नऊ रात्री. नाचायला तयार होऊन या!" },
+  eid: { n1: "कुरेशी कुटुंब", n2: "", time_text: "दुपारी 1 पासून", venue: "आमचे घर, हैदराबाद", msg: "ईद मुबारक! कुटुंब आणि मित्रांसोबतच्या मेजवानीला नक्की या." },
+  christmas: { n1: "डिसूझा कुटुंब", n2: "", time_text: "सायंकाळी 7 पासून", venue: "आमचे घर, वांद्रे, मुंबई", msg: "कॅरोल्स, केक आणि भरपूर आनंद. ख्रिसमस ईव्हच्या जेवणाला नक्की या." },
+};
+
+export function sampleFor(occ: string, lang: Lang = "en"): Sample {
+  const set = lang === "hi" ? SAMPLES_HI : lang === "mr" ? SAMPLES_MR : SAMPLES;
+  return set[occ] ?? set[categoryOf(occ)] ?? set.wedding;
+}
+
+/** A Saturday about six weeks away, written out in each language, so sample dates are always ahead. */
+export function sampleDates(now = Date.now()): Record<Lang, string> {
+  // Midday UTC is the same calendar day in India, so the weekday cannot slip.
+  const t = new Date(now + 42 * 864e5);
+  t.setUTCHours(6, 30, 0, 0);
+  t.setUTCDate(t.getUTCDate() + ((6 - t.getUTCDay() + 7) % 7));
+  const o: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" };
+  return { en: t.toLocaleDateString("en-IN", o), hi: t.toLocaleDateString("hi-IN", o), mr: t.toLocaleDateString("mr-IN", o) };
 }
 
 // ---------------------------------------------------------------- artwork
