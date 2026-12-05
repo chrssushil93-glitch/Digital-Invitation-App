@@ -692,7 +692,7 @@ input[type=tel],input[type=search]{width:100%;min-height:46px;padding:.6rem .8re
 .cattiles.compact .cattile{min-height:0;padding:1rem 1rem 1rem 1.2rem;grid-template-columns:minmax(0,1fr) 64px}
 .cattiles.compact .cattile svg{width:64px;height:64px}
 .cattiles.compact p{display:none}
-.sectionhead{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;align-items:end;justify-content:space-between;margin-bottom:1.2rem}
+.sectionhead{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.2rem}
 .sectionhead p{max-width:40rem}
 
 /* ============================================================ content pages */
