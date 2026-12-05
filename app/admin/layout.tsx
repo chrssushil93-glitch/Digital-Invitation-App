@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AdminNav from "@/components/admin/AdminNav";
-import { requireAdmin } from "@/lib/admin";
+import { adminCall, requireAdmin } from "@/lib/admin";
 import { getSettings, logoUrl } from "@/lib/settings";
 import { signOut } from "@/app/studio/actions";
 
@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const acct = await requireAdmin();
   const s = await getSettings();
+  const counts = await adminCall<{ messages: number; reviews: number }>("admin_inbox_counts").catch(() => ({ messages: 0, reviews: 0 }));
   return (
     <div className="wrap wide">
       <header className="sitehead adminhead">
@@ -41,7 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </nav>
       </header>
       <div className="adminbody">
-        <AdminNav />
+        <AdminNav counts={counts} />
         <main className="admincontent">{children}</main>
       </div>
     </div>

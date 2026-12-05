@@ -5,7 +5,8 @@ import InviteCard from "@/components/InviteCard";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { BackTo, Flash, InvitePill, OrderPill } from "@/components/admin/ui";
 import { adminCall, day, requireAdmin, rupees, title, when, type InviteDetail } from "@/lib/admin";
-import { catLabel, cats, designs } from "@/lib/designs";
+import { catLabel, designs } from "@/lib/designs";
+import OccasionOptions from "@/components/OccasionOptions";
 import { asLang } from "@/lib/i18n";
 import { siteOrigin } from "@/lib/studio";
 import { deleteInviteAdmin, inviteAction, updateInvite } from "../../actions";
@@ -91,7 +92,7 @@ export default async function AdminInvitation({ params, searchParams }: { params
             <div className="field"><label htmlFor="n1">Name</label><input id="n1" name="n1" type="text" required maxLength={80} defaultValue={i.n1} /></div>
             <div className="field"><label htmlFor="n2">Second name</label><input id="n2" name="n2" type="text" maxLength={80} defaultValue={i.n2} /></div>
             <div className="field"><label htmlFor="occ">Occasion</label>
-              <select id="occ" name="occ" defaultValue={i.occ}>{cats.map((c) => <option key={c.id} value={c.id}>{c.en}</option>)}</select></div>
+              <select id="occ" name="occ" defaultValue={i.occ}><OccasionOptions /></select></div>
             <div className="field"><label htmlFor="lang">Language</label>
               <select id="lang" name="lang" defaultValue={i.lang}><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option></select></div>
             <div className="field"><label htmlFor="date_text">Date</label><input id="date_text" name="date_text" type="text" maxLength={60} defaultValue={i.date_text} /></div>

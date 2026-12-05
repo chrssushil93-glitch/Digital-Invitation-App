@@ -23,6 +23,8 @@ export type SiteSettings = {
   /** Uploaded logo version (seconds); 0 means the built-in logo. */
   logoVersion: number;
   watermark: boolean;
+  /** About us page text; paragraphs are separated by a blank line. Empty shows the built-in text. */
+  aboutText: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -41,6 +43,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   hiddenDesigns: [],
   logoVersion: 0,
   watermark: true,
+  aboutText: "",
 };
 
 export const SETTINGS_TAG = "site-settings";
@@ -78,6 +81,7 @@ export function normalizeSettings(raw: unknown): SiteSettings {
     hiddenDesigns: Array.from(new Set(hidden)),
     logoVersion: typeof r.logoVersion === "number" && r.logoVersion > 0 ? Math.floor(r.logoVersion) : 0,
     watermark: typeof r.watermark === "boolean" ? r.watermark : d.watermark,
+    aboutText: text(r.aboutText, 3000, d.aboutText),
   };
 }
 

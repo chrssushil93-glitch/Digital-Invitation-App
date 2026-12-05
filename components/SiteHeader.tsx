@@ -1,9 +1,10 @@
 import Link from "next/link";
+import MainNav from "@/components/MainNav";
 import { currentAccount, hasSessionCookie } from "@/lib/auth";
+import { categories } from "@/lib/designs";
 import { getSettings, logoUrl } from "@/lib/settings";
-import { signOut } from "@/app/studio/actions";
 
-/** Top bar on every host-facing page: logo, announcement banner, and the right links for who is signed in. */
+/** Top bar on every host-facing page: logo, announcement banner, the main menu and the right links for who is signed in. */
 export default async function SiteHeader({ minimal = false }: { minimal?: boolean }) {
   const s = await getSettings();
   const acct = !minimal && hasSessionCookie() ? await currentAccount() : null;
@@ -23,28 +24,10 @@ export default async function SiteHeader({ minimal = false }: { minimal?: boolea
           )}
         </Link>
         {!minimal && (
-          <nav className="headnav" aria-label="Main">
-            {acct ? (
-              <>
-                {acct.admin && <Link className="navlink" href="/admin">Admin</Link>}
-                <Link className="btn ghost small" href="/studio">My invitations</Link>
-                <details className="acct">
-                  <summary aria-label={`Account: ${acct.email}`}>{(acct.email || "?").slice(0, 1).toUpperCase()}</summary>
-                  <div className="acctpop">
-                    <p className="note">Signed in as</p>
-                    <p className="acctmail">{acct.email}</p>
-                    {acct.admin && <Link className="btn ghost small block" href="/admin">Admin dashboard</Link>}
-                    <form action={signOut}><button className="btn ghost small block" type="submit">Log out</button></form>
-                  </div>
-                </details>
-              </>
-            ) : (
-              <>
-                <Link className="navlink" href="/login">Log in</Link>
-                <Link className="btn small" href="/create">Create<span className="hide-sm">&nbsp;invitation</span></Link>
-              </>
-            )}
-          </nav>
+          <MainNav
+            categories={categories.map((c) => ({ id: c.id, name: c.name, color: c.a }))}
+            account={acct ? { email: acct.email, admin: acct.admin } : null}
+          />
         )}
       </header>
     </>

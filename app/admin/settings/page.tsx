@@ -79,7 +79,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: { 
         </section>
 
         <section className="panel" aria-labelledby="h-h">
-          <h2 className="h3" id="h-h">Home page and announcement</h2>
+          <h2 className="h3" id="h-h">Home page, announcement and About us</h2>
           <div className="field"><label htmlFor="heroTitle">Headline</label>
             <input id="heroTitle" name="heroTitle" type="text" maxLength={120} required defaultValue={s.heroTitle} /></div>
           <div className="field"><label htmlFor="heroText">Intro text</label>
@@ -87,6 +87,9 @@ export default async function AdminSettings({ searchParams }: { searchParams: { 
           <label className="checkline"><input type="checkbox" name="bannerOn" defaultChecked={s.bannerOn} /> Show an announcement bar at the top of the site</label>
           <div className="field"><label htmlFor="bannerText">Announcement</label>
             <input id="bannerText" name="bannerText" type="text" maxLength={200} defaultValue={s.bannerText} placeholder="e.g. Diwali offer: all templates ₹199 this week" /></div>
+          <div className="field"><label htmlFor="aboutText">About us page</label>
+            <textarea id="aboutText" name="aboutText" maxLength={3000} rows={7} defaultValue={s.aboutText} placeholder="Leave empty to use the built-in text. Separate paragraphs with a blank line." />
+            <p className="hint">Tell visitors who you are: your story, where you work from, how to reach you. Shown on <a href="/about" target="_blank">/about</a>.</p></div>
         </section>
 
         <section className="panel" aria-labelledby="p-h">

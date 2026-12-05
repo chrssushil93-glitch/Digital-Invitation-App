@@ -188,6 +188,7 @@ export async function saveSettings(fd: FormData): Promise<void> {
     paymentsMode: str(fd, "paymentsMode", 10) === "free" ? "free" : "razorpay",
     acceptingNew: fd.get("acceptingNew") === "on",
     watermark: fd.get("watermark") === "on",
+    aboutText: String(fd.get("aboutText") ?? "").replace(/\r\n/g, "\n").trim().slice(0, 3000),
     prices,
     hiddenDesigns,
     logoVersion,
@@ -203,4 +204,20 @@ export async function linkPaymentsKey(): Promise<void> {
   await requireAdmin();
   if (!paymentsDbConfigured()) redirect(withMsg("/admin/settings", "err", "PAYMENTS_DB_SECRET is not set in Vercel yet (32+ characters), or the site was not redeployed after adding it."));
   await run("/admin/settings", "admin_set_server_key", { p_hash: paymentsKeyHash() }, "payments_linked");
+}
+
+// ---------------------------------------------------------------- messages and reviews
+
+export async function messageAction(fd: FormData): Promise<void> {
+  const id = str(fd, "id", 40);
+  const action = str(fd, "action", 10);
+  if (!UUID.test(id) || !["read", "unread", "delete"].includes(action)) redirect("/admin/messages");
+  await run(backOf(fd), "admin_message_action", { p_id: id, p_action: action }, `message_${action}`);
+}
+
+export async function reviewAction(fd: FormData): Promise<void> {
+  const id = str(fd, "id", 40);
+  const action = str(fd, "action", 10);
+  if (!UUID.test(id) || !["approve", "hide", "delete"].includes(action)) redirect("/admin/reviews");
+  await run(backOf(fd), "admin_review_action", { p_id: id, p_action: action }, `review_${action}`);
 }

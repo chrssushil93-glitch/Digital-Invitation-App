@@ -1070,5 +1070,223 @@ grant execute on function public.admin_overview(int), public.admin_orders(text, 
   public.admin_set_server_key(text)
   to authenticated;
 
+-- ================================================================ contact messages and reviews
+-- Visitors send messages from /contact; hosts review the site on /reviews. Both are read and
+-- managed only through the functions below (no table access for anon or signed-in users).
+
+create table if not exists public.contact_messages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 1 and 80),
+  email text not null check (char_length(email) between 3 and 254),
+  phone text not null default '' check (char_length(phone) <= 30),
+  topic text not null default 'other' check (topic in ('invitation', 'payment', 'feedback', 'business', 'other')),
+  message text not null check (char_length(message) between 1 and 2000),
+  user_id uuid references auth.users(id) on delete set null,
+  status text not null default 'new' check (status in ('new', 'read')),
+  created_at timestamptz not null default now()
+);
+create index if not exists contact_messages_created_idx on public.contact_messages (created_at desc);
+create index if not exists contact_messages_email_idx on public.contact_messages (email, created_at desc);
+
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 60),
+  occasion text not null default '' check (char_length(occasion) <= 20),
+  rating int not null check (rating between 1 and 5),
+  body text not null check (char_length(body) between 10 and 800),
+  verified boolean not null default false,          -- had a published invitation when writing
+  status text not null default 'pending' check (status in ('pending', 'approved', 'hidden')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  approved_at timestamptz
+);
+create index if not exists reviews_status_idx on public.reviews (status, approved_at desc);
+
+alter table public.contact_messages enable row level security;
+alter table public.reviews enable row level security;
+revoke all on public.contact_messages, public.reviews from anon, authenticated;
+grant all on public.contact_messages, public.reviews to service_role;
+
+-- Anyone may send a message. Returns 'ok', 'invalid' or 'busy' (too many messages in a short time).
+create or replace function public.submit_contact(p_name text, p_email text, p_phone text, p_topic text, p_message text)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  v_email text := lower(btrim(coalesce(p_email, '')));
+  v_name text := left(btrim(coalesce(p_name, '')), 80);
+  v_msg text := left(btrim(coalesce(p_message, '')), 2000);
+begin
+  if v_name = '' or v_msg = '' or char_length(v_email) > 254 or v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+    return 'invalid';
+  end if;
+  -- Flood guard: three messages an hour per address, thirty every ten minutes for the whole site.
+  if (select count(*) from public.contact_messages where email = v_email and created_at > now() - interval '1 hour') >= 3
+     or (select count(*) from public.contact_messages where created_at > now() - interval '10 minutes') >= 30 then
+    return 'busy';
+  end if;
+  insert into public.contact_messages (name, email, phone, topic, message, user_id)
+  values (v_name, v_email, left(btrim(coalesce(p_phone, '')), 30),
+          case when p_topic in ('invitation', 'payment', 'feedback', 'business', 'other') then p_topic else 'other' end,
+          v_msg, auth.uid());
+  return 'ok';
+end;
+$$;
+
+-- Approved reviews for the public page: the name each host chose, never their email.
+create or replace function public.get_reviews(p_limit int default 60, p_offset int default 0)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'count', (select count(*) from public.reviews where status = 'approved'),
+    'average', (select round(avg(rating)::numeric, 1) from public.reviews where status = 'approved'),
+    'rows', coalesce((select jsonb_agg(r order by r.approved_at desc nulls last) from (
+      select id, name, occasion, rating, body, verified, approved_at
+      from public.reviews where status = 'approved'
+      order by approved_at desc nulls last
+      limit greatest(1, least(coalesce(p_limit, 60), 200)) offset greatest(0, coalesce(p_offset, 0))
+    ) r), '[]'::jsonb)
+  );
+$$;
+
+-- The signed-in host's own review, to show its status and let them edit it.
+create or replace function public.my_review()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select to_jsonb(r) from (
+    select name, occasion, rating, body, status, updated_at from public.reviews where user_id = auth.uid()
+  ) r;
+$$;
+
+-- One review per account; writing again replaces it and sends it back for approval.
+-- Returns 'ok', 'signin', 'blocked' or 'invalid'.
+create or replace function public.submit_review(p_name text, p_occasion text, p_rating int, p_body text)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  v_name text := left(btrim(coalesce(p_name, '')), 60);
+  v_body text := left(btrim(coalesce(p_body, '')), 800);
+begin
+  if auth.uid() is null then return 'signin'; end if;
+  if public.is_blocked() then return 'blocked'; end if;
+  if v_name = '' or p_rating is null or p_rating < 1 or p_rating > 5 or char_length(v_body) < 10 then return 'invalid'; end if;
+  insert into public.reviews (user_id, name, occasion, rating, body, verified)
+  values (auth.uid(), v_name, left(coalesce(p_occasion, ''), 20), p_rating, v_body,
+          exists (select 1 from public.invites where owner = auth.uid() and status = 'published'))
+  on conflict (user_id) do update
+    set name = excluded.name, occasion = excluded.occasion, rating = excluded.rating, body = excluded.body,
+        verified = excluded.verified, status = 'pending', updated_at = now(), approved_at = null;
+  return 'ok';
+end;
+$$;
+
+-- Admin: messages. p_status '' (all), 'new' or 'read'.
+create or replace function public.admin_messages(p_status text default '', p_limit int default 25, p_offset int default 0)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare v_out jsonb;
+begin
+  perform public.admin_guard();
+  select jsonb_build_object(
+    'total', (select count(*) from public.contact_messages where coalesce(p_status, '') = '' or status = p_status),
+    'unread', (select count(*) from public.contact_messages where status = 'new'),
+    'rows', coalesce((select jsonb_agg(m order by m.created_at desc) from (
+      select id, name, email, phone, topic, message, status, created_at, user_id
+      from public.contact_messages where coalesce(p_status, '') = '' or status = p_status
+      order by created_at desc
+      limit greatest(1, least(coalesce(p_limit, 25), 500)) offset greatest(0, coalesce(p_offset, 0))
+    ) m), '[]'::jsonb)
+  ) into v_out;
+  return v_out;
+end;
+$$;
+
+-- p_action: 'read', 'unread' or 'delete'.
+create or replace function public.admin_message_action(p_id uuid, p_action text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v public.contact_messages%rowtype;
+begin
+  perform public.admin_guard();
+  select * into v from public.contact_messages where id = p_id;
+  if not found then raise exception 'That message no longer exists.' using errcode = 'P0002'; end if;
+  if p_action = 'read' then
+    update public.contact_messages set status = 'read' where id = p_id;
+  elsif p_action = 'unread' then
+    update public.contact_messages set status = 'new' where id = p_id;
+  elsif p_action = 'delete' then
+    delete from public.contact_messages where id = p_id;
+    perform public.admin_note('message.delete', v.email, jsonb_build_object('name', v.name, 'topic', v.topic));
+  else
+    raise exception 'Unknown action.' using errcode = '22023';
+  end if;
+end;
+$$;
+
+-- Admin: reviews. p_status '' (all), 'pending', 'approved' or 'hidden'.
+create or replace function public.admin_reviews(p_status text default '', p_limit int default 25, p_offset int default 0)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare v_out jsonb;
+begin
+  perform public.admin_guard();
+  select jsonb_build_object(
+    'total', (select count(*) from public.reviews where coalesce(p_status, '') = '' or status = p_status),
+    'pending', (select count(*) from public.reviews where status = 'pending'),
+    'rows', coalesce((select jsonb_agg(x order by x.updated_at desc) from (
+      select r.id, r.user_id, u.email, r.name, r.occasion, r.rating, r.body, r.verified, r.status,
+             r.created_at, r.updated_at, r.approved_at
+      from public.reviews r left join auth.users u on u.id = r.user_id
+      where coalesce(p_status, '') = '' or r.status = p_status
+      order by r.updated_at desc
+      limit greatest(1, least(coalesce(p_limit, 25), 500)) offset greatest(0, coalesce(p_offset, 0))
+    ) x), '[]'::jsonb)
+  ) into v_out;
+  return v_out;
+end;
+$$;
+
+-- p_action: 'approve', 'hide' or 'delete'.
+create or replace function public.admin_review_action(p_id uuid, p_action text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v public.reviews%rowtype;
+begin
+  perform public.admin_guard();
+  select * into v from public.reviews where id = p_id for update;
+  if not found then raise exception 'That review no longer exists.' using errcode = 'P0002'; end if;
+  if p_action = 'approve' then
+    update public.reviews set status = 'approved', approved_at = now() where id = p_id;
+  elsif p_action = 'hide' then
+    update public.reviews set status = 'hidden', approved_at = null where id = p_id;
+  elsif p_action = 'delete' then
+    delete from public.reviews where id = p_id;
+  else
+    raise exception 'Unknown action.' using errcode = '22023';
+  end if;
+  perform public.admin_note('review.' || p_action, v.name, jsonb_build_object('review_id', p_id, 'rating', v.rating));
+end;
+$$;
+
+-- Admin: what is waiting, for the badges in the admin menu.
+create or replace function public.admin_inbox_counts()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.admin_guard();
+  return jsonb_build_object(
+    'messages', (select count(*) from public.contact_messages where status = 'new'),
+    'reviews', (select count(*) from public.reviews where status = 'pending'));
+end;
+$$;
+
+revoke all on function public.submit_contact(text, text, text, text, text) from public, anon, authenticated;
+revoke all on function public.get_reviews(int, int) from public, anon, authenticated;
+revoke all on function public.my_review() from public, anon, authenticated;
+revoke all on function public.submit_review(text, text, int, text) from public, anon, authenticated;
+grant execute on function public.submit_contact(text, text, text, text, text) to anon, authenticated;
+grant execute on function public.get_reviews(int, int) to anon, authenticated;
+grant execute on function public.my_review() to authenticated;
+grant execute on function public.submit_review(text, text, int, text) to authenticated;
+revoke all on function public.admin_messages(text, int, int) from public, anon;
+revoke all on function public.admin_message_action(uuid, text) from public, anon;
+revoke all on function public.admin_reviews(text, int, int) from public, anon;
+revoke all on function public.admin_review_action(uuid, text) from public, anon;
+revoke all on function public.admin_inbox_counts() from public, anon;
+grant execute on function public.admin_messages(text, int, int), public.admin_message_action(uuid, text),
+  public.admin_reviews(text, int, int), public.admin_review_action(uuid, text), public.admin_inbox_counts()
+  to authenticated;
+
 -- Make the API notice the changes straight away.
 notify pgrst, 'reload schema';

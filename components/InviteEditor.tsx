@@ -1,7 +1,8 @@
 import LivePreview from "@/components/LivePreview";
 import DraftKeeper from "@/components/DraftKeeper";
 import SaveBar from "@/components/SaveBar";
-import { artSvg, cats } from "@/lib/designs";
+import { artSvg, categoryOf, designBy } from "@/lib/designs";
+import OccasionOptions from "@/components/OccasionOptions";
 import { logoUrl, priceMap, visibleDesigns, type SiteSettings } from "@/lib/settings";
 import { saveAndPay, saveDraft } from "@/app/studio/actions";
 
@@ -22,7 +23,12 @@ export default function InviteEditor({
 }) {
   const lang = v.lang === "hi" || v.lang === "mr" ? v.lang : "en";
   const prices = priceMap(settings);
-  const offered = visibleDesigns(settings, v.design);
+  // Designs of the invitation's own category come first in the strip.
+  const mine = categoryOf(designBy(v.design).c);
+  const offered = visibleDesigns(settings, v.design)
+    .map((d, i) => ({ d, i, k: categoryOf(d.c) === mine ? 0 : 1 }))
+    .sort((x, y) => x.k - y.k || x.i - y.i)
+    .map((x) => x.d);
   const freeAll = settings.paymentsMode === "free";
   const locked = (p: number) => published && paidAmount != null && p > paidAmount;
   const label = (n: string) => (freeAll || prices[n] === 0 ? "Free" : `₹${prices[n].toLocaleString("en-IN")}`);
@@ -79,7 +85,7 @@ export default function InviteEditor({
               </div>
               <div className="field">
                 <label htmlFor="occ">Occasion</label>
-                <select id="occ" name="occ" defaultValue={v.occ}>{cats.map((c) => <option key={c.id} value={c.id}>{c.en}</option>)}</select>
+                <select id="occ" name="occ" defaultValue={v.occ}><OccasionOptions /></select>
               </div>
               <div className="field">
                 <label htmlFor="lang">Invitation language</label>

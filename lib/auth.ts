@@ -4,7 +4,7 @@ import { serverClient } from "@/lib/supabase/server";
 
 /** Where someone may be sent after signing in. Anything else falls back to the studio. */
 export function safeNext(v: string | null | undefined): string {
-  return v && /^\/(studio|create|admin)(\/[\w-]+)*$/.test(v) ? v : "/studio";
+  return v && /^\/(studio|create|admin|reviews)(\/[\w-]+)*$/.test(v) ? v : "/studio";
 }
 
 export type Account = { userId: string; email: string; admin: boolean; blocked: boolean; reason: string };

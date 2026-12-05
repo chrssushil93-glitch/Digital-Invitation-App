@@ -19,6 +19,8 @@ const OK: Record<string, string> = {
   rzp_paid: "Razorpay confirms the payment: order marked paid and the invitation is live.",
   rzp_none: "Razorpay has no completed payment for this order yet.",
   rzp_auth: "Razorpay shows the payment as authorised but not captured. Capture it in the Razorpay dashboard, then check again.",
+  message_read: "Marked as read.", message_unread: "Marked as unread.", message_delete: "Message deleted.",
+  review_approve: "Review approved. It is on the Reviews page now.", review_hide: "Review hidden from the Reviews page.", review_delete: "Review deleted.",
 };
 
 /** The one-line result of the last action (?ok= or ?err=). */

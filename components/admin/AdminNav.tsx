@@ -9,6 +9,8 @@ const ICON: Record<string, string> = {
   invitations: "M3 6l9 6 9-6v12H3V6Zm0-2h18l-9 6-9-6Z",
   settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.5 4 2-1.6-2-3.4-2.4.8a7 7 0 0 0-1.7-1L16 4.2h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.4-.8-2 3.4L7.5 12l-2 1.6 2 3.4 2.4-.8a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.4.8 2-3.4-2-1.6Z",
   activity: "M3 12h4l3-8 4 16 3-8h4",
+  messages: "M4 4h16v12H8l-4 4V4Zm4 5v2h8V9H8Z",
+  reviews: "M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z",
 };
 
 const ITEMS = [
@@ -16,12 +18,14 @@ const ITEMS = [
   { href: "/admin/orders", label: "Orders", icon: "orders" },
   { href: "/admin/customers", label: "Customers", icon: "customers" },
   { href: "/admin/invitations", label: "Invitations", icon: "invitations" },
+  { href: "/admin/messages", label: "Messages", icon: "messages" },
+  { href: "/admin/reviews", label: "Reviews", icon: "reviews" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },
   { href: "/admin/activity", label: "Activity", icon: "activity" },
 ];
 
-/** Side menu on wide screens; a scrolling tab row on phones. */
-export default function AdminNav() {
+/** Side menu on wide screens; a scrolling tab row on phones. `counts` puts a badge on Messages and Reviews. */
+export default function AdminNav({ counts = {} }: { counts?: { messages?: number; reviews?: number } }) {
   const path = usePathname() ?? "/admin";
   return (
     <nav className="adminnav" aria-label="Admin">
@@ -33,6 +37,9 @@ export default function AdminNav() {
               <path d={ICON[it.icon]} fill={it.icon === "activity" ? "none" : "currentColor"} stroke={it.icon === "activity" ? "currentColor" : "none"} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
             </svg>
             <span>{it.label}</span>
+            {(it.icon === "messages" || it.icon === "reviews") && (counts[it.icon] ?? 0) > 0 && (
+              <span className="navcount" aria-label={`${counts[it.icon]} waiting`}>{counts[it.icon]}</span>
+            )}
           </Link>
         );
       })}

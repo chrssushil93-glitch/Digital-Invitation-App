@@ -6,6 +6,7 @@ import Steps from "@/components/Steps";
 import SupportLine from "@/components/SupportLine";
 import { currentAccount, hasSessionCookie } from "@/lib/auth";
 import { getSettings, visibleDesigns } from "@/lib/settings";
+import { designBy, sampleFor } from "@/lib/designs";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Create an invitation" };
@@ -17,6 +18,8 @@ export default async function Create({ searchParams }: { searchParams: { d?: str
   const offered = visibleDesigns(settings);
   const design = offered.some((x) => x.n === searchParams.d) ? searchParams.d! : offered[0]?.n ?? "Royal Portico";
   const closed = !settings.acceptingNew && !acct?.admin;
+  const occ = designBy(design).c;
+  const sample = sampleFor(occ);
   return (
     <div className="wrap">
       <SiteHeader />
@@ -43,10 +46,7 @@ export default async function Create({ searchParams }: { searchParams: { d?: str
             <Steps current={1} />
             <InviteEditor
               settings={settings}
-              v={{
-                id: "", n1: "Meera", n2: "Kabir", occ: "wedding", lang: "en", date_text: "Sunday, 14 February 2027", time_text: "7:30 PM onwards",
-                venue: "City Palace, Udaipur", msg: "With the blessings of our families, we invite you to celebrate with us.", design,
-              }}
+              v={{ id: "", ...sample, occ, lang: "en", date_text: sampleDate(), design }}
               restoreDraft={searchParams.restore === "1"}
               status={<span className="note">You will be asked to sign in to save. Nothing you typed is lost.</span>}
             />
@@ -55,4 +55,11 @@ export default async function Create({ searchParams }: { searchParams: { d?: str
       </main>
     </div>
   );
+}
+
+/** A Saturday about six weeks away, so the sample date is always in the future. */
+function sampleDate(): string {
+  const t = new Date(Date.now() + 42 * 864e5);
+  t.setDate(t.getDate() + ((6 - t.getDay() + 7) % 7));
+  return t.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 }

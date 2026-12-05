@@ -3,8 +3,12 @@ import { designs } from "@/lib/designs";
 import SiteHeader from "@/components/SiteHeader";
 import DoorReveal from "@/components/DoorReveal";
 import InviteCard from "@/components/InviteCard";
-import DoorCredit from "@/components/DoorCredit";
 import DesignGallery from "@/components/DesignGallery";
+import CategoryTiles from "@/components/CategoryTiles";
+import SiteFooter from "@/components/SiteFooter";
+import Stars from "@/components/Stars";
+import { serverClient } from "@/lib/supabase/server";
+import { categoryBy } from "@/lib/designs";
 import { getSettings, priceMap, visibleDesigns } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +20,7 @@ export default async function Home() {
   const paid = offered.map((d) => prices[d.n]).filter((p) => p > 0);
   const freeAll = s.paymentsMode === "free" || paid.length === 0;
   const from = paid.length ? Math.min(...paid) : 0;
+  const reviews = await latestReviews();
   return (
     <div className="wrap">
       <SiteHeader />
@@ -27,7 +32,7 @@ export default async function Home() {
             <p className="lead">{s.heroText}</p>
             <div className="row">
               <Link className="btn big" href="/create">Create an invitation</Link>
-              <a className="btn ghost big" href="#designs">Browse designs</a>
+              <Link className="btn ghost big" href="/categories">Browse categories</Link>
             </div>
             <p className="note trust">
               {freeAll ? "Free to design, preview and publish" : `Free to design and preview · pay from ₹${from.toLocaleString("en-IN")} only when you publish`}
@@ -41,9 +46,19 @@ export default async function Home() {
           </div>
         </section>
 
+        <section className="block" aria-labelledby="cats-h">
+          <div className="sectionhead">
+            <h2 id="cats-h">What are we celebrating?</h2>
+            <Link className="linkbtn" href="/categories">All categories</Link>
+          </div>
+          <CategoryTiles offered={offered} headingLevel={3} />
+        </section>
+
         <section className="block" aria-labelledby="how-h">
-          <p className="eyebrow">How it works</p>
-          <h2 id="how-h">Ready in five minutes</h2>
+          <div className="sectionhead">
+            <h2 id="how-h">Ready in five minutes</h2>
+            <Link className="linkbtn" href="/how-it-works">See every step</Link>
+          </div>
           <ol className="how">
             <li><span className="hownum">1</span><h3>Design it</h3><p>Choose a template, type your names, date and venue, and watch the preview update as you type.</p></li>
             <li><span className="hownum">2</span><h3>{freeAll ? "Publish" : <>Pay once &amp; publish</>}</h3><p>{freeAll ? "Publish in one tap. No subscription, no app for guests." : "Pay securely with UPI, card or net banking through Razorpay. No subscription."}</p></li>
@@ -52,8 +67,7 @@ export default async function Home() {
         </section>
 
         <section className="block" id="designs" aria-labelledby="designs-h">
-          <p className="eyebrow">The collection</p>
-          <h2 id="designs-h" style={{ marginBottom: "1.2rem" }}>What are we celebrating?</h2>
+          <h2 id="designs-h" style={{ marginBottom: "1.2rem" }}>All designs</h2>
           <DesignGallery visible={offered.map((d) => d.n)} prices={prices} freeAll={s.paymentsMode === "free"} />
         </section>
 
@@ -68,12 +82,42 @@ export default async function Home() {
           </div>
         </section>
 
+        {reviews && reviews.count > 0 && (
+          <section className="block" aria-labelledby="rev-h">
+            <div className="sectionhead">
+              <h2 id="rev-h">What hosts say</h2>
+              <Link className="linkbtn" href="/reviews">All {reviews.count} review{reviews.count === 1 ? "" : "s"}</Link>
+            </div>
+            <div className="rlist">
+              {reviews.rows.map((r) => (
+                <article key={r.id} className="rcard">
+                  <Stars value={r.rating} label={`${r.rating} out of 5 stars`} />
+                  <blockquote>{r.body}</blockquote>
+                  <footer><b>{r.name}</b>{categoryBy(r.occasion) && <span>{categoryBy(r.occasion)!.name}</span>}</footer>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section className="ctaband">
           <h2>Your celebration deserves a beautiful invitation.</h2>
           <Link className="btn big light" href="/create">Start designing, it&apos;s free</Link>
         </section>
       </main>
-      <footer className="sitefoot"><DoorCredit /></footer>
+      <SiteFooter />
     </div>
   );
+}
+
+type HomeReview = { id: string; name: string; occasion: string; rating: number; body: string };
+
+/** The three newest approved reviews, or nothing if there are none (or the database is not updated yet). */
+async function latestReviews(): Promise<{ count: number; rows: HomeReview[] } | null> {
+  try {
+    const { data, error } = await serverClient().rpc("get_reviews", { p_limit: 3, p_offset: 0 });
+    return error ? null : (data as { count: number; rows: HomeReview[] });
+  } catch {
+    return null;
+  }
 }

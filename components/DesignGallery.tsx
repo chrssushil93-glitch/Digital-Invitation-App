@@ -1,23 +1,35 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { artSvg, catLabel, cats, designs } from "@/lib/designs";
+import { artSvg, catLabel, categories, categoryOf, cats, designs } from "@/lib/designs";
 
-/** Template cards with occasion filters. Each card opens the editor with that design. */
-export default function DesignGallery({ visible, prices, freeAll }: { visible: string[]; prices: Record<string, number>; freeAll: boolean }) {
-  const [cat, setCat] = useState("all");
+/**
+ * Template cards with filter chips. Each card opens the editor with that design.
+ * group "category" filters by Wedding, Birthday… (home page); "occasion" by the occasions inside one category.
+ */
+export default function DesignGallery({
+  visible, prices, freeAll, group = "category",
+}: {
+  visible: string[]; prices: Record<string, number>; freeAll: boolean; group?: "category" | "occasion";
+}) {
+  const [pick, setPick] = useState("all");
   const offered = designs.filter((d) => visible.includes(d.n));
-  const used = cats.filter((c) => offered.some((d) => d.c === c.id));
-  const shown = cat === "all" ? offered : offered.filter((d) => d.c === cat);
+  const filters =
+    group === "category"
+      ? categories.filter((c) => offered.some((d) => categoryOf(d.c) === c.id)).map((c) => ({ id: c.id, label: c.name }))
+      : cats.filter((o) => offered.some((d) => d.c === o.id)).map((o) => ({ id: o.id, label: o.en }));
+  const shown = pick === "all" ? offered : offered.filter((d) => (group === "category" ? categoryOf(d.c) : d.c) === pick);
   const price = (n: string) => (freeAll || prices[n] === 0 ? "Free" : `₹${(prices[n] ?? 0).toLocaleString("en-IN")}`);
   return (
     <>
-      <div className="chips" role="group" aria-label="Filter by occasion">
-        <button type="button" aria-pressed={cat === "all"} onClick={() => setCat("all")}>All</button>
-        {used.map((c) => (
-          <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.en}</button>
-        ))}
-      </div>
+      {filters.length > 1 && (
+        <div className="chips" role="group" aria-label={group === "category" ? "Filter by category" : "Filter by occasion"}>
+          <button type="button" aria-pressed={pick === "all"} onClick={() => setPick("all")}>All</button>
+          {filters.map((f) => (
+            <button key={f.id} type="button" aria-pressed={pick === f.id} onClick={() => setPick(f.id)}>{f.label}</button>
+          ))}
+        </div>
+      )}
       <div className="grid">
         {shown.map((d) => (
           <Link key={d.n} className="tcard" href={`/create?d=${encodeURIComponent(d.n)}`}>

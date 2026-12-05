@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import DoorReveal from "@/components/DoorReveal";
 import InviteCard, { type InviteData } from "@/components/InviteCard";
-import { designBy, type Lang } from "@/lib/designs";
+import { categoryOf, designBy, type Lang } from "@/lib/designs";
 import { G } from "@/lib/i18n";
 
 const FIELDS = ["n1", "n2", "occ", "date_text", "time_text", "venue", "msg", "design"] as const;
@@ -34,11 +34,24 @@ export default function LivePreview({
       const l = String(fd.get("lang") ?? "en");
       setLang(l === "hi" || l === "mr" ? l : "en");
     };
+    // A birthday template should not say "Wedding": unless the host has picked an occasion themselves,
+    // switching to a template from another category switches the occasion to that template's own.
+    let occChosen = false;
+    const changed = (e: Event) => {
+      const t = e.target as HTMLInputElement | HTMLSelectElement | null;
+      if (t?.name === "occ") occChosen = true;
+      if (t?.name === "design" && !occChosen) {
+        const occ = form.elements.namedItem("occ") as HTMLSelectElement | null;
+        const next = designBy(t.value).c;
+        if (occ && categoryOf(occ.value) !== categoryOf(next)) occ.value = next;
+      }
+      read();
+    };
     form.addEventListener("input", read);
-    form.addEventListener("change", read);
+    form.addEventListener("change", changed);
     return () => {
       form.removeEventListener("input", read);
-      form.removeEventListener("change", read);
+      form.removeEventListener("change", changed);
     };
   }, [formId, initial]);
 
