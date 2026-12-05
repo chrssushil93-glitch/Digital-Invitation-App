@@ -43,6 +43,10 @@ alter table public.invites add column if not exists publish_source text;      --
 alter table public.invites add column if not exists offline_reason text;      -- why the site team took it offline
 -- The host's font for the names (an id from lib/fonts.ts); empty means the design's own font.
 alter table public.invites add column if not exists font text not null default '' check (char_length(font) <= 40);
+-- The host's own arrangement of the card: text sizes and places, their photos (lib/layout.ts checks it before saving).
+alter table public.invites add column if not exists layout jsonb not null default '{}'::jsonb;
+alter table public.invites drop constraint if exists invites_layout_check;
+alter table public.invites add constraint invites_layout_check check (jsonb_typeof(layout) = 'object' and pg_column_size(layout) <= 16384);
 -- "suspended": taken offline by the site team. Guests cannot open it.
 alter table public.invites drop constraint if exists invites_status_check;
 alter table public.invites add constraint invites_status_check check (status in ('draft', 'published', 'suspended'));
@@ -214,7 +218,7 @@ create policy "anyone reads settings" on public.site_settings for select to anon
 
 grant usage on schema public to anon, authenticated, service_role;
 
--- Hosts may write only the invitation's text, design and font. The payment columns
+-- Hosts may write only the invitation's text, design, font and layout. The payment columns
 -- (status, paid_amount, published_at, publish_source, offline_reason) change only through
 -- the functions below, so nobody can publish without paying.
 -- Guests reach the tables only through the guest functions below; nobody gets truncate/trigger rights.
@@ -222,8 +226,8 @@ revoke all on public.invites, public.rsvps, public.views, public.payments from a
 revoke truncate, references, trigger on public.invites, public.rsvps, public.views, public.payments from authenticated;
 revoke insert, update on public.invites from anon, authenticated;
 grant select, delete on public.invites to authenticated;
-grant insert (owner, slug, n1, n2, occ, lang, date_text, time_text, venue, msg, design, font) on public.invites to authenticated;
-grant update (n1, n2, occ, lang, date_text, time_text, venue, msg, design, font) on public.invites to authenticated;
+grant insert (owner, slug, n1, n2, occ, lang, date_text, time_text, venue, msg, design, font, layout) on public.invites to authenticated;
+grant update (n1, n2, occ, lang, date_text, time_text, venue, msg, design, font, layout) on public.invites to authenticated;
 revoke insert, update, delete on public.rsvps, public.views, public.payments from anon, authenticated;
 grant select on public.rsvps, public.views, public.payments to authenticated;
 revoke all on public.admins, public.blocked_users, public.site_assets, public.admin_log, public.site_settings from anon, authenticated;
@@ -243,7 +247,7 @@ set search_path = public
 as $$
   select to_jsonb(t)
   from (
-    select slug, n1, n2, occ, lang, date_text, time_text, venue, msg, design, font
+    select slug, n1, n2, occ, lang, date_text, time_text, venue, msg, design, font, layout
     from public.invites
     where slug = p_slug and p_slug ~ '^[a-z0-9]{4,32}$' and status = 'published'
   ) t;
@@ -765,6 +769,7 @@ end;
 $$;
 
 -- Admin edit of an invitation's text and design. Missing keys stay as they are.
+-- "clear_photos": true takes the host's photos off the card (the site removes their files).
 create or replace function public.admin_update_invite(p_id uuid, p_fields jsonb)
 returns void language plpgsql security definer set search_path = public as $$
 declare v public.invites%rowtype;
@@ -782,7 +787,8 @@ begin
     venue = coalesce(p_fields ->> 'venue', venue),
     msg = coalesce(p_fields ->> 'msg', msg),
     design = coalesce(p_fields ->> 'design', design),
-    font = left(coalesce(p_fields ->> 'font', font), 40)
+    font = left(coalesce(p_fields ->> 'font', font), 40),
+    layout = case when coalesce(p_fields ->> 'clear_photos', '') = 'true' then (layout - 'photos' - 'bg') else layout end
   where id = p_id;
   perform public.admin_note('invite.edit', concat_ws(' & ', v.n1, nullif(v.n2, '')) || ' (' || v.slug || ')',
     jsonb_build_object('invite_id', p_id));
@@ -1290,6 +1296,33 @@ revoke all on function public.admin_inbox_counts() from public, anon;
 grant execute on function public.admin_messages(text, int, int), public.admin_message_action(uuid, text),
   public.admin_reviews(text, int, int), public.admin_review_action(uuid, text), public.admin_inbox_counts()
   to authenticated;
+
+-- ================================================================ photos on the cards
+
+-- Hosts' own photos, in a public bucket (guests see them through their address), one folder per
+-- host named after their user id. Hosts add and remove files only in their own folder, and not
+-- while on hold; admins can remove any file. Skipped where Supabase Storage is not installed.
+do $$
+begin
+  if to_regclass('storage.buckets') is null or to_regclass('storage.objects') is null then
+    raise notice 'Supabase Storage is not installed here: skipping the invite-media bucket.';
+    return;
+  end if;
+  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('invite-media', 'invite-media', true, 4194304, array['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+  on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+  drop policy if exists "invite media: hosts add to their folder" on storage.objects;
+  create policy "invite media: hosts add to their folder" on storage.objects for insert to authenticated
+    with check (bucket_id = 'invite-media' and (storage.foldername(name))[1] = (select auth.uid())::text and not (select public.is_blocked()));
+  drop policy if exists "invite media: hosts and admins see files" on storage.objects;
+  create policy "invite media: hosts and admins see files" on storage.objects for select to authenticated
+    using (bucket_id = 'invite-media' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.is_admin())));
+  drop policy if exists "invite media: hosts and admins remove files" on storage.objects;
+  create policy "invite media: hosts and admins remove files" on storage.objects for delete to authenticated
+    using (bucket_id = 'invite-media' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.is_admin())));
+end;
+$$;
 
 -- Make the API notice the changes straight away.
 notify pgrst, 'reload schema';

@@ -2,7 +2,9 @@
 import { redirect } from "next/navigation";
 import { revalidateTag } from "next/cache";
 import { serverClient } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/admin";
+import { adminCall, requireAdmin, type InviteDetail } from "@/lib/admin";
+import { BUCKET, cleanLayout, photoPaths } from "@/lib/layout";
+import { dropFolder } from "@/lib/media";
 import { cats, designs } from "@/lib/designs";
 import { fontFor } from "@/lib/fonts";
 import { orderPayments, razorpayConfigured } from "@/lib/razorpay";
@@ -25,15 +27,31 @@ function withMsg(back: string, key: "ok" | "err", value: string): string {
   return u.pathname + u.search;
 }
 
-/** Runs one admin database function, then returns to the page with a message. */
-async function run(back: string, fn: string, args: Record<string, unknown>, ok: string, then?: string): Promise<never> {
+/**
+ * Runs one admin database function, then returns to the page with a message. `after` runs only when
+ * it worked (removing photo files, say); its failure is logged, not shown.
+ */
+async function run(back: string, fn: string, args: Record<string, unknown>, ok: string, then?: string, after?: () => Promise<void>): Promise<never> {
   await requireAdmin();
   const { error } = await serverClient().rpc(fn, args);
   if (error) {
     console.error(`admin ${fn} failed`, error.code, error.message);
     redirect(withMsg(back, "err", error.message || "That did not work. Please try again."));
   }
+  if (after) await after().catch((e) => console.error(`admin ${fn}: tidying up failed`, e));
   redirect(withMsg(then ?? back, "ok", ok));
+}
+
+/** The files of the photos on an invitation's card (empty if it cannot be read). */
+async function cardPhotos(id: string): Promise<string[]> {
+  const d = await adminCall<InviteDetail | null>("admin_invite", { p_id: id }).catch(() => null);
+  return d ? photoPaths(cleanLayout(d.invite.layout)) : [];
+}
+
+async function removeFiles(paths: string[]): Promise<void> {
+  if (!paths.length) return;
+  const { error } = await serverClient().storage.from(BUCKET).remove(paths);
+  if (error) console.error("admin: removing photo files failed", error.message);
 }
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -64,13 +82,18 @@ export async function updateInvite(fd: FormData): Promise<void> {
     font: fontFor(lang, str(fd, "font", 40))?.id ?? "",
     ...(designs.some((d) => d.n === design) ? { design } : {}),
   };
-  await run(backOf(fd), "admin_update_invite", { p_id: id, p_fields: fields }, "edited");
+  // Taking the host's photos off the card (a photo that breaks the rules): their files go too.
+  const clear = str(fd, "clear_photos", 1) === "1";
+  const paths = clear ? await cardPhotos(id) : [];
+  await run(backOf(fd), "admin_update_invite", { p_id: id, p_fields: clear ? { ...fields, clear_photos: true } : fields }, "edited",
+    undefined, () => removeFiles(paths));
 }
 
 export async function deleteInviteAdmin(fd: FormData): Promise<void> {
   const id = str(fd, "id", 40);
   if (!UUID.test(id)) redirect("/admin/invitations");
-  await run(backOf(fd), "admin_delete_invite", { p_id: id }, "deleted", "/admin/invitations");
+  const paths = await cardPhotos(id);
+  await run(backOf(fd), "admin_delete_invite", { p_id: id }, "deleted", "/admin/invitations", () => removeFiles(paths));
 }
 
 // ---------------------------------------------------------------- customers
@@ -102,7 +125,8 @@ export async function addAdminByEmail(fd: FormData): Promise<void> {
 export async function deleteCustomer(fd: FormData): Promise<void> {
   const id = str(fd, "id", 40);
   if (!UUID.test(id)) redirect("/admin/customers");
-  await run(backOf(fd), "admin_delete_customer", { p_user: id, p_confirm: str(fd, "confirm", 254) }, "deleted", "/admin/customers");
+  await run(backOf(fd), "admin_delete_customer", { p_user: id, p_confirm: str(fd, "confirm", 254) }, "deleted", "/admin/customers",
+    () => dropFolder(serverClient(), id));
 }
 
 // ---------------------------------------------------------------- orders

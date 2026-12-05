@@ -15,6 +15,7 @@ import { serverClient } from "@/lib/supabase/server";
 import { currentAccount } from "@/lib/auth";
 import { formatPrice, getSettings, isFree, priceOf, visibleDesigns } from "@/lib/settings";
 import { inviteTitle, isSetupError, siteOrigin, type Invite } from "@/lib/studio";
+import { layoutJson } from "@/lib/layout";
 import { deleteInvite, publishFree } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -60,10 +61,10 @@ export default async function InvitePage({ params, searchParams }: { params: { i
   const offered = visibleDesigns(settings, invite?.design);
   const newDesign = offered.some((x) => x.n === searchParams.d) ? searchParams.d! : offered[0]?.n ?? "Royal Portico";
   const values = invite
-    ? { ...invite, font: invite.font ?? "" }
+    ? { ...invite, font: invite.font ?? "", layout: layoutJson(invite.layout) }
     : {
         id: "", ...sampleFor(designBy(newDesign).c), occ: designBy(newDesign).c, lang: "en", date_text: "Sunday, 14 February 2027",
-        design: newDesign, font: "",
+        design: newDesign, font: "", layout: "",
       };
   const closed = isNew && !settings.acceptingNew && !acct?.admin;
   const free = invite ? isFree(settings, invite.design) : false;
@@ -142,6 +143,7 @@ export default async function InvitePage({ params, searchParams }: { params: { i
           paidAmount={invite?.paid_amount ?? null}
           restoreDraft={isNew}
           status={statusLine(searchParams, published)}
+          canUpload={Boolean(acct && !acct.blocked)}
         />
       )}
 

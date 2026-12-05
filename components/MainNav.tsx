@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { signOut } from "@/app/studio/actions";
+import ThemeToggle from "@/components/ThemeToggle";
 
 type NavCategory = { id: string; name: string; color: string };
 type NavAccount = { email: string; admin: boolean } | null;
@@ -136,6 +137,7 @@ export default function MainNav({ categories, account }: { categories: NavCatego
             </div>
           </div>
         </details>
+        <ThemeToggle />
       </div>
     </nav>
   );

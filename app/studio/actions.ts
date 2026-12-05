@@ -8,6 +8,8 @@ import { currentAccount } from "@/lib/auth";
 import { cats, designs } from "@/lib/designs";
 import { getSettings, isFree, priceOf, visibleDesigns } from "@/lib/settings";
 import { fontFor } from "@/lib/fonts";
+import { cleanLayout, packLayout, photoPaths } from "@/lib/layout";
+import { dropUnused } from "@/lib/media";
 
 function str(fd: FormData, key: string, max: number): string {
   return String(fd.get(key) ?? "").trim().slice(0, max);
@@ -55,6 +57,8 @@ async function save(fd: FormData, intent: "draft" | "pay"): Promise<void> {
   const occ = str(fd, "occ", 20);
   const lang = str(fd, "lang", 2);
   const design = str(fd, "design", 60);
+  // The host's arrangement of the card; photos only from their own folder of the bucket.
+  const layout = cleanLayout(String(fd.get("layout") ?? "").slice(0, 20000), acct.userId);
   const fields = {
     n1,
     n2: str(fd, "n2", 80),
@@ -66,12 +70,13 @@ async function save(fd: FormData, intent: "draft" | "pay"): Promise<void> {
     msg: str(fd, "msg", 500),
     design: designs.some((d) => d.n === design) ? design : visibleDesigns(s)[0]?.n ?? designs[0].n,
     font: fontFor(lang, str(fd, "font", 40))?.id ?? "",
+    layout: packLayout(layout),
   };
   const sb = serverClient();
 
   if (id && id !== "new") {
     // Row level security limits this to the host's own invitation.
-    const { data: cur, error: readErr } = await sb.from("invites").select("status,paid_amount,design").eq("id", id).maybeSingle();
+    const { data: cur, error: readErr } = await sb.from("invites").select("status,paid_amount,design,layout").eq("id", id).maybeSingle();
     if (readErr) redirect(`${back}?${dbFail("saveInvite read failed", readErr)}`);
     if (!cur) redirect("/studio");
     if (!visibleDesigns(s, cur.design).some((d) => d.n === fields.design)) redirect(`${back}?error=design`);
@@ -81,6 +86,9 @@ async function save(fd: FormData, intent: "draft" | "pay"): Promise<void> {
 
     const { error } = await sb.from("invites").update(fields).eq("id", id);
     if (error) redirect(`${back}?${dbFail("saveInvite update failed", error)}`);
+    // Photos the host took off the card: their files go, unless another of their invitations uses them.
+    const kept = new Set(photoPaths(layout));
+    await dropUnused(sb, acct.userId, photoPaths(cleanLayout(cur.layout)).filter((p) => !kept.has(p)));
     if (intent === "pay" && cur.status === "draft") {
       if (isFree(s, fields.design)) await goLiveFree(id, back);
       redirect(`${back}?pay=1`);
@@ -125,7 +133,11 @@ export async function deleteInvite(fd: FormData): Promise<void> {
   if (!user) redirect("/login");
   const id = str(fd, "id", 40);
   // Orders for it stay in the admin's history: they keep the title and email copied in at checkout.
-  if (id) await sb.from("invites").delete().eq("id", id);
+  if (id) {
+    const { data: row } = await sb.from("invites").select("layout").eq("id", id).maybeSingle();
+    const { error } = await sb.from("invites").delete().eq("id", id);
+    if (!error && row) await dropUnused(sb, user.id, photoPaths(cleanLayout(row.layout)));
+  }
   redirect("/studio?deleted=1");
 }
 

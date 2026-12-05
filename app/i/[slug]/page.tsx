@@ -20,7 +20,7 @@ async function load(slug: string) {
   if (error) console.error("guest page: get_public_invite failed", error.code, error.message);
   return data as null | {
     slug: string; n1: string; n2: string; occ: string; lang: string;
-    date_text: string; time_text: string; venue: string; msg: string; design: string; font?: string;
+    date_text: string; time_text: string; venue: string; msg: string; design: string; font?: string; layout?: unknown;
   };
 }
 

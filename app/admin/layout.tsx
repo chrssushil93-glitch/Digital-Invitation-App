@@ -4,6 +4,7 @@ import AdminNav from "@/components/admin/AdminNav";
 import { adminCall, requireAdmin } from "@/lib/admin";
 import { getSettings, logoUrl } from "@/lib/settings";
 import { signOut } from "@/app/studio/actions";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -39,6 +40,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <form action={signOut}><button className="btn ghost small block" type="submit">Log out</button></form>
             </div>
           </details>
+          <ThemeToggle />
         </nav>
       </header>
       <div className="adminbody">

@@ -81,7 +81,7 @@ export default async function AdminCustomer({ params, searchParams }: { params: 
             <form action={deleteCustomer} className="stackform dangerzone">
               <input type="hidden" name="id" value={u.id} /><input type="hidden" name="back" value={back} />
               <label htmlFor="confirm">Delete account</label>
-              <p className="note">Deletes their sign-in, invitations, replies and views. Their orders stay in your records.</p>
+              <p className="note">Deletes their sign-in, invitations, photos, replies and views. Their orders stay in your records.</p>
               <input id="confirm" type="text" name="confirm" autoComplete="off" placeholder={u.email ? `Type ${u.email} to confirm` : "Type DELETE to confirm"} />
               <button className="btn ghost small dangerbtn" type="submit">Delete permanently</button>
             </form>

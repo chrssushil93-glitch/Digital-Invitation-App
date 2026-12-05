@@ -1,4 +1,5 @@
 import LivePreview from "@/components/LivePreview";
+import CardEditor, { CardTools } from "@/components/CardEditor";
 import DraftKeeper from "@/components/DraftKeeper";
 import SaveBar from "@/components/SaveBar";
 import { artSvg, categoryOf, designBy } from "@/lib/designs";
@@ -10,6 +11,8 @@ import { saveAndPay, saveDraft } from "@/app/studio/actions";
 export type EditorValues = {
   id: string; n1: string; n2: string; occ: string; lang: string;
   date_text: string; time_text: string; venue: string; msg: string; design: string; font: string;
+  /** The card's arrangement as JSON (lib/layout.ts), empty for the template's own. */
+  layout?: string;
 };
 
 /**
@@ -18,9 +21,13 @@ export type EditorValues = {
  * Prices, the templates on offer, free publishing and the watermark come from the admin settings.
  */
 export default function InviteEditor({
-  v, settings, published = false, paidAmount = null, restoreDraft = false, status,
+  v, settings, published = false, paidAmount = null, restoreDraft = false, status, canUpload = false, loginHref,
 }: {
   v: EditorValues; settings: SiteSettings; published?: boolean; paidAmount?: number | null; restoreDraft?: boolean; status?: React.ReactNode;
+  /** Signed in and not on hold: may add photos. */
+  canUpload?: boolean;
+  /** For visitors who are not signed in: where to log in to add photos. */
+  loginHref?: string;
 }) {
   const lang = v.lang === "hi" || v.lang === "mr" ? v.lang : "en";
   const prices = priceMap(settings);
@@ -58,17 +65,20 @@ export default function InviteEditor({
           </fieldset>
         </section>
 
+        <CardEditor
+          formId="invform"
+          initialLang={lang}
+          initial={{ n1: v.n1, n2: v.n2, occ: v.occ, date_text: v.date_text, time_text: v.time_text, venue: v.venue, msg: v.msg, design: v.design, font: v.font }}
+          initialLayout={v.layout ?? ""}
+          canUpload={canUpload}
+          loginHref={loginHref}
+        >
         <div className="edmain">
           <div className="edpreview">
-            <LivePreview
-              formId="invform"
-              initialLang={lang}
-              watermark={!published && settings.watermark}
-              logo={logoUrl(settings)}
-              prices={prices}
-              freeAll={freeAll}
-              initial={{ n1: v.n1, n2: v.n2, occ: v.occ, date_text: v.date_text, time_text: v.time_text, venue: v.venue, msg: v.msg, design: v.design, font: v.font }}
-            />
+            <LivePreview watermark={!published && settings.watermark} logo={logoUrl(settings)} prices={prices} freeAll={freeAll} />
+          </div>
+          <div className="edtools">
+            <CardTools />
           </div>
 
           <section className="panel edsec edfields" aria-labelledby="det-h">
@@ -123,6 +133,7 @@ export default function InviteEditor({
             <SaveBar formId="invform" prices={prices} freeAll={freeAll} published={published} saveDraft={saveDraft} saveAndPay={saveAndPay} status={status} />
           </section>
         </div>
+        </CardEditor>
       </form>
       <DraftKeeper formId="invform" restore={restoreDraft} track={!v.id} />
     </>

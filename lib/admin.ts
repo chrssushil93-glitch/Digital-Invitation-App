@@ -103,7 +103,7 @@ export type InviteDetail = {
   invite: {
     id: string; owner: string; slug: string; n1: string; n2: string; occ: string; lang: string; date_text: string; time_text: string;
     venue: string; msg: string; design: string; status: InviteStatus; paid_amount: number | null; published_at: string | null;
-    publish_source: string | null; offline_reason: string | null; created_at: string;
+    publish_source: string | null; offline_reason: string | null; created_at: string; font?: string; layout?: unknown;
   };
   owner_email: string | null; owner_blocked: boolean; views: number; visitors: number; last_view: string | null;
   rsvps: { name: string; resp: "yes" | "maybe" | "no"; guests: number; note: string; updated_at: string }[];

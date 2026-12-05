@@ -1,5 +1,6 @@
 import Link from "next/link";
 import MainNav from "@/components/MainNav";
+import ThemeToggle from "@/components/ThemeToggle";
 import { currentAccount, hasSessionCookie } from "@/lib/auth";
 import { categories } from "@/lib/designs";
 import { getSettings, logoUrl } from "@/lib/settings";
@@ -23,7 +24,9 @@ export default async function SiteHeader({ minimal = false }: { minimal?: boolea
             </>
           )}
         </Link>
-        {!minimal && (
+        {minimal ? (
+          <ThemeToggle />
+        ) : (
           <MainNav
             categories={categories.map((c) => ({ id: c.id, name: c.name, color: c.a }))}
             account={acct ? { email: acct.email, admin: acct.admin } : null}

@@ -10,6 +10,7 @@ import OccasionOptions from "@/components/OccasionOptions";
 import { FONTS } from "@/lib/fonts";
 import { asLang } from "@/lib/i18n";
 import { siteOrigin } from "@/lib/studio";
+import { cleanLayout } from "@/lib/layout";
 import { deleteInviteAdmin, inviteAction, updateInvite } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,8 @@ export default async function AdminInvitation({ params, searchParams }: { params
   const back = `/admin/invitations/${i.id}`;
   const link = `${siteOrigin()}/i/${i.slug}`;
   const coming = d.rsvps.filter((r) => r.resp === "yes").reduce((a, r) => a + r.guests, 0);
+  const lay = cleanLayout(i.layout);
+  const photoCount = lay.photos.length + (lay.bg ? 1 : 0);
 
   const act = (action: string, label: string, opts: { confirm?: string; danger?: boolean; reason?: boolean } = {}) => (
     <form action={inviteAction} className={opts.reason ? "stackform" : undefined}>
@@ -97,7 +100,7 @@ export default async function AdminInvitation({ params, searchParams }: { params
             <div className="field"><label htmlFor="lang">Language</label>
               <select id="lang" name="lang" defaultValue={i.lang}><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option></select></div>
             <div className="field"><label htmlFor="font">Font for the names</label>
-              <select id="font" name="font" defaultValue={(i as { font?: string }).font ?? ""}>
+              <select id="font" name="font" defaultValue={i.font ?? ""}>
                 <option value="">As designed</option>
                 <optgroup label="English">{FONTS.filter((f) => f.langs.includes("en")).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>
                 <optgroup label="Hindi and Marathi">{FONTS.filter((f) => !f.langs.includes("en")).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>
@@ -110,6 +113,12 @@ export default async function AdminInvitation({ params, searchParams }: { params
           <div className="field"><label htmlFor="msg">Message</label><textarea id="msg" name="msg" maxLength={500} rows={3} defaultValue={i.msg} /></div>
           <div className="field"><label htmlFor="design">Template</label>
             <select id="design" name="design" defaultValue={i.design}>{designs.map((x) => <option key={x.n} value={x.n}>{x.n}</option>)}</select></div>
+          {photoCount > 0 && (
+            <label className="checkline">
+              <input type="checkbox" name="clear_photos" value="1" />
+              <span>Remove the host&apos;s {photoCount === 1 ? "photo" : `${photoCount} photos`} from the card (the files are deleted)</span>
+            </label>
+          )}
           <button className="btn small" type="submit">Save changes</button>
         </form>
       </details>

@@ -46,8 +46,10 @@ export default async function Create({ searchParams }: { searchParams: { d?: str
             <Steps current={1} />
             <InviteEditor
               settings={settings}
-              v={{ id: "", ...sample, occ, lang: "en", date_text: sampleDate(), design, font: "" }}
+              v={{ id: "", ...sample, occ, lang: "en", date_text: sampleDate(), design, font: "", layout: "" }}
               restoreDraft={searchParams.restore === "1"}
+              canUpload={Boolean(acct && !acct.blocked)}
+              loginHref={acct ? undefined : "/login?next=/studio/new"}
               status={<span className="note">You will be asked to sign in to save. Nothing you typed is lost.</span>}
             />
           </>
