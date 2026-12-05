@@ -1,3 +1,4 @@
+import { designBy, sampleFor } from "@/lib/designs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -57,12 +58,13 @@ export default async function InvitePage({ params, searchParams }: { params: { i
   const published = invite?.status === "published";
   const offline = invite?.status === "suspended";
   const offered = visibleDesigns(settings, invite?.design);
-  const values = invite ?? {
-    id: "", n1: "Meera", n2: "Kabir", occ: "wedding", lang: "en", date_text: "Sunday, 14 February 2027",
-    time_text: "7:30 PM onwards", venue: "City Palace, Udaipur",
-    msg: "With the blessings of our families, we invite you to celebrate with us.",
-    design: offered.some((x) => x.n === searchParams.d) ? searchParams.d! : offered[0]?.n ?? "Royal Portico",
-  };
+  const newDesign = offered.some((x) => x.n === searchParams.d) ? searchParams.d! : offered[0]?.n ?? "Royal Portico";
+  const values = invite
+    ? { ...invite, font: invite.font ?? "" }
+    : {
+        id: "", ...sampleFor(designBy(newDesign).c), occ: designBy(newDesign).c, lang: "en", date_text: "Sunday, 14 February 2027",
+        design: newDesign, font: "",
+      };
   const closed = isNew && !settings.acceptingNew && !acct?.admin;
   const free = invite ? isFree(settings, invite.design) : false;
 

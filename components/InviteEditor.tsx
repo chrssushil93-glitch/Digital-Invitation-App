@@ -3,12 +3,13 @@ import DraftKeeper from "@/components/DraftKeeper";
 import SaveBar from "@/components/SaveBar";
 import { artSvg, categoryOf, designBy } from "@/lib/designs";
 import OccasionOptions from "@/components/OccasionOptions";
+import FontPicker from "@/components/FontPicker";
 import { logoUrl, priceMap, visibleDesigns, type SiteSettings } from "@/lib/settings";
 import { saveAndPay, saveDraft } from "@/app/studio/actions";
 
 export type EditorValues = {
   id: string; n1: string; n2: string; occ: string; lang: string;
-  date_text: string; time_text: string; venue: string; msg: string; design: string;
+  date_text: string; time_text: string; venue: string; msg: string; design: string; font: string;
 };
 
 /**
@@ -66,7 +67,7 @@ export default function InviteEditor({
               logo={logoUrl(settings)}
               prices={prices}
               freeAll={freeAll}
-              initial={{ n1: v.n1, n2: v.n2, occ: v.occ, date_text: v.date_text, time_text: v.time_text, venue: v.venue, msg: v.msg, design: v.design }}
+              initial={{ n1: v.n1, n2: v.n2, occ: v.occ, date_text: v.date_text, time_text: v.time_text, venue: v.venue, msg: v.msg, design: v.design, font: v.font }}
             />
           </div>
 
@@ -94,6 +95,8 @@ export default function InviteEditor({
                 </select>
               </div>
             </div>
+
+            <FontPicker formId="invform" initialFont={v.font} initialLang={lang} initialNames={v.n1 ? (v.n2 ? `${v.n1} & ${v.n2}` : v.n1) : ""} />
 
             <p className="grouplabel">When and where</p>
             <div className="fgrid">

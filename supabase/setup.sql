@@ -41,6 +41,8 @@ alter table public.invites add column if not exists paid_amount int;          --
 alter table public.invites add column if not exists published_at timestamptz;
 alter table public.invites add column if not exists publish_source text;      -- payment | free | admin (empty: before payments)
 alter table public.invites add column if not exists offline_reason text;      -- why the site team took it offline
+-- The host's font for the names (an id from lib/fonts.ts); empty means the design's own font.
+alter table public.invites add column if not exists font text not null default '' check (char_length(font) <= 40);
 -- "suspended": taken offline by the site team. Guests cannot open it.
 alter table public.invites drop constraint if exists invites_status_check;
 alter table public.invites add constraint invites_status_check check (status in ('draft', 'published', 'suspended'));
@@ -212,7 +214,7 @@ create policy "anyone reads settings" on public.site_settings for select to anon
 
 grant usage on schema public to anon, authenticated, service_role;
 
--- Hosts may write only the invitation's text and design. The payment columns
+-- Hosts may write only the invitation's text, design and font. The payment columns
 -- (status, paid_amount, published_at, publish_source, offline_reason) change only through
 -- the functions below, so nobody can publish without paying.
 -- Guests reach the tables only through the guest functions below; nobody gets truncate/trigger rights.
@@ -220,8 +222,8 @@ revoke all on public.invites, public.rsvps, public.views, public.payments from a
 revoke truncate, references, trigger on public.invites, public.rsvps, public.views, public.payments from authenticated;
 revoke insert, update on public.invites from anon, authenticated;
 grant select, delete on public.invites to authenticated;
-grant insert (owner, slug, n1, n2, occ, lang, date_text, time_text, venue, msg, design) on public.invites to authenticated;
-grant update (n1, n2, occ, lang, date_text, time_text, venue, msg, design) on public.invites to authenticated;
+grant insert (owner, slug, n1, n2, occ, lang, date_text, time_text, venue, msg, design, font) on public.invites to authenticated;
+grant update (n1, n2, occ, lang, date_text, time_text, venue, msg, design, font) on public.invites to authenticated;
 revoke insert, update, delete on public.rsvps, public.views, public.payments from anon, authenticated;
 grant select on public.rsvps, public.views, public.payments to authenticated;
 revoke all on public.admins, public.blocked_users, public.site_assets, public.admin_log, public.site_settings from anon, authenticated;
@@ -241,7 +243,7 @@ set search_path = public
 as $$
   select to_jsonb(t)
   from (
-    select slug, n1, n2, occ, lang, date_text, time_text, venue, msg, design
+    select slug, n1, n2, occ, lang, date_text, time_text, venue, msg, design, font
     from public.invites
     where slug = p_slug and p_slug ~ '^[a-z0-9]{4,32}$' and status = 'published'
   ) t;
@@ -779,7 +781,8 @@ begin
     time_text = coalesce(p_fields ->> 'time_text', time_text),
     venue = coalesce(p_fields ->> 'venue', venue),
     msg = coalesce(p_fields ->> 'msg', msg),
-    design = coalesce(p_fields ->> 'design', design)
+    design = coalesce(p_fields ->> 'design', design),
+    font = left(coalesce(p_fields ->> 'font', font), 40)
   where id = p_id;
   perform public.admin_note('invite.edit', concat_ws(' & ', v.n1, nullif(v.n2, '')) || ' (' || v.slug || ')',
     jsonb_build_object('invite_id', p_id));

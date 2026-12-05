@@ -46,7 +46,7 @@ export default async function Create({ searchParams }: { searchParams: { d?: str
             <Steps current={1} />
             <InviteEditor
               settings={settings}
-              v={{ id: "", ...sample, occ, lang: "en", date_text: sampleDate(), design }}
+              v={{ id: "", ...sample, occ, lang: "en", date_text: sampleDate(), design, font: "" }}
               restoreDraft={searchParams.restore === "1"}
               status={<span className="note">You will be asked to sign in to save. Nothing you typed is lost.</span>}
             />

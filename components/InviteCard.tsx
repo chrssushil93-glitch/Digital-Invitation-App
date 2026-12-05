@@ -1,6 +1,7 @@
 import { artSvg, catLabel, designBy, type Lang } from "@/lib/designs";
 import { G } from "@/lib/i18n";
 import type { Scene } from "@/lib/designs";
+import { fontFor, fontStack } from "@/lib/fonts";
 
 /** Image layers of each scene design, back to front: [class name, file in /scenes/<scene>/ or absolute path]. */
 const SCENE_LAYERS: Record<Scene, [string, string][]> = {
@@ -16,7 +17,7 @@ const SCENE_LAYERS: Record<Scene, [string, string][]> = {
 
 export type InviteData = {
   n1: string; n2: string; occ: string; date_text: string; time_text: string;
-  venue: string; msg: string; design: string;
+  venue: string; msg: string; design: string; font?: string;
 };
 
 /** The invitation itself: artwork, names, date and venue. Shown after the door opens. */
@@ -24,11 +25,14 @@ export default function InviteCard({ inv, lang, hideText = false }: { inv: Invit
   const g = G[lang];
   const d = designBy(inv.design);
   const when = [inv.date_text, inv.time_text].filter(Boolean).join(" · ");
+  // The host's font for the names, when it suits the invitation's language.
+  const f = fontFor(lang, inv.font);
+  const fontVars = f ? ({ "--nf": fontStack(f), "--nw": f.weight, "--ns": f.scale } as React.CSSProperties) : {};
 
   if (d.s) {
     const base = `/scenes/${d.s}`;
     return (
-      <article className="gcard" style={{ background: d.a, color: d.b, borderColor: d.b }}>
+      <article className="gcard" data-font={f?.id} style={{ background: d.a, color: d.b, borderColor: d.b, ...fontVars }}>
         <div className={`scene scene-${d.s}`}>
           {/* eslint-disable @next/next/no-img-element */}
           {SCENE_LAYERS[d.s].map(([cls, file]) => (
@@ -56,7 +60,7 @@ export default function InviteCard({ inv, lang, hideText = false }: { inv: Invit
   }
 
   return (
-    <article className="gcard" style={{ background: d.a, color: d.b, borderColor: d.b }}>
+    <article className="gcard" data-font={f?.id} style={{ background: d.a, color: d.b, borderColor: d.b, ...fontVars }}>
       <div className="gart" dangerouslySetInnerHTML={{ __html: artSvg(d, { noName: true, crop: true }) }} />
       <div className="gin">
         <p className="gk">{g.inv}</p>

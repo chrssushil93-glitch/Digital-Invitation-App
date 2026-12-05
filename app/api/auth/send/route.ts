@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true });
 }
 
-const DRAFT_KEYS = ["design", "n1", "n2", "occ", "lang", "date_text", "time_text", "venue", "msg"];
+const DRAFT_KEYS = ["design", "n1", "n2", "occ", "lang", "date_text", "time_text", "venue", "msg", "font"];
 
 /** An unsaved invitation travels inside the emailed link, so it survives opening the email on another device. */
 function packDraft(raw: unknown): string {

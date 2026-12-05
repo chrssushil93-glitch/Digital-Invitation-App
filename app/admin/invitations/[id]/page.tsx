@@ -7,6 +7,7 @@ import { BackTo, Flash, InvitePill, OrderPill } from "@/components/admin/ui";
 import { adminCall, day, requireAdmin, rupees, title, when, type InviteDetail } from "@/lib/admin";
 import { catLabel, designs } from "@/lib/designs";
 import OccasionOptions from "@/components/OccasionOptions";
+import { FONTS } from "@/lib/fonts";
 import { asLang } from "@/lib/i18n";
 import { siteOrigin } from "@/lib/studio";
 import { deleteInviteAdmin, inviteAction, updateInvite } from "../../actions";
@@ -95,6 +96,13 @@ export default async function AdminInvitation({ params, searchParams }: { params
               <select id="occ" name="occ" defaultValue={i.occ}><OccasionOptions /></select></div>
             <div className="field"><label htmlFor="lang">Language</label>
               <select id="lang" name="lang" defaultValue={i.lang}><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option></select></div>
+            <div className="field"><label htmlFor="font">Font for the names</label>
+              <select id="font" name="font" defaultValue={(i as { font?: string }).font ?? ""}>
+                <option value="">As designed</option>
+                <optgroup label="English">{FONTS.filter((f) => f.langs.includes("en")).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>
+                <optgroup label="Hindi and Marathi">{FONTS.filter((f) => !f.langs.includes("en")).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>
+              </select>
+              <p className="hint">A font that does not suit the language falls back to the design&apos;s own.</p></div>
             <div className="field"><label htmlFor="date_text">Date</label><input id="date_text" name="date_text" type="text" maxLength={60} defaultValue={i.date_text} /></div>
             <div className="field"><label htmlFor="time_text">Time</label><input id="time_text" name="time_text" type="text" maxLength={40} defaultValue={i.time_text} /></div>
           </div>

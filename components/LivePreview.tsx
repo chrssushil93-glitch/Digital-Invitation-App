@@ -5,7 +5,7 @@ import InviteCard, { type InviteData } from "@/components/InviteCard";
 import { categoryOf, designBy, type Lang } from "@/lib/designs";
 import { G } from "@/lib/i18n";
 
-const FIELDS = ["n1", "n2", "occ", "date_text", "time_text", "venue", "msg", "design"] as const;
+const FIELDS = ["n1", "n2", "occ", "date_text", "time_text", "venue", "msg", "design", "font"] as const;
 
 /**
  * Live preview for the host while they edit: follows every keystroke in the form,

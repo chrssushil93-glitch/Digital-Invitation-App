@@ -4,6 +4,7 @@ import { revalidateTag } from "next/cache";
 import { serverClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin";
 import { cats, designs } from "@/lib/designs";
+import { fontFor } from "@/lib/fonts";
 import { orderPayments, razorpayConfigured } from "@/lib/razorpay";
 import { paymentsDbConfigured, paymentsKeyHash } from "@/lib/paymentsDb";
 import { getSettings, MAX_PRICE, normalizeSettings, SETTINGS_TAG } from "@/lib/settings";
@@ -60,6 +61,7 @@ export async function updateInvite(fd: FormData): Promise<void> {
     venue: str(fd, "venue", 160), msg: str(fd, "msg", 500),
     occ: cats.some((c) => c.id === occ) ? occ : "wedding",
     lang: lang === "hi" || lang === "mr" ? lang : "en",
+    font: fontFor(lang, str(fd, "font", 40))?.id ?? "",
     ...(designs.some((d) => d.n === design) ? { design } : {}),
   };
   await run(backOf(fd), "admin_update_invite", { p_id: id, p_fields: fields }, "edited");

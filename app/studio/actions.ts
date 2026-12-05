@@ -7,6 +7,7 @@ import { isSetupError } from "@/lib/studio";
 import { currentAccount } from "@/lib/auth";
 import { cats, designs } from "@/lib/designs";
 import { getSettings, isFree, priceOf, visibleDesigns } from "@/lib/settings";
+import { fontFor } from "@/lib/fonts";
 
 function str(fd: FormData, key: string, max: number): string {
   return String(fd.get(key) ?? "").trim().slice(0, max);
@@ -64,6 +65,7 @@ async function save(fd: FormData, intent: "draft" | "pay"): Promise<void> {
     venue: str(fd, "venue", 160),
     msg: str(fd, "msg", 500),
     design: designs.some((d) => d.n === design) ? design : visibleDesigns(s)[0]?.n ?? designs[0].n,
+    font: fontFor(lang, str(fd, "font", 40))?.id ?? "",
   };
   const sb = serverClient();
 
