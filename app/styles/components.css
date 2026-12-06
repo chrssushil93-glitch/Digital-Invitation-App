@@ -322,6 +322,13 @@ dialog.modal::backdrop,dialog.sheet::backdrop{background:var(--scrim);backdrop-f
 .empty .btnrow,.empty .row{justify-content:center;margin-top:var(--sp-3)}
 .emptyart{width:min(168px,48vw);height:auto;margin-bottom:var(--sp-2);color:var(--accent)}
 .emptyart.sm{width:112px}
+/* a page that failed to load (components/ErrorState.tsx) */
+.errstate h1:focus{outline:none;box-shadow:none}
+.errstate .note a{color:var(--action);font-weight:500}
+.errref{font-family:var(--font-mono);font-size:var(--fs-13);color:var(--faint)}
+.errhome{display:flex;justify-content:center;padding-block:max(var(--sp-8),env(safe-area-inset-top,0px)) var(--sp-6)}
+.errhome .monogram{width:44px;height:44px}
+.errpage{padding-bottom:var(--sp-16)}
 .empty-inline{background:var(--bg-2);border-radius:var(--r-3);padding:var(--sp-5);text-align:center;color:var(--muted);font-size:var(--fs-15)}
 
 /* ------------------------------------------------------------------ tables */

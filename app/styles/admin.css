@@ -220,3 +220,8 @@ input[type=file]{font-size:.9rem;max-width:100%}
 .msghead>.note{text-align:right}
 .msgbody{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 
+/* ---- loading: the page's shape while it arrives (app/admin/loading.tsx) */
+.adminskelhead{display:grid;gap:var(--sp-2);margin-bottom:var(--sp-5)}
+.adminskelpanel{display:grid;padding-block:var(--sp-2)}
+.adminskelrow{display:flex;gap:var(--sp-6);align-items:center;padding:var(--sp-3) 0;border-top:1px solid var(--line)}
+.adminskelrow:first-child{border-top:0}
