@@ -17,7 +17,6 @@
 .gcard.mo .gocc,.gcard.mo .gvenue{font-size:calc(3.8cqw * var(--s,1));margin:0}
 .gcard.mo .gwhen{font-size:calc(4cqw * var(--s,1));font-weight:600;letter-spacing:.04em;margin:2.4cqw 0 0}
 .gcard.mo .gmsg{font-size:calc(3.8cqw * var(--s,1));line-height:1.7;margin:2.4cqw 0 0;font-style:italic}
-.gfoot{text-align:center;font-size:.85rem;color:var(--muted)}
 
 /* 3D door intro */
 .doorwrap{position:relative}
@@ -80,8 +79,6 @@
 .scene .hr{animation-delay:.15s,1.6s}
 .scene .couple{animation:sceneRise 1.2s cubic-bezier(.2,.7,.2,1) .35s both}
 .stxt{animation:sceneFade 1.4s ease .8s both}
-.music{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:20;width:46px;height:46px;border-radius:50%;
-  border:1.5px solid var(--gold);background:var(--maroon);color:var(--on-maroon);font-size:1.3rem;line-height:1;cursor:pointer;display:grid;place-items:center}
 @media (prefers-reduced-motion: reduce){.scene .hl,.scene .hr,.scene .couple,.scene .chand,.stxt{animation:none}}
 /* Haldi Swing */
 .scene-haldi .floor{bottom:0;width:100%}
@@ -140,3 +137,134 @@
 .gcard[data-font] .samp,.gcard[data-font] .gamp{font-family:var(--nf)}
 .gcard[data-font] .sname{font-size:calc(14cqw * var(--s,1) * var(--ns));line-height:1.2}
 .gcard[data-font] .gn{font-size:calc(8.4cqw * var(--s,1) * var(--ns) * 1.15);line-height:1.2}
+
+
+/* ==========================================================================
+   The guest's page (app/i/[slug]): the card on a warm desk, when and where, the reply card.
+   Phones: one column, with the whole card in view first. Wide screens: the card stays in view on
+   the left while the guest reads and replies on the right.
+   ========================================================================== */
+/* full width: the body keeps the site's gutters, the desk runs under them */
+.guestpage{min-height:100svh;margin-inline:calc(-1 * var(--gutter)) calc(-1 * var(--gutter-r));padding-inline:var(--gutter) var(--gutter-r);
+  background:var(--bg-2);overflow-x:clip}
+.guest{--cardw:min(460px,calc((100svh - 2 * var(--sp-5)) * 9 / 16));
+  width:min(100%,480px);margin:0 auto;padding:var(--sp-5) 0 var(--sp-10);display:grid;gap:var(--sp-10)}
+.gstage{position:relative;isolation:isolate;width:min(100%,var(--cardw));justify-self:center}
+/* a pool of warm light on the desk, under the card */
+.gstage::before{content:"";position:absolute;inset:-5% -16% -3%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 28%,transparent),transparent)}
+.gstage .gcard,.gstage .doorstage{box-shadow:var(--sh-paper-lift)}
+.gside{display:grid;gap:var(--sp-10);align-content:start;min-width:0}
+
+/* the music: a small glass button on the card's corner, as on a story with sound */
+.music{position:absolute;top:10px;right:10px;z-index:4;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  border:1px solid rgba(255,255,255,.3);background:rgba(28,18,14,.44);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);
+  -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);
+  transition:transform var(--t-fast) var(--ease-out),background-color var(--t-fast)}
+.music:hover{background:rgba(28,18,14,.6)}
+.music:active{transform:scale(.92)}
+.music:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--brand)}
+.music .lucide{width:18px;height:18px}
+.eq{display:flex;align-items:flex-end;gap:2.5px;height:14px}
+.eq i{display:block;width:3px;height:100%;border-radius:2px;background:currentColor;transform-origin:50% 100%;animation:eqbar 1.1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.45s}
+.eq i:nth-child(3){animation-delay:-.8s}
+@keyframes eqbar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+
+/* when and where */
+.gdetails{display:grid;gap:var(--sp-4);padding:0 var(--sp-1)}
+.gdetails h2{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-22);line-height:1.2;letter-spacing:-.005em;margin:0}
+.gdrow{display:grid;grid-template-columns:20px minmax(0,1fr);gap:var(--sp-3);margin:0;font-size:var(--fs-17);line-height:1.5;color:var(--fg);overflow-wrap:anywhere}
+.gdrow>.lucide{width:20px;height:20px;margin-top:.17em;color:var(--accent-text)}
+.gdmap{display:flex;width:max-content;align-items:center;gap:.35em;margin-top:var(--sp-1);font-size:var(--fs-15);font-weight:600;color:var(--action);
+  text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+.gdmap:hover{text-decoration-color:currentColor}
+.gdmap .lucide{width:14px;height:14px}
+
+/* the reply card: paper, with a gold rule printed just inside its edge */
+.rsvp{position:relative;padding:var(--sp-8) var(--sp-6) var(--sp-6);border-radius:var(--r-4);background:var(--surface);
+  box-shadow:var(--sh-paper),inset 0 0 0 7px var(--surface),inset 0 0 0 8px color-mix(in srgb,var(--accent) 50%,transparent)}
+.rsvphead{text-align:center;margin:0 0 var(--sp-6)}
+.rsvphead::after{content:"";display:block;width:64px;height:1px;margin:var(--sp-4) auto 0;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.rsvphead h2,.rsvpdone h2{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-28);line-height:1.2;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.rsvphead p{margin:var(--sp-2) 0 0;color:var(--muted);font-size:var(--fs-15);overflow-wrap:anywhere}
+.rsvp .fielderr .lucide,.rsvperr .lucide{width:16px;height:16px;flex:none;margin-top:2px}
+
+/* yes, maybe, no: three big keys */
+.replyset{border:0;padding:0;min-width:0}
+.replyset legend{padding:0;font-size:var(--fs-14);font-weight:500;color:var(--fg-2);margin-bottom:6px;line-height:1.4}
+.replyopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
+.replyopt{position:relative;display:flex;min-width:0}
+.replyopt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.replyopt label{flex:1;display:grid;justify-items:center;align-content:center;gap:6px;min-height:78px;margin:0;padding:var(--sp-3) var(--sp-2);
+  border:1px solid var(--line-2);border-radius:var(--r-3);background:var(--surface);color:var(--fg);font-size:var(--fs-14);font-weight:500;line-height:1.25;
+  text-align:center;cursor:pointer;-webkit-user-select:none;user-select:none;
+  transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast),box-shadow var(--t-base),transform var(--t-fast) var(--ease-out)}
+.replyopt label .lucide{width:22px;height:22px;color:var(--accent-text);transition:transform var(--t-slow) var(--ease-spring),color var(--t-fast)}
+.replyopt label:hover{border-color:color-mix(in srgb,var(--fg) 30%,var(--line-2))}
+.replyopt label:active{transform:scale(.97)}
+.replyopt input:checked+label{background:var(--brand);border-color:var(--brand);color:var(--on-brand);box-shadow:var(--sh-sm)}
+.replyopt input:checked+label .lucide{color:var(--on-brand);transform:scale(1.12)}
+.replyopt input:focus-visible+label{box-shadow:var(--ring)}
+
+/* how many */
+.gcount{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4)}
+.gcount .hint{margin:0}
+.rsvp .stepper button{width:48px;display:grid;place-items:center}
+.rsvp .stepper button .lucide{width:18px;height:18px}
+.rsvp .stepper input{width:60px;min-height:46px;font-size:var(--fs-18)}
+.rsvp textarea{min-height:5.5rem}
+
+.rsvperr{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0 0 var(--sp-4);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-3);
+  background:var(--bad-wash);color:var(--bad);font-size:var(--fs-14);font-weight:500;line-height:1.45}
+.rsvp .btn.big{margin-top:var(--sp-2)}
+.rsvpcancel{display:block;margin:var(--sp-4) auto 0;font-size:var(--fs-14)}
+
+/* sent: a seal, what was said, and a way to change it */
+.rsvpdone{display:grid;justify-items:center;gap:var(--sp-4);text-align:center;padding:var(--sp-2) 0;outline:none}
+.rsvpdone h2{font-size:var(--fs-24);max-width:24ch;overflow-wrap:anywhere}
+.seal{width:60px;height:60px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.seal circle{stroke:var(--accent);stroke-width:2}
+.seal path{stroke:var(--accent-text);stroke-width:3.2}
+.rsvpsum{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-2);margin:0;padding:0;list-style:none}
+.rsvpsum li{display:grid;gap:2px;min-width:7.5rem;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-3);background:var(--bg-2)}
+.rsvpsum span{font-size:var(--fs-13);color:var(--muted)}
+.rsvpsum b{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-20);line-height:1.25;color:var(--fg);font-variant-numeric:lining-nums}
+.rsvpnote{margin:0;max-width:32ch;font-family:var(--font-serif);font-style:italic;font-size:var(--fs-16);line-height:1.55;color:var(--fg-2);overflow-wrap:anywhere}
+.rsvpnote::before{content:"\201C"}
+.rsvpnote::after{content:"\201D"}
+/* the seal draws itself once, right after sending */
+.rsvpdone.just .seal circle{stroke-dasharray:183;stroke-dashoffset:183;animation:sealdraw .7s var(--ease-out) .05s forwards}
+.rsvpdone.just .seal path{stroke-dasharray:36;stroke-dashoffset:36;animation:sealdraw .4s var(--ease-out) .6s forwards}
+.rsvpdone.just>:not(.seal){animation:donein .5s var(--ease-out) .2s both}
+@keyframes sealdraw{to{stroke-dashoffset:0}}
+@keyframes donein{from{opacity:0;transform:translateY(6px)}}
+
+/* made with */
+.gfooter{display:grid;gap:var(--sp-2);justify-items:center}
+.gmade{margin:0;font-size:var(--fs-14);color:var(--muted)}
+.gmade a{display:inline-flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-pill);color:inherit;text-decoration:none;
+  transition:color var(--t-fast),background-color var(--t-fast)}
+.gmade a:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.gmade .monogram{width:22px;height:22px;border-radius:6px}
+.gfooter .credit{margin:0;max-width:44ch}
+
+/* a link that leads nowhere */
+.gmissing{min-height:100svh;align-content:center;padding:var(--sp-10) 0}
+
+@media (prefers-reduced-motion:reduce){
+  .eq i{animation:none;transform:scaleY(.7)}
+  .rsvpdone.just .seal circle,.rsvpdone.just .seal path{animation:none;stroke-dashoffset:0}
+  .rsvpdone.just>:not(.seal){animation:none}
+}
+
+@media (min-width:960px){
+  .guest{--cardw:min(460px,calc((100svh - 2 * var(--sp-6)) * 9 / 16));width:min(100%,1000px);
+    grid-template-columns:var(--cardw) minmax(0,420px);justify-content:center;align-items:start;column-gap:clamp(var(--sp-12),6vw,var(--sp-20));
+    /* the same space above and below, so the card never has to move up at the end of the page */
+    padding-block:var(--sp-6)}
+  .gstage{position:sticky;top:var(--sp-6);width:var(--cardw)}
+  .gside{padding-top:var(--sp-6)}
+  .gfooter{justify-items:start}
+  .gfooter .credit{text-align:left}
+}

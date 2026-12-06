@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CalendarClock, ExternalLink, MapPin } from "lucide-react";
 import { serverClient } from "@/lib/supabase/server";
 import { G, asLang } from "@/lib/i18n";
 import GuestForm from "@/components/GuestForm";
@@ -7,6 +8,7 @@ import DoorReveal from "@/components/DoorReveal";
 import InviteCard from "@/components/InviteCard";
 import DoorCredit from "@/components/DoorCredit";
 import MusicPlayer from "@/components/MusicPlayer";
+import { Monogram } from "@/components/BrandLogo";
 import { getSettings } from "@/lib/settings";
 import { fontCssUrl, fontFor } from "@/lib/fonts";
 
@@ -33,26 +35,63 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
+/**
+ * What a guest sees: the door, then the card, on a warm desk; when and where (with the venue in Maps);
+ * and the reply card. On a phone they come one under the other, the whole card in view first; on a
+ * wide screen the card stays in view on the left while the guest reads and replies on the right.
+ */
 export default async function GuestPage({ params }: { params: { slug: string } }) {
   const inv = await load(params.slug);
   if (!inv) notFound();
 
   const lang = asLang(inv.lang);
   const g = G[lang];
-  const { siteName } = await getSettings();
+  const s = await getSettings();
   const font = fontFor(lang, inv.font);
+  const names = inv.n2 ? `${inv.n1} & ${inv.n2}` : inv.n1;
+  const when = [inv.date_text, inv.time_text].map((v) => v?.trim()).filter(Boolean).join(", ");
+  const venue = inv.venue?.trim() ?? "";
+  // A search, not a pin: the venue is the host's own words, and Maps finds the place from them.
+  const maps = venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue)}` : "";
 
   return (
-    <div className="wrap">
+    <div className="guestpage" lang={lang}>
       {font && <link rel="stylesheet" href={fontCssUrl(font)} />}
-      <main id="main" className="gwrap">
-        <MusicPlayer src="/audio/wedding-music.mp3" on="Play music" off="Mute music" />
-        <DoorReveal hint={g.tap}>
-          <InviteCard inv={inv} lang={lang} />
-        </DoorReveal>
-        <GuestForm slug={inv.slug} strings={g} />
-        <p className="gfoot">{g.foot.replace("Nimantran", siteName)}</p>
-        <DoorCredit />
+      <main id="main" className="guest">
+        <div className="gstage">
+          <DoorReveal hint={g.tap}>
+            <InviteCard inv={inv} lang={lang} />
+          </DoorReveal>
+          <MusicPlayer src="/audio/wedding-music.mp3" label={g.music} />
+        </div>
+        <div className="gside">
+          {(when || venue) && (
+            <section className="gdetails" aria-labelledby="gd-h">
+              <h2 id="gd-h">{g.where}</h2>
+              {when && (
+                <p className="gdrow"><CalendarClock aria-hidden="true" /><span>{when}</span></p>
+              )}
+              {venue && (
+                <p className="gdrow">
+                  <MapPin aria-hidden="true" />
+                  <span>
+                    {venue}
+                    <a className="gdmap" href={maps} target="_blank" rel="noopener noreferrer">
+                      {g.maps}<ExternalLink aria-hidden="true" />
+                    </a>
+                  </span>
+                </p>
+              )}
+            </section>
+          )}
+          <GuestForm slug={inv.slug} names={names} strings={g} />
+          <footer className="gfooter">
+            <p className="gmade">
+              <a href="/">{!s.logoVersion && <Monogram />}<span>{g.foot.replace("Nimantran", s.siteName)}</span></a>
+            </p>
+            <DoorCredit />
+          </footer>
+        </div>
       </main>
     </div>
   );

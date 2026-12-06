@@ -1,16 +1,17 @@
-import Link from "next/link";
+import EmptyState from "@/components/EmptyState";
 
-export default function InviteNotFound() {
+/** A guest link that leads nowhere: say so plainly, and who can fix it. */
+export default function GuestNotFound() {
   return (
-    <main id="main" className="wrap">
-      <div className="panel empty" style={{ maxWidth: 520, margin: "3rem auto" }}>
-        <div className="emptyart" aria-hidden="true">✉️</div>
-        <h1 className="h3">This invitation is not available</h1>
-        <p className="note">
-          The link may be mistyped, or the invitation has not been published yet. Please check the link with the person who sent it.
-        </p>
-        <div className="row center"><Link className="btn ghost small" href="/">Go to the home page</Link></div>
-      </div>
-    </main>
+    <div className="guestpage">
+      <main id="main" className="guest gmissing">
+        <EmptyState
+          art="envelope"
+          title="This invitation isn’t available"
+          body="The link may be incomplete, or the invitation is no longer online. Ask the person who sent it to share the link again."
+          actions={[{ href: "/", label: "Go to the home page", ghost: true }]}
+        />
+      </main>
+    </div>
   );
 }
