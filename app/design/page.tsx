@@ -362,7 +362,7 @@ export default function DesignSystem() {
 
         <section id="empty" className="dssec">
           <h2>Empty states</h2>
-          <p className="note">One hand draws them all: 1.5px ink lines and a single gold or maroon detail. Each says what is missing and offers the next step.</p>
+          <p className="note">One hand draws them all: 1.5px ink lines and a single gold or maroon detail. Each says what is missing and offers the next step. A page that fails to load uses the same pattern: the door, what happened, a reference to quote, Try again and a way back.</p>
           <ul className="arts">
             {ARTS.map((a) => <li key={a}><EmptyArtwork art={a} /><code>{a}</code></li>)}
           </ul>
