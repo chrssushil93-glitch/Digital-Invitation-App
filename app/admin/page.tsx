@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ColumnChart, RankBars, Tile } from "@/components/admin/charts";
-import { OrderPill, href } from "@/components/admin/ui";
+import { EnvText, OrderPill, href } from "@/components/admin/ui";
 import { adminCall, count, day, requireAdmin, rupees, rupeesShort, type Overview } from "@/lib/admin";
 import { paymentsKeyState } from "@/lib/paymentsDb";
 import { razorpayConfigured } from "@/lib/razorpay";
@@ -49,8 +49,8 @@ export default async function AdminOverview({ searchParams }: { searchParams: { 
       {todo.length > 0 && (
         <section className="panel notice" aria-labelledby="todo-h">
           <h2 className="h3" id="todo-h">Before you can take payments</h2>
-          <ul className="todo">
-            {todo.map((t) => <li key={t.text}><b>{t.text}</b><span className="note">{t.fix}</span></li>)}
+          <ul className="todolist">
+            {todo.map((t) => <li key={t.text}><b>{t.text}</b><span className="note"><EnvText text={t.fix} /></span></li>)}
           </ul>
         </section>
       )}

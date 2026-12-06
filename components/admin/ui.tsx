@@ -75,6 +75,12 @@ export function Pager({ base, q, page, total, size }: { base: string; q: Record<
   );
 }
 
+/** Text with environment variable names in it (RAZORPAY_KEY_ID and the like) set as code. */
+export function EnvText({ text }: { text: string }) {
+  const parts = text.split(/([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)/);
+  return <>{parts.map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part))}</>;
+}
+
 export function BackTo({ to, label }: { to: string; label: string }) {
   return <Link className="backlink" href={to}>← {label}</Link>;
 }

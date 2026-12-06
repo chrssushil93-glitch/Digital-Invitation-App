@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import AdminNav from "@/components/admin/AdminNav";
-import { adminCall, requireAdmin } from "@/lib/admin";
-import { Monogram } from "@/components/BrandLogo";
-import { getSettings, logoUrl } from "@/lib/settings";
-import { signOut } from "@/app/studio/actions";
+import BrandLogo from "@/components/BrandLogo";
+import { AccountMenu } from "@/components/MainNav";
 import ThemeToggle from "@/components/ThemeToggle";
+import { adminCall, requireAdmin } from "@/lib/admin";
+import { initials } from "@/lib/auth";
+import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -18,31 +20,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="wrap wide">
       <header className="sitehead adminhead">
         <Link className="logo" href="/admin" aria-label={`${s.siteName} admin`}>
-          {s.logoVersion ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="logoimg" src={logoUrl(s)} alt={s.siteName} />
-          ) : (
-            <>
-              <Monogram />
-              <span className="hide-sm">{s.siteName}</span>
-            </>
-          )}
+          <BrandLogo s={s} />
           <span className="adminpill">Admin</span>
         </Link>
-        <nav className="headnav" aria-label="Account">
-          <Link className="navlink hide-sm" href="/" target="_blank">View site ↗</Link>
-          <details className="acct">
-            <summary aria-label={`Account: ${acct.email}`}>{(acct.email || "?").slice(0, 1).toUpperCase()}</summary>
-            <div className="acctpop">
-              <p className="note">Signed in as</p>
-              <p className="acctmail">{acct.email}</p>
-              <Link className="btn ghost small block" href="/" target="_blank">View site ↗</Link>
-              <Link className="btn ghost small block" href="/studio">My invitations</Link>
-              <form action={signOut}><button className="btn ghost small block" type="submit">Log out</button></form>
-            </div>
-          </details>
+        <div className="navacts">
+          <Link className="navlink viewsite" href="/" target="_blank" rel="noopener">View site<ArrowUpRight aria-hidden="true" /></Link>
           <ThemeToggle />
-        </nav>
+          <AccountMenu account={{ email: acct.email, name: acct.name, initials: initials(acct), admin: true }} inAdmin />
+        </div>
       </header>
       <div className="adminbody">
         <AdminNav counts={counts} />

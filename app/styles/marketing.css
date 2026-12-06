@@ -19,6 +19,8 @@ section.block{padding-block:clamp(2.2rem,6vw,3.5rem);border-top:1px solid var(--
   padding:clamp(2rem,5vw,3.2rem);display:grid;gap:1.3rem;justify-items:start;box-shadow:var(--shadow)}
 .ctaband::before{content:"";position:absolute;inset:10px;z-index:-1;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:18px;pointer-events:none}
 .ctaband h2{max-width:22ch;color:var(--on-maroon)}
+.ctaband .btn.ghost{background:transparent;color:var(--on-brand);border-color:color-mix(in srgb,var(--on-brand) 55%,transparent)}
+.ctaband .btn.ghost:hover{background:color-mix(in srgb,var(--on-brand) 12%,transparent);border-color:var(--on-brand);color:var(--on-brand)}
 
 @media (max-width:639px){
   .ctaband .btn{width:100%}
@@ -93,6 +95,31 @@ section.block{padding-block:clamp(2.2rem,6vw,3.5rem);border-top:1px solid var(--
 .guidesteps h2{padding-top:.45rem}
 .guidesteps p{color:var(--muted);margin-top:.35rem}
 .guidesteps a{color:var(--accent-ink);font-weight:600}
+/* How it works: the steps beside the doors your guests will open, held in view on wide screens */
+.howguide{display:grid;gap:var(--sp-12);align-items:start}
+.howstage{display:grid;justify-items:center;gap:var(--sp-4);padding:var(--sp-6) var(--sp-4);border-radius:var(--r-5);background:var(--bg-2)}
+.howcard{width:min(100%,320px,calc((100svh - 240px) * 9 / 16))}
+.howcard .doorstage,.howcard .gcard{box-shadow:var(--sh-paper-lift)}
+.howcap{max-width:30ch;text-align:center;font-size:var(--fs-14);line-height:1.5;color:var(--muted)}
+@media (min-width:960px){
+  .howguide{grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:clamp(var(--sp-12),5vw,var(--sp-20))}
+  .howstage{position:sticky;top:calc(64px + var(--sp-6));padding:var(--sp-8) var(--sp-6) var(--sp-6)}
+}
+
+/* About: the story, opening with a larger serif line, beside the door every invitation opens with */
+.abouthero{display:grid;gap:var(--sp-10);align-items:center;padding-block:var(--sp-4) var(--sp-12)}
+.aboutcopy{display:grid;gap:var(--sp-5);max-width:40rem;min-width:0}
+.aboutcopy h1{font-size:clamp(2.2rem,5.5vw,3.5rem)}
+.aboutlead{font-family:var(--font-serif);font-size:clamp(1.35rem,1vw + 1rem,1.75rem);line-height:1.45;color:var(--fg-2);text-wrap:pretty}
+.aboutcopy .prose{color:var(--fg-2)}
+.aboutart{margin:0;display:grid;gap:var(--sp-3);justify-items:center}
+.aboutart img{display:block;width:100%;max-width:380px;height:auto;border-radius:var(--r-4);box-shadow:var(--sh-paper-lift);background:var(--bg-2)}
+.aboutart figcaption{font-size:var(--fs-14);color:var(--muted);text-align:center}
+@media (min-width:900px){
+  .abouthero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(var(--sp-12),6vw,var(--sp-24));padding-block:var(--sp-8) var(--sp-16)}
+  .aboutart{justify-self:end;width:min(100%,380px)}
+}
+
 .promises{display:grid;gap:1.4rem 2rem;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:1.4rem}
 .promises p{color:var(--muted);margin-top:.3rem}
 .split{display:grid;gap:1.5rem;align-items:start}
@@ -110,7 +137,7 @@ section.block{padding-block:clamp(2.2rem,6vw,3.5rem);border-top:1px solid var(--
 .stars svg{width:18px;height:18px;display:block}
 .stars.big svg{width:26px;height:26px}
 .rsum{display:flex;align-items:center;gap:.6rem 1.2rem;flex-wrap:wrap;margin-top:1.2rem}
-.rscore{font-family:var(--display);font-size:3.2rem;line-height:1}
+.rscore{font-family:var(--display);font-size:3.2rem;line-height:1;font-variant-numeric:lining-nums}
 .rlist{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
 .rcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.2rem 1.25rem;display:grid;gap:.6rem;align-content:start}
 .rcard blockquote{margin:0;font-size:1.02rem;line-height:1.65;overflow-wrap:anywhere}

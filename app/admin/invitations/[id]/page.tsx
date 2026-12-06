@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import InviteCard from "@/components/InviteCard";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { BackTo, Flash, InvitePill, OrderPill } from "@/components/admin/ui";
@@ -89,7 +90,7 @@ export default async function AdminInvitation({ params, searchParams }: { params
       </div>
 
       <details className="panel editbox">
-        <summary className="h3">Edit the invitation’s text</summary>
+        <summary><h2 className="h3">Edit the invitation’s text</h2><ChevronDown aria-hidden="true" /></summary>
         <form action={updateInvite} className="adminform">
           <input type="hidden" name="id" value={i.id} /><input type="hidden" name="back" value={back} />
           <div className="fgrid">

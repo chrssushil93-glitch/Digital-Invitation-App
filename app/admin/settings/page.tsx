@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flash } from "@/components/admin/ui";
+import { CircleAlert, CircleCheck } from "lucide-react";
+import { EnvText, Flash } from "@/components/admin/ui";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { adminCall, requireAdmin, type CustomerRow, type Paged } from "@/lib/admin";
 import { artSvg, catLabel, designs } from "@/lib/designs";
@@ -34,12 +35,19 @@ export default async function AdminSettings({ searchParams }: { searchParams: { 
       <section className="panel" aria-labelledby="pay-h">
         <h2 className="h3" id="pay-h">Payment connection</h2>
         <ul className="checklist">
-          <li className={razorpayConfigured() ? "done" : "todo"}>
-            <b>Razorpay keys</b> {razorpayConfigured() ? "are set." : "are missing: add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel and redeploy."}
+          <li className={razorpayConfigured() ? "is-done" : "is-todo"}>
+            {razorpayConfigured() ? <CircleCheck aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
+            <span>
+              <b>Razorpay keys</b>{" "}
+              <EnvText text={razorpayConfigured() ? "are set." : "are missing: add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel and redeploy."} />
+            </span>
           </li>
-          <li className={pk === "ok" ? "done" : "todo"}>
-            <b>Payments key</b>{" "}
-            {pk === "ok" ? "is connected." : pk === "missing" ? "is missing: add PAYMENTS_DB_SECRET (any random text, 32+ characters) in Vercel and redeploy." : pk === "setup" ? "needs the database update (supabase/setup.sql)." : "is set in Vercel but not connected yet."}
+          <li className={pk === "ok" ? "is-done" : "is-todo"}>
+            {pk === "ok" ? <CircleCheck aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
+            <span>
+              <b>Payments key</b>{" "}
+              <EnvText text={pk === "ok" ? "is connected." : pk === "missing" ? "is missing: add PAYMENTS_DB_SECRET (any random text, 32+ characters) in Vercel and redeploy." : pk === "setup" ? "needs the database update (supabase/setup.sql)." : "is set in Vercel but not connected yet."} />
+            </span>
           </li>
         </ul>
         {pk === "unlinked" && (

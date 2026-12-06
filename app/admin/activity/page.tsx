@@ -14,7 +14,16 @@ const LABEL: Record<string, string> = {
   "admin.add": "Gave admin access", "admin.remove": "Removed admin access",
   "order.paid": "Marked an order paid", "order.refunded": "Marked an order refunded",
   "asset.upload": "Uploaded a logo", "asset.delete": "Removed the uploaded logo",
+  "review.approve": "Approved a review", "review.hide": "Hid a review", "review.delete": "Deleted a review",
+  "message.delete": "Deleted a message",
 };
+
+/** An action this page has no words for yet still reads as a phrase: "coupon.create" becomes "Coupon create". */
+function label(action: string): string {
+  if (LABEL[action]) return LABEL[action];
+  const words = action.replace(/[._]+/g, " ").trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : "Change";
+}
 
 const SIZE = 50;
 
@@ -27,6 +36,8 @@ function detail(r: LogRow): string {
   if (typeof d.invitations === "number" && d.invitations) bits.push(`${d.invitations} invitation(s) affected`);
   if (typeof d.from === "string") bits.push(`was ${d.from === "published" ? "live" : d.from === "suspended" ? "offline" : d.from}`);
   if (d.unpublish === true) bits.push("invitation taken down");
+  if (typeof d.rating === "number") bits.push(`${d.rating} star${d.rating === 1 ? "" : "s"}`);
+  if (typeof d.name === "string" && d.name) bits.push(`from ${d.name}`);
   return bits.join(" · ");
 }
 
@@ -50,7 +61,7 @@ export default async function AdminActivity({ searchParams }: { searchParams: { 
             <li key={r.id}>
               <span className="actwhen">{when(r.created_at)}</span>
               <span className="actwhat">
-                <b>{LABEL[r.action] ?? r.action}</b>{r.target ? <> · <span className="breakall">{r.target}</span></> : null}
+                <b>{label(r.action)}</b>{r.target && r.action !== "settings.save" ? <> · <span className="breakall">{r.target}</span></> : null}
                 {detail(r) && <small className="sub">{detail(r)}</small>}
               </span>
               <span className="actwho note">{r.admin_email ?? "admin"}</span>

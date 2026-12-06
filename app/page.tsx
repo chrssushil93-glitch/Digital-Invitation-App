@@ -94,7 +94,7 @@ export default async function Home() {
           <section className="block" aria-labelledby="rev-h">
             <div className="sectionhead">
               <h2 id="rev-h">What hosts say</h2>
-              <Link className="linkbtn" href="/reviews">All {reviews.count} review{reviews.count === 1 ? "" : "s"}</Link>
+              <Link className="linkbtn" href="/reviews">{reviews.count > reviews.rows.length ? `All ${reviews.count} reviews` : "Write a review"}</Link>
             </div>
             <div className="rlist">
               {reviews.rows.map((r) => (

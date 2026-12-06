@@ -3,6 +3,9 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import CategoryTiles from "@/components/CategoryTiles";
+import DoorReveal from "@/components/DoorReveal";
+import InviteCard from "@/components/InviteCard";
+import { designs, sampleDates } from "@/lib/designs";
 import { getSettings, priceMap, visibleDesigns } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +22,8 @@ export default async function HowItWorks() {
   const freeAll = s.paymentsMode === "free" || paid.length === 0;
   const from = paid.length ? Math.min(...paid) : 0;
   const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+  // The demo beside the steps: a different design from the home page's, dated six weeks out.
+  const demo = offered.find((d) => d.n === "Garden Dance") ?? offered[1] ?? offered[0] ?? designs[0];
 
   return (
     <div className="wrap">
@@ -29,6 +34,7 @@ export default async function HowItWorks() {
           <p className="lead">No printing, no app for your guests and no chasing people for an answer. Here is everything that happens, step by step.</p>
         </section>
 
+        <div className="howguide">
         <ol className="guidesteps" aria-label="Steps">
           <li>
             <span className="hownum">1</span>
@@ -60,6 +66,18 @@ export default async function HowItWorks() {
               <p>Guests answer coming, maybe or can&apos;t make it, add how many people are coming and leave a blessing. You see every reply, plus who has opened the invitation, in <Link href="/studio">My invitations</Link>. Download the list as a CSV for the caterer.</p></div>
           </li>
         </ol>
+
+        <aside className="howstage" aria-labelledby="howstage-h">
+          <h2 className="sr-only" id="howstage-h">What your guests see</h2>
+          <div className="howcard">
+            <DoorReveal hint="Tap to open" replayLabel="Replay the doors" autoOpenMs={4000}>
+              <InviteCard lang="en" inv={{ n1: "Ananya", n2: "Rohan", occ: "wedding", date_text: sampleDates().en, time_text: "7:00 PM",
+                venue: "Lotus Lawns, Pune", msg: "Together with our families, we would love you to be there.", design: demo.n }} />
+            </DoorReveal>
+          </div>
+          <p className="howcap">This is what your guests see first: the doors open, then the invitation.</p>
+        </aside>
+        </div>
 
         <section className="block" aria-labelledby="faq-h" style={{ marginTop: "2.5rem" }}>
           <h2 id="faq-h" style={{ marginBottom: "1.2rem" }}>Questions hosts ask</h2>
