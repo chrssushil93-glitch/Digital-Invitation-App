@@ -390,6 +390,6 @@ a.step:hover .steplabel{color:var(--fg)}
 /* ------------------------------------------------------------------ stat strip: figures in one hairline row */
 .statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,45%),1fr));border:1px solid var(--line);border-radius:var(--r-4);background:var(--surface);overflow:hidden}
 .statrow>div{padding:var(--sp-4) var(--sp-5);display:grid;gap:2px;min-width:0;box-shadow:-1px 0 0 var(--line),0 -1px 0 var(--line)}
-.statrow b{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-32);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.statrow b{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-32);line-height:1.1;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em}
 .statrow span{font-size:var(--fs-13);color:var(--muted)}
 .statrow small{font-size:var(--fs-12);color:var(--ok);font-weight:600}

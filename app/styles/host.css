@@ -28,7 +28,7 @@
 
 /* ---- stat strip, as a definition list */
 .statrow dt{font-size:var(--fs-13);color:var(--muted)}
-.statrow dd{margin:0;font-family:var(--font-serif);font-size:var(--fs-32);line-height:1.15;letter-spacing:-.01em}
+.statrow dd{margin:0;font-family:var(--font-serif);font-size:var(--fs-32);line-height:1.15;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
 .statrow dd small{font-family:var(--font-sans);font-size:var(--fs-16);color:var(--muted);font-weight:500;margin-left:1px}
 .statrow.wide{margin-bottom:var(--sp-6)}
 
@@ -119,7 +119,7 @@
 .firstcopy{display:grid;gap:var(--sp-4);justify-items:start}
 .firststeps{list-style:none;margin:var(--sp-2) 0;padding:0;display:grid;gap:var(--sp-4);counter-reset:fs}
 .firststeps li{display:grid;grid-template-columns:2.2rem 1fr;gap:0 var(--sp-3);counter-increment:fs}
-.firststeps li::before{content:counter(fs);grid-row:span 2;font-family:var(--font-serif);font-size:var(--fs-28);line-height:1;color:var(--accent-text)}
+.firststeps li::before{content:counter(fs);grid-row:span 2;font-family:var(--font-serif);font-size:var(--fs-28);line-height:1;color:var(--accent-text);font-variant-numeric:lining-nums}
 .firststeps b{font-weight:600}
 .firststeps span{color:var(--muted);font-size:var(--fs-15)}
 .firstart,.authfan{position:relative;height:300px;display:grid;place-items:center}
