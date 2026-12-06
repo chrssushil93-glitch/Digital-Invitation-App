@@ -24,11 +24,11 @@ export default async function Create({ searchParams }: { searchParams: { d?: str
   const lang = asLang(searchParams.lang);
   const sample = sampleFor(occ, lang);
   return (
-    <div className="wrap">
+    <div className="wrap wide">
       <SiteHeader />
       <main id="main" className="studio">
-        <div className="pagehead">
-          <div>
+        <div className="edhead">
+          <div className="edtitle">
             <h1 className="pagetitle">Create your invitation</h1>
             <p className="note">
               {settings.paymentsMode === "free"
@@ -36,6 +36,7 @@ export default async function Create({ searchParams }: { searchParams: { d?: str
                 : "Free to design and preview. You pay only when you publish and share it."}
             </p>
           </div>
+          {!closed && <Steps current={1} />}
         </div>
         {closed ? (
           <div className="panel notice" role="status">
@@ -45,17 +46,14 @@ export default async function Create({ searchParams }: { searchParams: { d?: str
             <div className="row"><Link className="btn ghost small" href="/">Back to the home page</Link></div>
           </div>
         ) : (
-          <>
-            <Steps current={1} />
-            <InviteEditor
-              settings={settings}
-              v={{ id: "", ...sample, occ, lang, date_text: sampleDates()[lang], design, font: "", layout: "" }}
-              restoreDraft={searchParams.restore === "1"}
-              canUpload={Boolean(acct && !acct.blocked)}
-              loginHref={acct ? undefined : "/login?next=/studio/new"}
-              status={<span className="note">You will be asked to sign in to save. Nothing you typed is lost.</span>}
-            />
-          </>
+          <InviteEditor
+            settings={settings}
+            v={{ id: "", ...sample, occ, lang, date_text: sampleDates()[lang], design, font: "", layout: "" }}
+            restoreDraft={searchParams.restore === "1"}
+            canUpload={Boolean(acct && !acct.blocked)}
+            loginHref={acct ? undefined : "/login?next=/studio/new"}
+            hint={acct ? undefined : "Sign in to save. Nothing you typed is lost."}
+          />
         )}
       </main>
     </div>

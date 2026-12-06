@@ -14,7 +14,7 @@ type Text = Omit<InviteData, "layout">;
 type Box = { x: number; y: number; w: number; h: number; cw: number; ch: number };
 type Drag = {
   kind: "move" | "size"; sel: NonNullable<Sel>; pid: number; px: number; py: number; moved: boolean;
-  card: DOMRect; base: Layout; before: Layout; ox: number; oy: number; os: number; ow: number; cx: number; cy: number; d0: number;
+  card: DOMRect; node: HTMLElement; base: Layout; before: Layout; ox: number; oy: number; os: number; ow: number; cx: number; cy: number; d0: number;
 };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -73,11 +73,6 @@ export function useCardEditor(): Api {
   const v = useContext(Ctx);
   if (!v) throw new Error("useCardEditor must be used inside <CardEditor>");
   return v;
-}
-
-/** The arranging tools, wherever the page puts them: beside the preview on wide screens, under it on phones. */
-export function CardTools() {
-  return <EditTools {...useCardEditor().tools} />;
 }
 
 /**
@@ -258,8 +253,13 @@ export default function CardEditor({
   const onMove = useCallback((ev: PointerEvent) => {
     const d = drag.current;
     if (!d || ev.pointerId !== d.pid) return;
-    const dx = ev.clientX - d.px;
-    const dy = ev.clientY - d.py;
+    // The pointer measured against the card where it is now, so what is dragged stays under the pointer
+    // even if the page scrolls during the drag.
+    const now = d.node.isConnected ? d.node.getBoundingClientRect() : d.card;
+    const x0 = ev.clientX - (now.left - d.card.left);
+    const y0 = ev.clientY - (now.top - d.card.top);
+    const dx = x0 - d.px;
+    const dy = y0 - d.py;
     if (!d.moved) {
       if (Math.hypot(dx, dy) < 4) return;
       d.moved = true;
@@ -273,7 +273,7 @@ export default function CardEditor({
       setGuide(snap);
       show(d.sel.kind === "el" ? setEl(d.base, d.sel.id, { x: r2(x), y: r2(y) }) : setPhoto(d.base, d.sel.id, { x: r2(x), y: r2(y) }));
     } else {
-      const k = Math.hypot(ev.clientX - d.cx, ev.clientY - d.cy) / d.d0;
+      const k = Math.hypot(x0 - d.cx, y0 - d.cy) / d.d0;
       show(d.sel.kind === "el"
         ? setEl(d.base, d.sel.id, { s: r2(clamp(d.os * k, SIZE_MIN, SIZE_MAX)) })
         : setPhoto(d.base, d.sel.id, { w: r2(clamp(d.ow * k, 10, 100)) }));
@@ -309,7 +309,7 @@ export default function CardEditor({
     const ph = s.kind === "photo" ? base.photos.find((p) => p.id === s.id) : undefined;
     const b = s.kind === "el" ? base.els[s.id] : undefined;
     drag.current = {
-      kind, sel: s, pid: e.pointerId, px: e.clientX, py: e.clientY, moved: false, card: card.getBoundingClientRect(), base, before: cur,
+      kind, sel: s, pid: e.pointerId, px: e.clientX, py: e.clientY, moved: false, card: card.getBoundingClientRect(), node: card, base, before: cur,
       ox: ph?.x ?? b?.x ?? 50, oy: ph?.y ?? b?.y ?? 50, os: b?.s ?? 1, ow: ph?.w ?? 56,
       cx, cy, d0: Math.max(12, Math.hypot(e.clientX - cx, e.clientY - cy)),
     };

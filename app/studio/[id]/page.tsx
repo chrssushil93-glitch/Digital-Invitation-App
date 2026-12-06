@@ -2,6 +2,7 @@ import { designBy, sampleFor } from "@/lib/designs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Pencil, Share2 } from "lucide-react";
 import StudioShell from "@/components/StudioShell";
 import InviteEditor from "@/components/InviteEditor";
 import Steps from "@/components/Steps";
@@ -22,7 +23,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Invitation" };
 
 type Rsvp = { id: string; name: string; resp: "yes" | "maybe" | "no"; guests: number; note: string; updated_at: string };
-type Search = { saved?: string; error?: string; d?: string; dbcode?: string; pay?: string; published?: string };
+type Search = { saved?: string; error?: string; d?: string; dbcode?: string; pay?: string; published?: string; view?: string };
 
 function statusLine(s: Search, published: boolean) {
   if (s.error === "name") return <span className="note err" role="alert">Please enter at least one name.</span>;
@@ -68,20 +69,29 @@ export default async function InvitePage({ params, searchParams }: { params: { i
       };
   const closed = isNew && !settings.acceptingNew && !acct?.admin;
   const free = invite ? isFree(settings, invite.design) : false;
+  // A live invitation opens on sharing and replies; its editor is the second view. Drafts are all editor.
+  const live = published || offline;
+  const editing = !invite || !live || searchParams.view === "edit";
 
   return (
     <StudioShell back>
-      <div className="pagehead">
-        <div>
+      <div className="edhead">
+        <div className="edtitle">
           <h1 className="pagetitle">{invite ? inviteTitle(invite) : "New invitation"}</h1>
           {invite && (
             <span className={`badge ${published ? "live" : offline ? "off" : "draft"}`}>
-              {published ? "● Live" : offline ? "Offline" : "Draft · only you can see it"}
+              {published ? "Live" : offline ? "Offline" : "Draft · only you can see it"}
             </span>
           )}
         </div>
+        {!offline && <Steps current={!invite ? 1 : published ? 3 : 2} />}
       </div>
-      {!offline && <Steps current={!invite ? 1 : published ? 3 : 2} />}
+      {invite && live && (
+        <nav className="viewtabs" aria-label="This invitation">
+          <Link href={`/studio/${invite.id}`} aria-current={editing ? undefined : "page"}><Share2 aria-hidden="true" />Share and replies</Link>
+          <Link href={`/studio/${invite.id}?view=edit`} aria-current={editing ? "page" : undefined}><Pencil aria-hidden="true" />Edit invitation</Link>
+        </nav>
+      )}
       {searchParams.error === "setup" && <SetupNotice code={searchParams.dbcode?.slice(0, 12)} />}
 
       {closed && (
@@ -101,7 +111,7 @@ export default async function InvitePage({ params, searchParams }: { params: { i
         </div>
       )}
 
-      {invite && invite.status === "draft" && (
+      {editing && invite && invite.status === "draft" && (
         <section className="panel publish" aria-labelledby="pub-h">
           <div className="pubtext">
             <h2 className="h3" id="pub-h">Ready to send it?</h2>
@@ -128,26 +138,26 @@ export default async function InvitePage({ params, searchParams }: { params: { i
         </section>
       )}
 
-      {invite && published && (
+      {!editing && invite && published && (
         <ShareCard url={`${siteOrigin()}/i/${invite.slug}`} title={inviteTitle(invite)} fresh={searchParams.published === "1"} />
       )}
 
-      {invite && published && <Responses invite={invite} />}
+      {!editing && invite && published && <Responses invite={invite} />}
 
-      {invite && published && <h2 className="edtitle">Edit invitation</h2>}
-      {!closed && (
+      {editing && !closed && (
         <InviteEditor
           v={{ ...values, id: invite?.id ?? "" }}
           settings={settings}
-          published={published || offline}
+          published={live}
           paidAmount={invite?.paid_amount ?? null}
           restoreDraft={isNew}
           status={statusLine(searchParams, published)}
           canUpload={Boolean(acct && !acct.blocked)}
+          view={live ? "edit" : undefined}
         />
       )}
 
-      {invite && (
+      {invite && (!live || !editing) && (
         <section className="panel danger" aria-labelledby="del-h">
           <h2 className="h3" id="del-h">Delete invitation</h2>
           <p className="note">

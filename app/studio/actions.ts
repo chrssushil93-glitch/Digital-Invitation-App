@@ -48,11 +48,12 @@ async function save(fd: FormData, intent: "draft" | "pay"): Promise<void> {
   }
 
   const id = str(fd, "id", 40);
-  const back = `/studio/${id || "new"}`;
-  if (acct.blocked) redirect(`${back}?error=hold`);
+  // Saved from a live invitation's edit view: come back to it, not to sharing and replies.
+  const back = `/studio/${id || "new"}${str(fd, "view", 8) === "edit" ? "?view=edit&" : "?"}`;
+  if (acct.blocked) redirect(`${back}error=hold`);
   const s = await getSettings();
   const n1 = str(fd, "n1", 80);
-  if (!n1) redirect(`${back}?error=name`);
+  if (!n1) redirect(`${back}error=name`);
 
   const occ = str(fd, "occ", 20);
   const lang = str(fd, "lang", 2);
@@ -77,23 +78,23 @@ async function save(fd: FormData, intent: "draft" | "pay"): Promise<void> {
   if (id && id !== "new") {
     // Row level security limits this to the host's own invitation.
     const { data: cur, error: readErr } = await sb.from("invites").select("status,paid_amount,design,layout").eq("id", id).maybeSingle();
-    if (readErr) redirect(`${back}?${dbFail("saveInvite read failed", readErr)}`);
+    if (readErr) redirect(`${back}${dbFail("saveInvite read failed", readErr)}`);
     if (!cur) redirect("/studio/invitations");
-    if (!visibleDesigns(s, cur.design).some((d) => d.n === fields.design)) redirect(`${back}?error=design`);
+    if (!visibleDesigns(s, cur.design).some((d) => d.n === fields.design)) redirect(`${back}error=design`);
     const live = cur.status === "published";
     // After paying, the host can switch to any template that costs the same or less.
-    if (live && cur.paid_amount != null && priceOf(s, fields.design) > cur.paid_amount) redirect(`${back}?error=design`);
+    if (live && cur.paid_amount != null && priceOf(s, fields.design) > cur.paid_amount) redirect(`${back}error=design`);
 
     const { error } = await sb.from("invites").update(fields).eq("id", id);
-    if (error) redirect(`${back}?${dbFail("saveInvite update failed", error)}`);
+    if (error) redirect(`${back}${dbFail("saveInvite update failed", error)}`);
     // Photos the host took off the card: their files go, unless another of their invitations uses them.
     const kept = new Set(photoPaths(layout));
     await dropUnused(sb, acct.userId, photoPaths(cleanLayout(cur.layout)).filter((p) => !kept.has(p)));
     if (intent === "pay" && cur.status === "draft") {
-      if (isFree(s, fields.design)) await goLiveFree(id, back);
-      redirect(`${back}?pay=1`);
+      if (isFree(s, fields.design)) await goLiveFree(id, `/studio/${id}`);
+      redirect(`/studio/${id}?pay=1`);
     }
-    redirect(`${back}?saved=1`);
+    redirect(`${back}saved=1`);
   }
 
   if (!s.acceptingNew && !acct.admin) redirect("/studio/new?error=closed");
