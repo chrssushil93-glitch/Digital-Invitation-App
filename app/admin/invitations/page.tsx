@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import DesignArt from "@/components/DesignArt";
 import { FilterBar, Flash, InvitePill, Pager, href } from "@/components/admin/ui";
 import { PAGE_SIZE, adminCall, count, day, pageOf, requireAdmin, title, type InviteRow, type Paged } from "@/lib/admin";
-import { artSvg, catLabel, designBy } from "@/lib/designs";
+import { catLabel, designBy } from "@/lib/designs";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin invitations" };
@@ -41,7 +42,7 @@ export default async function AdminInvitations({ searchParams }: { searchParams:
                 <tr key={i.id}>
                   <td data-label="Invitation">
                     <span className="invcell">
-                      <span className="art minithumb" dangerouslySetInnerHTML={{ __html: artSvg(designBy(i.design)) }} />
+                      <DesignArt d={designBy(i.design)} className="minithumb" inv={i} />
                       <span>
                         <Link href={`/admin/invitations/${i.id}`}><b>{title(i)}</b></Link>
                         <small className="sub">{catLabel(i.occ)} · {i.design}{i.date_text ? ` · ${i.date_text}` : ""}</small>

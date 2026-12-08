@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, DoorOpen, Heart, Link2, MessageCircleHeart, Move, X } from "lucide-react";
+import DesignArt from "@/components/DesignArt";
 import Icon from "@/components/Icon";
 import InviteCard from "@/components/InviteCard";
 import { priceLabel } from "@/components/TemplateCard";
-import { artSvg, catLabel, categories, categoryOf, sampleFor, type Design, type Lang } from "@/lib/designs";
+import { catLabel, categories, categoryOf, sampleFor, type Design, type Lang } from "@/lib/designs";
 import { occasionIcon } from "@/lib/icons";
 
 export type TplEntry = { d: Design; price: number };
@@ -157,7 +158,7 @@ export default function TemplatePreview({
                   {similar.map((x) => (
                     <li key={x.e.d.n}>
                       <button type="button" onClick={() => onIndex(x.i)} aria-label={`Preview ${x.e.d.n}`}>
-                        <span className="art paper" dangerouslySetInnerHTML={{ __html: artSvg(x.e.d) }} />
+                        <DesignArt d={x.e.d} className="paper" lang={lang} />
                         <span className="tvmorename" aria-hidden="true">{x.e.d.n}</span>
                       </button>
                     </li>

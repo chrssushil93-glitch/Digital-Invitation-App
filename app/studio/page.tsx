@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, LayoutTemplate, Plus } from "lucide-react";
+import DesignArt from "@/components/DesignArt";
+import { asLang } from "@/lib/i18n";
 import EmptyState from "@/components/EmptyState";
 import InviteTile, { StatusBadge } from "@/components/InviteTile";
 import SetupNotice from "@/components/SetupNotice";
 import StudioShell from "@/components/StudioShell";
 import { currentAccount, displayName } from "@/lib/auth";
-import { artSvg, catLabel, categoryOf, designBy, type Design } from "@/lib/designs";
+import { catLabel, categoryOf, designBy, type Design } from "@/lib/designs";
 import { formatPrice, getSettings, isFree, priceOf, visibleDesigns } from "@/lib/settings";
 import { serverClient } from "@/lib/supabase/server";
 import { inviteTitle, isSetupError } from "@/lib/studio";
@@ -89,7 +91,7 @@ export default async function StudioHome() {
           </div>
           <div className="firstart" aria-hidden="true">
             {picks.slice(0, 3).map((d, n) => (
-              <span key={d.n} className={`art paper fan f${n}`} dangerouslySetInnerHTML={{ __html: artSvg(d) }} />
+              <DesignArt key={d.n} d={d} className={`paper fan f${n}`} />
             ))}
           </div>
         </section>
@@ -99,7 +101,7 @@ export default async function StudioHome() {
         <div className="dashgrid">
           {draft ? (
             <section className="panel resume" aria-labelledby="resume-h">
-              <span className="resumeart"><span className="art paper" dangerouslySetInnerHTML={{ __html: artSvg(designBy(draft.design)) }} /></span>
+              <span className="resumeart"><DesignArt d={designBy(draft.design)} className="paper" lang={asLang(draft.lang)} inv={draft} /></span>
               <div className="resumebody">
                 <h2 className="cardtitle" id="resume-h">Continue editing</h2>
                 <p className="resumetitle">{inviteTitle(draft)}</p>
@@ -205,7 +207,7 @@ export default async function StudioHome() {
               return (
                 <li key={i.id}>
                   <Link href={`/studio/${i.id}`}>
-                    <span className="art livethumb" dangerouslySetInnerHTML={{ __html: artSvg(designBy(i.design)) }} />
+                    <DesignArt d={designBy(i.design)} className="livethumb" lang={asLang(i.lang)} inv={i} />
                     <span className="livewho">
                       <b>{inviteTitle(i)}</b>
                       <small>{[catLabel(i.occ), i.date_text, i.venue].filter(Boolean).join(" · ")}</small>
@@ -233,7 +235,7 @@ export default async function StudioHome() {
             {picks.map((d) => (
               <li key={d.n}>
                 <Link className="pick" href={`/create?d=${encodeURIComponent(d.n)}`}>
-                  <span className="art paper" dangerouslySetInnerHTML={{ __html: artSvg(d) }} />
+                  <DesignArt d={d} className="paper" />
                   <span className="pickname">{d.n}</span>
                   <span className="meta">{catLabel(d.c)} · {formatPrice(settings, d.n)}</span>
                 </Link>

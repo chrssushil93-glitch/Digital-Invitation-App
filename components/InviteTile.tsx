@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
-import { artSvg, catLabel, designBy } from "@/lib/designs";
+import DesignArt from "@/components/DesignArt";
+import { asLang } from "@/lib/i18n";
+import { catLabel, designBy } from "@/lib/designs";
 import { inviteTitle } from "@/lib/studio";
 import type { InviteRow, InviteStats } from "@/lib/studio-data";
 
@@ -20,7 +22,7 @@ export default function InviteTile({ invite: i, stats: s, next }: { invite: Invi
   return (
     <Link className="itile" href={`/studio/${i.id}`}>
       <span className="itart">
-        <span className="art paper" dangerouslySetInnerHTML={{ __html: artSvg(designBy(i.design)) }} />
+        <DesignArt d={designBy(i.design)} className="paper" lang={asLang(i.lang)} inv={i} />
       </span>
       <span className="itbody">
         <span className="itmeta">

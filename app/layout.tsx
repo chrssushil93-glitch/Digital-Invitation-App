@@ -17,6 +17,7 @@ import AppIntro from "@/components/AppIntro";
 import AuthHashHandler from "@/components/AuthHashHandler";
 import { BrandSprite, isNimantran } from "@/components/BrandLogo";
 import PwaSetup from "@/components/PwaSetup";
+import { templateFontVars } from "./fonts";
 import { getSettings } from "@/lib/settings";
 
 // Fonts are served from this site (no request to Google from a guest's phone) and swap in without a layout jump.
@@ -28,7 +29,7 @@ const serif = Playfair_Display({ subsets: ["latin", "latin-ext"], style: ["norma
 const serifDeva = Tiro_Devanagari_Hindi({ weight: "400", subsets: ["devanagari"], variable: "--f-tiro", display: "swap", preload: false });
 const sansDeva = Hind({ weight: ["400", "500", "600"], subsets: ["devanagari", "latin"], variable: "--f-hind", display: "swap", preload: false });
 const legacy = Rozha_One({ weight: "400", subsets: ["devanagari", "latin"], variable: "--f-rozha", display: "swap", preload: false });
-const fontVars = [sans, serif, serifDeva, sansDeva, legacy].map((f) => f.variable).join(" ");
+const fontVars = [sans, serif, serifDeva, sansDeva, legacy].map((f) => f.variable).join(" ") + " " + templateFontVars;
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();

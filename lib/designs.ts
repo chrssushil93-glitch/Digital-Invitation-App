@@ -1,9 +1,15 @@
+import type { Doc } from "./doc";
+import { TEMPLATE_DESIGNS } from "./templates";
+
 export type Motif =
   | "lotus" | "arch" | "sun" | "moon"
   | "rings" | "heart" | "cake" | "balloons" | "confetti" | "diya" | "rangoli" | "splash" | "dandiya" | "toran" | "tree";
 export type Scene = "portico" | "garden" | "haldi" | "tropic";
-/** n name, c occasion id, p standard price in rupees, a background, b ink, m motif, s illustrated scene. */
-export type Design = { n: string; c: string; p: number; a: string; b: string; m: Motif; s?: Scene };
+/**
+ * n name (stored on each invitation, so it never changes), c occasion id, p standard price in rupees,
+ * a background, b ink, m motif, s illustrated scene, doc the template's document (lib/templates.ts).
+ */
+export type Design = { n: string; c: string; p: number; a: string; b: string; m: Motif; s?: Scene; doc?: Doc };
 export type Lang = "en" | "hi" | "mr";
 
 export type CategoryId = "wedding" | "birthday" | "anniversary" | "party" | "festival";
@@ -55,7 +61,8 @@ export const cats: { id: string; g: CategoryId; en: string; hi: string; mr: stri
   { id: "christmas", g: "festival", en: "Christmas", hi: "क्रिसमस", mr: "ख्रिसमस" },
 ];
 
-export const designs: Design[] = [
+/** The original designs: a motif or an illustrated scene. Invitations made with them keep them. */
+const ORIGINAL: Design[] = [
   // Wedding
   { n: "Royal Portico", c: "wedding", p: 499, a: "#fbf1e3", b: "#5a1022", m: "arch", s: "portico" },
   { n: "Garden Dance", c: "wedding", p: 499, a: "#fbf1e3", b: "#5a1022", m: "lotus", s: "garden" },
@@ -94,13 +101,17 @@ export const designs: Design[] = [
   { n: "Satyanarayan Katha", c: "puja", p: 149, a: "#b8531b", b: "#fff1d6", m: "sun" },
 ];
 
+/** Every design, the templates first (the gallery's featured order follows this list). */
+export const designs: Design[] = [...TEMPLATE_DESIGNS, ...ORIGINAL];
+
 export function catLabel(id: string, lang: Lang = "en"): string {
   const c = cats.find((x) => x.id === id);
   return c ? c[lang] : "";
 }
 
+/** A design by name; an unknown name gets the original first design, as it always has. */
 export function designBy(name: string): Design {
-  return designs.find((d) => d.n === name) ?? designs[0];
+  return designs.find((d) => d.n === name) ?? ORIGINAL[0];
 }
 
 /** The category an occasion belongs to (unknown occasions count as weddings, the default). */

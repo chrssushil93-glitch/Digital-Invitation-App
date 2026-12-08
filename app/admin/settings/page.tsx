@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleAlert, CircleCheck } from "lucide-react";
+import DesignArt from "@/components/DesignArt";
 import { EnvText, Flash } from "@/components/admin/ui";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { adminCall, requireAdmin, type CustomerRow, type Paged } from "@/lib/admin";
-import { artSvg, catLabel, designs } from "@/lib/designs";
+import { catLabel, designs } from "@/lib/designs";
 import { getSettings, logoUrl } from "@/lib/settings";
 import { paymentsKeyState } from "@/lib/paymentsDb";
 import { razorpayConfigured } from "@/lib/razorpay";
@@ -57,7 +58,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: { 
         )}
       </section>
 
-      <form action={saveSettings} className="settingsform" encType="multipart/form-data">
+      <form action={saveSettings} className="settingsform">
         <section className="panel" aria-labelledby="g-h">
           <h2 className="h3" id="g-h">Brand and contact</h2>
           <div className="fgrid">
@@ -129,7 +130,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: { 
                 <tr key={d.n}>
                   <td data-label="Template">
                     <span className="invcell">
-                      <span className="art minithumb" dangerouslySetInnerHTML={{ __html: artSvg(d) }} />
+                      <DesignArt d={d} className="minithumb" />
                       <span><b>{d.n}</b><small className="sub">{catLabel(d.c)}</small></span>
                     </span>
                   </td>

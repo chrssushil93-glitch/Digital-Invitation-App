@@ -1,7 +1,8 @@
 "use client";
 import type { CSSProperties, MouseEvent } from "react";
 import { Eye, Heart } from "lucide-react";
-import { artSvg, catLabel, type Design } from "@/lib/designs";
+import DesignArt from "@/components/DesignArt";
+import { catLabel, type Design } from "@/lib/designs";
 
 /** "Free" or "₹399". */
 export function priceLabel(price: number, freeAll: boolean): string {
@@ -29,7 +30,7 @@ export default function TemplateCard({
     <article className="tpl" style={{ "--wa": d.a } as CSSProperties}>
       <a className="tplopen" href={`/create?d=${encodeURIComponent(d.n)}`} onClick={open} aria-haspopup="dialog" aria-label={`Preview ${d.n}`}>
         <span className="tplwell">
-          <span className="art paper" dangerouslySetInnerHTML={{ __html: artSvg(d) }} />
+          <DesignArt d={d} className="paper" full />
           <span className="tplhint" aria-hidden="true"><Eye />Preview</span>
         </span>
       </a>

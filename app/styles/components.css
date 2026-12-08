@@ -154,10 +154,10 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:var(--ring)}
 /* ------------------------------------------------------------------ choices: segmented, chips, pills */
 /* segmented: one of a few options, the chosen one raised like a key */
 .seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--r-pill);background:var(--bg-2);border:1px solid var(--line)}
-.seg button,.seg label{border:0;background:none;margin:0;font-size:var(--fs-14);font-weight:500;color:var(--muted);padding:.4rem .9rem;border-radius:var(--r-pill);cursor:pointer;
-  min-height:34px;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;transition:background-color var(--t-fast),color var(--t-fast),box-shadow var(--t-base)}
-.seg button:hover,.seg label:hover{color:var(--fg)}
-.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.seg input:checked+label{background:var(--surface);color:var(--fg);box-shadow:var(--sh-sm)}
+.seg button,.seg label,.seg a{border:0;background:none;margin:0;font-size:var(--fs-14);font-weight:500;color:var(--muted);padding:.4rem .9rem;border-radius:var(--r-pill);cursor:pointer;
+  min-height:34px;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;text-decoration:none;transition:background-color var(--t-fast),color var(--t-fast),box-shadow var(--t-base)}
+.seg button:hover,.seg label:hover,.seg a:hover{color:var(--fg)}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.seg input:checked+label,.seg a[aria-current="page"]{background:var(--surface);color:var(--fg);box-shadow:var(--sh-sm)}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg input:focus-visible+label{box-shadow:var(--ring)}
 

@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import InviteCard from "@/components/InviteCard";
+import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
+import { catLabel, designs, sampleDates, sampleFor, type Lang } from "@/lib/designs";
+import { asLang } from "@/lib/i18n";
+import "../design.css";
+
+export const metadata: Metadata = {
+  title: "Template sheet",
+  description: "Every Nimantran template with sample details, in English, Hindi and Marathi.",
+  robots: { index: false },
+};
+
+const LANGS: [Lang, string][] = [["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"]];
+
+/** Long details, to check that every template keeps what a host types inside its boxes. */
+const LONG: Record<Lang, { n1: string; n2: string; venue: string; msg: string; time_text: string }> = {
+  en: {
+    n1: "Aishwarya Lakshmi", n2: "Venkataraghavan Iyer", time_text: "7:30 PM onwards, dinner to follow",
+    venue: "The Grand Ballroom, Leela Palace, Old Airport Road, Bengaluru",
+    msg: "With the blessings of our grandparents and families, we warmly invite you and your family to join us as we begin our journey together. Your presence will make the day complete.",
+  },
+  hi: {
+    n1: "ऐश्वर्या लक्ष्मी", n2: "वेंकटराघवन अय्यर", time_text: "शाम 7:30 बजे से, भोजन के साथ",
+    venue: "द ग्रैंड बॉलरूम, लीला पैलेस, ओल्ड एयरपोर्ट रोड, बेंगलुरु",
+    msg: "हमारे दादा-दादी और परिवारों के आशीर्वाद से, हम आपको और आपके परिवार को सादर आमंत्रित करते हैं। आपकी उपस्थिति से यह दिन पूरा होगा।",
+  },
+  mr: {
+    n1: "ऐश्वर्या लक्ष्मी", n2: "वेंकटराघवन अय्यर", time_text: "सायं. 7:30 पासून, स्नेहभोजनासह",
+    venue: "द ग्रँड बॉलरूम, लीला पॅलेस, ओल्ड एअरपोर्ट रोड, बेंगळुरू",
+    msg: "आमच्या आजी-आजोबांच्या आणि कुटुंबीयांच्या आशीर्वादाने, आम्ही आपणास सहकुटुंब सादर निमंत्रित करतो. आपल्या उपस्थितीने हा दिवस पूर्ण होईल.",
+  },
+};
+
+/** Every template side by side with sample details, for checking the collection as a whole and in each language. */
+export default function TemplateSheet({ searchParams }: { searchParams: { lang?: string; text?: string } }) {
+  const lang = asLang(searchParams.lang);
+  const long = searchParams.text === "long";
+  const href = (l: Lang, lg: boolean) => {
+    const q = new URLSearchParams({ ...(l !== "en" ? { lang: l } : {}), ...(lg ? { text: "long" } : {}) }).toString();
+    return `/design/templates${q ? `?${q}` : ""}`;
+  };
+  const date = sampleDates()[lang];
+  const list = designs.filter((d) => d.doc);
+  return (
+    <div className="wrap wide">
+      <SiteHeader />
+      <main id="main" className="ds">
+        <header className="dshero">
+          <p className="eyebrow"><Link href="/design">Design system</Link></p>
+          <h1 className="display">Template sheet</h1>
+          <p className="lead">All {list.length} templates with the sample details a host sees first. Each one is a document of text, ornaments and type, so it reads the same in every language.</p>
+          <div className="tsheetnav">
+            <nav className="seg" aria-label="Language">
+              {LANGS.map(([id, label]) => (
+                <Link key={id} href={href(id, long)} aria-current={id === lang ? "page" : undefined}>{label}</Link>
+              ))}
+            </nav>
+            <nav className="seg" aria-label="Sample details">
+              <Link href={href(lang, false)} aria-current={!long ? "page" : undefined}>Usual details</Link>
+              <Link href={href(lang, true)} aria-current={long ? "page" : undefined}>Long details</Link>
+            </nav>
+          </div>
+        </header>
+        <ul className="tsheet">
+          {list.map((d) => {
+            const base = sampleFor(d.c, lang);
+            // one name stays one name (a birthday), so the long details stay true to each occasion
+            const s = long ? { ...base, ...LONG[lang], n2: base.n2 ? LONG[lang].n2 : "" } : base;
+            return (
+              <li key={d.n}>
+                <InviteCard lang={lang} inv={{ ...s, occ: d.c, date_text: date, design: d.n }} />
+                <p><b>{d.n}</b> <span>{catLabel(d.c)} · ₹{d.p}</span></p>
+              </li>
+            );
+          })}
+        </ul>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

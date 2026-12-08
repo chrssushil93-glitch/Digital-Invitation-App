@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import DesignArt from "@/components/DesignArt";
 import SiteHeader from "@/components/SiteHeader";
 import LoginForm from "@/components/LoginForm";
 import { authOptions, safeNext } from "@/lib/auth";
-import { artSvg, designBy } from "@/lib/designs";
+import { designBy } from "@/lib/designs";
 import { getSettings } from "@/lib/settings";
 import { serverClient } from "@/lib/supabase/server";
 
@@ -35,7 +36,7 @@ export default async function Login({ searchParams }: { searchParams: { next?: s
         <aside className="authside" aria-hidden="true">
           <div className="authfan">
             {fan.map((d, n) => (
-              <span key={d.n} className={`art paper fan f${n}`} dangerouslySetInnerHTML={{ __html: artSvg(d) }} />
+              <DesignArt key={d.n} d={d} className={`paper fan f${n}`} lazy={false} />
             ))}
           </div>
           <div className="authpitch">

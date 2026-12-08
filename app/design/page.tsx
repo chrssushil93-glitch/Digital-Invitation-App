@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Bell, ChevronRight, Copy, Download, Heart, House, LayoutTemplate, Mail, Plus, Search, Share2, Upload, UsersRound } from "lucide-react";
+import DesignArt from "@/components/DesignArt";
 import { BusyDemo, OverlayDemos, RangeDemo, StepperDemo } from "@/components/DesignDemos";
 import EmptyState, { EmptyArtwork, type EmptyArt } from "@/components/EmptyState";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { artSvg, designBy } from "@/lib/designs";
+import { designBy } from "@/lib/designs";
 import "./design.css";
 
 export const metadata: Metadata = {
@@ -290,7 +291,7 @@ export default function DesignSystem() {
           <h2>Cards</h2>
           <div className="dscards">
             <div className="itile static">
-              <span className="itart"><span className="art paper" dangerouslySetInnerHTML={{ __html: artSvg(designBy("Peacock Night")) }} /></span>
+              <span className="itart"><DesignArt d={designBy("Sheesh Mahal")} className="paper" /></span>
               <span className="itbody">
                 <span className="itmeta"><span className="badge live">Live</span><span>Wedding</span></span>
                 <span className="ittitle">Meera &amp; Kabir</span>
@@ -311,6 +312,7 @@ export default function DesignSystem() {
               <div className="panel notice"><b>New invitations are paused</b><p>We are not taking new invitations at the moment.</p></div>
             </div>
           </div>
+          <p className="note dsnote">Every invitation template, with usual and long details in each language, is on the <Link href="/design/templates">template sheet</Link>.</p>
         </section>
 
         <section id="navigation" className="dssec">
@@ -379,7 +381,7 @@ export default function DesignSystem() {
             </ul>
             <div className="motiondemo">
               <div className="pick">
-                <span className="art paper" dangerouslySetInnerHTML={{ __html: artSvg(designBy("Lotus Court")) }} />
+                <DesignArt d={designBy("Ivory Edition")} className="paper" />
                 <span className="pickname">Hover me</span>
                 <span className="meta">Stationery lifts when you reach for it</span>
               </div>

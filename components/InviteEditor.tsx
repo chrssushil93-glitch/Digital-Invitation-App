@@ -1,9 +1,10 @@
+import DesignArt from "@/components/DesignArt";
 import LivePreview from "@/components/LivePreview";
 import CardEditor from "@/components/CardEditor";
 import DraftKeeper from "@/components/DraftKeeper";
 import SaveBar from "@/components/SaveBar";
 import StripScroller from "@/components/StripScroller";
-import { artSvg, categoryOf, designBy } from "@/lib/designs";
+import { categoryOf, designBy } from "@/lib/designs";
 import OccasionOptions from "@/components/OccasionOptions";
 import FontPicker from "@/components/FontPicker";
 import { priceMap, visibleDesigns, watermarkUrl, type SiteSettings } from "@/lib/settings";
@@ -80,7 +81,7 @@ export default function InviteEditor({
                       {offered.map((x) => (
                         <label key={x.n} className="topt" title={locked(prices[x.n]) ? "Costs more than you paid for this invitation" : undefined}>
                           <input type="radio" name="design" value={x.n} defaultChecked={x.n === v.design} disabled={locked(prices[x.n])} />
-                          <span className="art" dangerouslySetInnerHTML={{ __html: artSvg(x) }} />
+                          <DesignArt d={x} lang={lang} inv={v.n1 ? v : undefined} />
                           <span className="tname">{x.n}</span>
                           <span className="tprice">{locked(prices[x.n]) ? "🔒 " : ""}{label(x.n)}</span>
                         </label>

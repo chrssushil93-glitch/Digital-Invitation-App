@@ -56,6 +56,8 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tplwell::before{background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.05),transparent 60%)}}
 .tplwell .art{position:relative;width:100%;aspect-ratio:3/4;transform:rotate(var(--tilt,0deg));
   transition:transform var(--t-slow) var(--ease-out),box-shadow var(--t-slow) var(--ease-out)}
+/* a whole 9:16 card stands as tall as the 3:4 artwork, so it is narrower */
+.tplwell .art.docart.full{width:81%;aspect-ratio:9/16}
 .tgrid>li:nth-child(4n+1) .tplwell .art{--tilt:-.7deg}
 .tgrid>li:nth-child(4n+2) .tplwell .art{--tilt:.5deg}
 .tgrid>li:nth-child(4n+3) .tplwell .art{--tilt:-.3deg}

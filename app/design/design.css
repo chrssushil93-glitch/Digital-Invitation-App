@@ -92,3 +92,12 @@
 .motiondemo .pick{width:180px}
 .iconrow{gap:var(--sp-5);color:var(--fg-2)}
 .iconrow .lucide{width:24px;height:24px}
+
+/* The template sheet at /design/templates */
+.tsheet{list-style:none;margin:0 0 var(--sp-16);padding:0;display:grid;gap:var(--sp-10) var(--sp-6);grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tsheet li{display:grid;gap:var(--sp-3);align-content:start}
+.tsheet .gcard{box-shadow:var(--sh-paper)}
+.dsnote{margin-top:var(--sp-5)}
+.tsheetnav{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
+.tsheet li>p{margin:0;display:flex;justify-content:space-between;gap:var(--sp-3);font-size:var(--fs-14)}
+.tsheet li>p span{color:var(--muted)}

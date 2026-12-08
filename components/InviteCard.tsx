@@ -4,6 +4,8 @@ import { G } from "@/lib/i18n";
 import type { Scene } from "@/lib/designs";
 import { fontFor, fontStack } from "@/lib/fonts";
 import { ELS, cleanLayout, isFree, type ElId, type Photo } from "@/lib/layout";
+import DocCard from "@/components/DocCard";
+import { tplId } from "@/lib/doc";
 
 /** Image layers of each scene design, back to front: [class name, file in /scenes/<scene>/ or absolute path]. */
 const SCENE_LAYERS: Record<Scene, [string, string][]> = {
@@ -31,7 +33,14 @@ export type InviteData = {
  * editor's preview is an exact small copy of the guest's card. Elements carry data-el / data-photo
  * so the editor can pick them up; guests just see the card.
  */
-export default function InviteCard({ inv, lang, hideText = false }: { inv: InviteData; lang: Lang; hideText?: boolean }) {
+export default function InviteCard({ inv, lang, hideText = false, lazy = false }: { inv: InviteData; lang: Lang; hideText?: boolean; lazy?: boolean }) {
+  const d = designBy(inv.design);
+  if (d.doc) return <DocCard inv={inv} lang={lang} doc={d.doc} id={tplId(d.n)} hideText={hideText} lazy={lazy} />;
+  return <ClassicCard inv={inv} lang={lang} hideText={hideText} />;
+}
+
+/** The original designs: a motif or an illustrated scene, with the text in the template's flowing layout. */
+function ClassicCard({ inv, lang, hideText }: { inv: InviteData; lang: Lang; hideText: boolean }) {
   const g = G[lang];
   const d = designBy(inv.design);
   const when = [inv.date_text, inv.time_text].filter(Boolean).join(" · ");
