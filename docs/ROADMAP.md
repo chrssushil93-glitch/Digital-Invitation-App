@@ -12,7 +12,8 @@ the status of each phase. It is updated as phases land.
 | --- | --- |
 | Accounts | Email + password, email sign-in link, Google, sign-out, session cookies (Supabase Auth) |
 | Invitations | One card per invitation: names, occasion, language (English / हिन्दी / मराठी), date, time, venue, message |
-| Templates | 31 designs: 4 illustrated scenes and 27 colour + motif cards; per-template prices set by the admin |
+| Templates | 55 designs: 24 document templates, each with its own layout, type and ornament in English, हिन्दी and मराठी, plus the original 4 illustrated scenes and 27 colour + motif cards; per-template prices set by the admin |
+| Template gallery | `/templates`: search (English and Devanagari), occasion filters, sort, saved and recently opened on this device, a preview with the sample in each language, shareable filtered addresses |
 | Card editing | Move and resize the six pieces of text, up to four photos with shapes, a photo background, name fonts |
 | Guest page | `/i/<slug>`: 3D pooja-door opening, the card, music, RSVP (name, yes/maybe/no, head count, note), view count |
 | Host studio | List of invitations with opened / replied / coming counts, share panel, RSVP list, CSV export |
@@ -24,11 +25,11 @@ the status of each phase. It is updated as phases land.
 
 | Module | Status | Plan |
 | --- | --- | --- |
-| Design system | Tokens exist, no documented system, no component library | Phase 1: tokens, type, spacing, components, living style guide at `/design` |
-| Navigation | Marketing menu only | Phase 1: app shell for signed-in hosts — Home, Templates, My invitations, Guests, Profile — with "Create invitation" |
+| Design system | Done (Phase 1): tokens, type, spacing, components, living style guide at `/design` | — |
+| Navigation | Done (Phase 1): app shell for signed-in hosts — Home, Templates, My invitations, Guests, Profile — with "Create invitation" | — |
 | Dashboard | List of invitations | Phase 5: welcome, continue editing, upcoming events, recommendations, performance, upgrade |
-| Template gallery | Strip of thumbnails in the editor | Phase 2: `/templates` with search, occasion filters, free/premium, featured, trending, favourites, recently viewed, preview |
-| Templates | Colour + motif variations of one layout | Phase 2: 24 templates in a shared JSON schema, each with its own layout, type and ornament |
+| Template gallery | Done (Phase 2) | Trending needs view counts, which come with Phase 5 analytics |
+| Templates | Done (Phase 2): 24 document templates | Admin-made templates in Phase 6 |
 | Creation flow | Single editor page | Phase 3: five steps — occasion, template, details, customise, preview and publish |
 | Event details | Free-text date, time, venue | Phase 3: structured title, hosts, description, dates, times, venue, map, dress code, RSVP deadline, contact; several functions per invitation |
 | Editor | Six fixed text blocks + four photos | Phase 3: Canva-style editor on a structured document — pages, text, images, shapes, ornaments, icons, dividers, buttons, stickers, backgrounds, layers, lock, undo/redo, autosave, versions, animations, zoom; bottom sheets on phones |
@@ -40,7 +41,7 @@ the status of each phase. It is updated as phases land.
 | Admin | No template or coupon tools | Phase 6: template catalogue (create, edit, publish, categorise, premium), plans, coupons, platform analytics |
 | Email | None | Phase 6: Resend integration layer (RSVP alerts, reminders, invitations by email) |
 | QR check-in | None | Phase 6: QR per guest, scanner, per-function check-in, duplicate protection, live counts |
-| Account | No profile page, no password reset, no phone sign-in | Phase 1/6: profile and settings, password reset, phone OTP (works once an SMS provider is set in Supabase), data export and deletion |
+| Account | Profile and password reset done (Phase 1) | Phase 6: phone OTP (works once an SMS provider is set in Supabase), data export and deletion |
 
 ## 3. Architecture decisions
 
@@ -51,16 +52,20 @@ benefit (the brief allows a compatible alternative). Animations use CSS, the Web
 Transitions rather than Framer Motion, so guest pages stay light on phones. UI icons come from
 `lucide-react`; occasion icons stay custom-drawn.
 
-**Invitation document.** Every new invitation stores a structured document (`invites.doc`, JSON):
-pages of absolutely positioned elements on a 1000 × 1400 artboard (text, image, shape, ornament, icon,
-divider, button, sticker), a background per page, a theme (palette and fonts), and animation settings.
-Text elements can be *bound* to event details (names, date, venue…), so details typed once flow into the
-card. Nothing is stored as a flattened image; every invitation stays editable. Templates use the same
-schema. Older invitations keep rendering with the original card until their host saves them in the new
-editor, which converts them.
+**Invitation document.** Templates are structured documents (`lib/doc.ts`): pages on a 900 × 1600
+artboard (the 9:16 card) holding a background, columns of text and ornaments, freely placed ornaments and
+shapes, and a theme (palette, foil, fonts). Text in a column can be *bound* to event details (greeting,
+names, occasion, date and time, venue, message), so details typed once flow into the card; a column sets
+its type smaller when long names or Devanagari would overflow its box. The artwork is drawn from the
+document as SVG and served as static, cached files (`/art/<template>/…`); the text stays real text, so
+nothing is ever a flattened image. From Phase 3 every new invitation stores its own document
+(`invites.doc`, JSON) in the same schema, adding image, icon, divider, button and sticker elements and
+animation settings. Older invitations keep rendering with their original card until their host saves them
+in the new editor, which converts them.
 
-**Templates.** Built-in templates live in code (`lib/templates`). Admins override or add templates in the
-`templates` table without code changes; the catalogue merges both.
+**Templates.** Built-in templates live in code (`lib/templates.ts`, drawn by `components/DocCard.tsx`
+with ornaments from `lib/ornaments.ts`). Admins override or add templates in the `templates` table without
+code changes (Phase 6); the catalogue merges both.
 
 **Events.** An invitation is the event. Its functions (Mehndi, Haldi, Sangeet, Wedding, Reception…) live in
 `invite_events`. Guests can be invited to some functions only (`guest_event_access`).
@@ -105,9 +110,17 @@ sizes, light and dark, then a status update here.
 
 | Phase | Status |
 | --- | --- |
-| 1. Design system and app shell | In progress |
-| 2. Templates and gallery | Planned |
+| 1. Design system and app shell | Done |
+| 2. Templates and gallery | Done |
 | 3. Creation flow and editor | Planned |
 | 4. Guest website and RSVP | Planned |
 | 5. Guests, dashboard and analytics | Planned |
 | 6. Plans, admin, email and check-in | Planned |
+
+**Phase 2 notes.** 24 templates across weddings, receptions, engagements, haldi, mehendi, sangeet,
+birthdays, anniversaries, parties, baby showers, housewarmings and festivals (Diwali, Holi, Ganesh
+Chaturthi, Navratri, Eid, Christmas). `/design/templates` shows all of them with sample or deliberately
+long details in each language; browser checks confirm that every picture loads, nothing leaves its column
+or card and no word is split, in all six combinations. Moving and resizing text, name fonts, photos and
+photo backgrounds work on the new templates as on the original designs, and the gallery, studio, editor
+and admin show each template's real card as its thumbnail.
