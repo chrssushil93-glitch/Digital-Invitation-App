@@ -2,13 +2,11 @@ import { cloneElement, type CSSProperties, type ReactElement } from "react";
 import { catLabel, type Lang } from "@/lib/designs";
 import { G } from "@/lib/i18n";
 import { fontFor, fontStack } from "@/lib/fonts";
-import { ELS, cleanLayout, isFree, type ElId, type Photo } from "@/lib/layout";
-import { stackFor, scaleOf } from "@/lib/docfonts";
-import {
-  AH, AW, artOf, colorOf, fitFactor, foilCss, fontOf, hasDeva, linesOf, setStyle, tr,
-  type Block, type Doc, type Item, type TStyle, type Theme,
-} from "@/lib/doc";
+import { ELS, cleanLayout, isFree, type ElId } from "@/lib/layout";
+import { scaleOf } from "@/lib/docfonts";
+import { AH, AW, artOf, fitFactor, foilCss, fontOf, linesOf, setStyle, tr, type Block, type Doc, type Item, type TStyle } from "@/lib/doc";
 import type { InviteData } from "@/components/InviteCard";
+import CardItems, { animDelay, cardColours, cssVars, langOf, textVars } from "@/components/CardItems";
 
 /** Artboard units as a share of the card's width (font sizes, gaps) or of its width and height (boxes). */
 const cqw = (u: number) => `${Math.round((u / AW) * 100000) / 1000}cqw`;
@@ -18,47 +16,26 @@ type ElItem = Extract<Item, { k: "el" }>;
 const pctX = (u: number) => `${Math.round((u / AW) * 100000) / 1000}%`;
 const pctY = (u: number) => `${Math.round((u / AH) * 100000) / 1000}%`;
 
-type Vars = { ff: string; fs: number; lh: number; fw?: number; ls?: string; tt?: string; fi?: string; o?: number; c: string; foil: boolean };
-
-/** How one piece of text is set, as values for the CSS variables of .dt (see invite.css). */
-function textVars(st: TStyle, t: Theme, lang: Lang, fit = 1): Vars {
-  const s = setStyle(st, t, lang);
-  return {
-    ff: stackFor(s.font, lang, s.deva),
-    fs: Math.round(((s.size * fit) / (AW / 100)) * 1000) / 1000,
-    lh: s.lh,
-    ...(st.wt ? { fw: st.wt } : {}),
-    ...(s.ls ? { ls: `${s.ls}em` } : {}),
-    ...(s.caps ? { tt: "uppercase" } : {}),
-    ...(s.it ? { fi: "italic" } : {}),
-    ...(st.o !== undefined ? { o: st.o } : {}),
-    c: colorOf(st.c, t, false),
-    foil: st.c === "foil" && !!t.foil,
-  };
-}
-
-/** The variables under a prefix: "--ff", "--fs"… for a piece, "--a-ff"… for the word joining the names. */
-function cssVars(v: Vars, prefix = "--"): CSSProperties {
-  const out: Record<string, string | number> = {};
-  for (const [k, val] of Object.entries(v)) if (k !== "foil" && val !== undefined) out[`${prefix}${k}`] = val as string | number;
-  return out as CSSProperties;
-}
-
 /**
  * A card drawn from a template document (lib/doc.ts) with the host's details: the artwork as two image
- * layers (behind and in front of the text), the text as real text in columns, and the host's own
- * arrangement on top, exactly as InviteCard does for the original designs. Every size is a share of the
- * card's width, so the editor's preview, a gallery thumbnail and the guest's card are the same card.
+ * layers (behind and in front of the text), the text as real text in columns, and the host's own design
+ * layer (lib/layout.ts) on top, exactly as InviteCard does for the original designs: what they added
+ * behind and in front of the text, the pieces they moved, hid or animated, and a paper or photo of their
+ * own in place of the artwork. Every size is a share of the card's width, so the editor's preview, a
+ * gallery thumbnail and the guest's card are the same card.
  */
 export default function DocCard({
   inv, lang, doc, id, hideText = false, lazy = false,
 }: { inv: InviteData; lang: Lang; doc: Doc; id?: string; hideText?: boolean; lazy?: boolean }) {
   const g = G[lang];
-  const t = doc.theme;
   const page = doc.pages[0];
   const lay = cleanLayout(inv.layout);
   const free = isFree(lay);
   const photoBg = !!lay.bg;
+  const colours = cardColours(doc.theme, lay);
+  // the template's colours, or on the host's own paper, colours that stand out from it
+  const t = colours.text;
+  const ownBg = photoBg || !!colours.paper;
   const art = artOf(doc, id);
   const load = lazy ? ("lazy" as const) : undefined;
 
@@ -71,7 +48,7 @@ export default function DocCard({
   const fontVars = f ? ({ "--nf": fontStack(f), "--nw": f.weight, "--nk": f.scale / scaleOf(namesFont) } as CSSProperties) : {};
 
   /** The rules a text is set by: Devanagari's wherever it is in Devanagari, the template's own otherwise. */
-  const tl = (...texts: string[]): Lang => (texts.some(hasDeva) ? (lang === "en" ? "hi" : lang) : "en");
+  const tl = (...texts: string[]): Lang => langOf(lang, ...texts);
   const when = (sep: string) => [inv.date_text, inv.time_text].filter(Boolean).join(sep);
   const hostS = (id: ElId) => lay.els[id]?.s ?? 1;
   const size = (id: ElId) => (lay.els[id]?.s ? ({ "--s": lay.els[id]!.s } as CSSProperties) : {});
@@ -91,12 +68,15 @@ export default function DocCard({
   const piece = (it: ElItem, boxW: number, mode: "el" | "ghost" | "free"): { node: ReactElement | null; h: number } => {
     const id = it.el;
     const hs = mode === "el" ? hostS(id) : 1;
+    const anim = mode === "el" ? lay.els[id]?.anim : undefined;
     const attrs = (extra: CSSProperties, cls: string) => ({
       className: cls,
-      style: { ...extra, ...(mode === "el" ? size(id) : {}) },
-      ...(mode === "el" ? { "data-el": id } : {}),
+      style: { ...extra, ...(mode === "el" ? size(id) : {}), ...(anim ? { "--ad": `${ELS.findIndex((e) => e.id === id) * 150}ms` } : {}) },
+      ...(mode === "el" ? { "data-el": id, "data-anim": anim } : {}),
     });
     const none = { node: null, h: 0 };
+    // a piece the host hid is left out, and its column closes up
+    if (lay.els[id]?.hide) return none;
     switch (id) {
       case "names": {
         if (!inv.n1 && !inv.n2) return none;
@@ -232,19 +212,14 @@ export default function DocCard({
         left: `${box.x ?? 50}%`, top: `${box.y ?? 50}%`, "--w": box.w ?? (found!.w / AW) * 100,
         ...(box.s ? { "--s": box.s } : {}),
         ...(fit < 1 ? { "--fit": fit } : {}),
+        ...(box.anim ? { "--ad": animDelay(box.y ?? 50) } : {}),
       } as CSSProperties;
-      return <div key={id} className="fel" data-el={id} style={style}>{p}</div>;
+      return <div key={id} className="fel" data-el={id} data-anim={box.anim} style={style}>{p}</div>;
     });
   };
 
-  const photo = (p: Photo) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img key={p.id} className={`photo ${p.shape}${p.front ? " front" : ""}`} data-photo={p.id} src={p.src} alt="" draggable={false}
-      style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${p.w}%` }} />
-  );
-
-  const style = { background: t.bg, color: t.ink, "--foil": foilCss(t), ...fontVars } as CSSProperties;
-  const cls = ["gcard", "doc", photoBg ? "photobg" : "", doc.grain ? "grainy" : ""].filter(Boolean).join(" ");
+  const style = { background: colours.paper?.css ?? t.bg, color: t.ink, "--foil": foilCss(t), ...fontVars } as CSSProperties;
+  const cls = ["gcard", "doc", photoBg ? "photobg" : "", colours.paper ? "paperbg" : "", doc.grain ? "grainy" : ""].filter(Boolean).join(" ");
   return (
     <article className={cls} data-font={f?.id} style={style}>
       {photoBg ? (
@@ -253,19 +228,19 @@ export default function DocCard({
           <img className="bgphoto" src={lay.bg} alt="" draggable={false} />
           <span className="bgdim" style={{ opacity: lay.dim / 100 }} />
         </>
-      ) : (
+      ) : !ownBg ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="dlayer" src={art.back} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
-      )}
+      ) : null}
       {!photoBg && doc.grain ? <span className="dgrain" style={{ opacity: doc.grain }} aria-hidden="true" /> : null}
-      {lay.photos.filter((p) => !p.front).map(photo)}
+      <CardItems items={lay.items} theme={colours.items} lang={lang} lazy={lazy} />
       {!hideText && columns.map(block)}
       {!hideText && free && <div className="freelayer">{placed()}</div>}
-      {!photoBg && art.front && (
+      {!ownBg && art.front && (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="dlayer front" src={art.front} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
       )}
-      {lay.photos.filter((p) => p.front).map(photo)}
+      <CardItems items={lay.items} theme={colours.items} lang={lang} lazy={lazy} front />
     </article>
   );
 }

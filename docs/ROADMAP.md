@@ -11,11 +11,12 @@ the status of each phase. It is updated as phases land.
 | Area | What exists |
 | --- | --- |
 | Accounts | Email + password, email sign-in link, Google, sign-out, session cookies (Supabase Auth) |
-| Invitations | One card per invitation: names, occasion, language (English / हिन्दी / मराठी), date, time, venue, message |
+| Invitations | One card per invitation: names, occasion, language (English / हिन्दी / मराठी), date, time, venue, message; structured details (hosts, date and time, full address, map link, dress code, reply-by date, contact) and up to 12 functions, each with its own date, times, place, dress code and note |
+| Creation flow | Five steps in one form — occasion and language, template, details, customise, preview and publish — with the step in the address, a dock to move and save, and the draft kept on the device until the host signs in |
 | Templates | 55 designs: 24 document templates, each with its own layout, type and ornament in English, हिन्दी and मराठी, plus the original 4 illustrated scenes and 27 colour + motif cards; per-template prices set by the admin |
 | Template gallery | `/templates`: search (English and Devanagari), occasion filters, sort, saved and recently opened on this device, a preview with the sample in each language, shareable filtered addresses |
-| Card editing | Move and resize the six pieces of text, up to four photos with shapes, a photo background, name fonts |
-| Guest page | `/i/<slug>`: 3D pooja-door opening, the card, music, RSVP (name, yes/maybe/no, head count, note), view count |
+| Card editing | Canva-style editor on the template: select, move, resize, rotate, snap, lock, hide and animate every piece; add text, ornaments, dividers, icons, stickers, shapes and photos; backgrounds, layers, zoom, undo/redo; bottom sheets on phones. Saved drafts save themselves, and every save keeps a copy in a version history (latest 30) that can be restored |
+| Guest page | `/i/<slug>`: 3D pooja-door opening, the card, music, who is hosting, when and where with the address, the host's own map pin and dress code, the programme of functions, RSVP (name, yes/maybe/no, head count, note) with the reply-by date, who to call, view count |
 | Host studio | List of invitations with opened / replied / coming counts, share panel, RSVP list, CSV export |
 | Payments | Razorpay order, server-side signature check, signed webhook, refunds by admin, "free publishing" switch |
 | Admin | Overview charts, orders, customers, invitations (edit, take offline), messages, reviews, settings, activity log |
@@ -30,10 +31,10 @@ the status of each phase. It is updated as phases land.
 | Dashboard | List of invitations | Phase 5: welcome, continue editing, upcoming events, recommendations, performance, upgrade |
 | Template gallery | Done (Phase 2) | Trending needs view counts, which come with Phase 5 analytics |
 | Templates | Done (Phase 2): 24 document templates | Admin-made templates in Phase 6 |
-| Creation flow | Single editor page | Phase 3: five steps — occasion, template, details, customise, preview and publish |
-| Event details | Free-text date, time, venue | Phase 3: structured title, hosts, description, dates, times, venue, map, dress code, RSVP deadline, contact; several functions per invitation |
-| Editor | Six fixed text blocks + four photos | Phase 3: Canva-style editor on a structured document — pages, text, images, shapes, ornaments, icons, dividers, buttons, stickers, backgrounds, layers, lock, undo/redo, autosave, versions, animations, zoom; bottom sheets on phones |
-| Guest website | Door + card + RSVP | Phase 4: cover, hosts, story, countdown, schedule, venue + map, dress code, gallery, video, music, RSVP, contact; add to calendar |
+| Creation flow | Done (Phase 3): five steps — occasion, template, details, customise, preview and publish | — |
+| Event details | Done (Phase 3): hosts, date, time, address, map link, dress code, reply-by date, contact; up to 12 functions | — |
+| Editor | Done (Phase 3), except several pages per card and button elements | Pages and buttons later, if hosts ask: the guest page already carries the reply, map and call buttons |
+| Guest website | Door, card, hosts, when and where, map, dress code, programme, RSVP, contact | Phase 4: cover, story, countdown, gallery, video; add to calendar |
 | RSVP | Name-keyed reply | Phase 4: per-function replies, plus-ones, meal, dietary, custom questions, deadline, limits, edit link, duplicate-safe updates |
 | Guest management | None | Phase 5: guest list with groups, families, VIP, per-function access, personal links, statuses, CSV/Excel import and export, duplicates, reminders |
 | Analytics | Three counts per invitation | Phase 5: response rate, attendance per function, views over time, filters |
@@ -58,10 +59,25 @@ shapes, and a theme (palette, foil, fonts). Text in a column can be *bound* to e
 names, occasion, date and time, venue, message), so details typed once flow into the card; a column sets
 its type smaller when long names or Devanagari would overflow its box. The artwork is drawn from the
 document as SVG and served as static, cached files (`/art/<template>/…`); the text stays real text, so
-nothing is ever a flattened image. From Phase 3 every new invitation stores its own document
-(`invites.doc`, JSON) in the same schema, adding image, icon, divider, button and sticker elements and
-animation settings. Older invitations keep rendering with their original card until their host saves them
-in the new editor, which converts them.
+nothing is ever a flattened image. Each invitation keeps the host's own design layer on top of its
+template (`invites.layout`, JSON, checked by `lib/layout.ts`): where each of the template's pieces sits,
+its size, rotation, lock, visibility and entrance animation, plus the text, ornaments, icons, shapes and
+photos the host added, and the background. Switching template keeps the host's additions; the template
+underneath stays in code, so a fix to a template reaches every invitation that uses it.
+
+**Details and functions.** The structured details are one JSON column (`invites.details`, checked by
+`lib/details.ts` on the server, before they are shown to guests, and again by the database). The card's
+own date and time lines stay the host's words; the editor writes them out from the picked date in the
+invitation's language, and keeps what the host typed by hand. Functions are rows in `invite_events`,
+replaced as a whole, in order, by `save_invite_events`, so a function keeps its id while it exists.
+
+**Autosave and history.** A draft that has been saved once saves itself a few seconds after the host stops
+typing (`autosaveDraft`), with the same checks as saving by hand; a live invitation changes for guests only
+when the host saves. Each save, and at most one autosave per ten minutes, keeps a copy of the whole
+invitation in `invite_versions` (`invite_snapshot`, 30 per invitation). Restoring a copy first keeps what is
+there now, so a restore can be undone the same way. Photos a kept copy still uses are not deleted; deleting
+the invitation deletes them with its history. When the site team takes a host's photos off an invitation
+(`admin_update_invite` with `clear_photos`), they come out of its kept copies too, and their files go.
 
 **Templates.** Built-in templates live in code (`lib/templates.ts`, drawn by `components/DocCard.tsx`
 with ornaments from `lib/ornaments.ts`). Admins override or add templates in the `templates` table without
@@ -112,7 +128,7 @@ sizes, light and dark, then a status update here.
 | --- | --- |
 | 1. Design system and app shell | Done |
 | 2. Templates and gallery | Done |
-| 3. Creation flow and editor | Planned |
+| 3. Creation flow and editor | Done |
 | 4. Guest website and RSVP | Planned |
 | 5. Guests, dashboard and analytics | Planned |
 | 6. Plans, admin, email and check-in | Planned |
@@ -124,3 +140,19 @@ long details in each language; browser checks confirm that every picture loads, 
 or card and no word is split, in all six combinations. Moving and resizing text, name fonts, photos and
 photo backgrounds work on the new templates as on the original designs, and the gallery, studio, editor
 and admin show each template's real card as its thumbnail.
+
+**Phase 3 notes.** The wizard, the details and functions, the guest page's programme, autosave and the
+version history are covered by browser tests on phone and desktop sizes (`wizard_e2e`, `history_e2e`,
+`guest_prog`), alongside the earlier suites, which now drive the new editor (moving and sizing text,
+snapping, photos, backgrounds, saving, the admin's photo removal, fonts). Occasion and template stay in
+step: picking an occasion brings its templates, and a template from another category brings its occasion,
+unless the host picked the occasion themselves. The database part is `supabase/migrations/2026-12-08-phase3.sql`
+(also folded into `supabase/setup.sql`); until it is applied the site keeps working as before: details,
+functions and the history are simply not saved, and the History panel says it is coming soon.
+
+**Known gap: template price on a live invitation.** Hosts may update their invitation's `design` column
+directly through the database API (the column grant the editor relies on). Payment is safe — the order is
+priced on the server from the template saved at checkout, and a draft goes live only through a verified
+payment — but a host could switch an invitation that is already live to a dearer template without paying
+the difference. The editor refuses that; the database does not yet. Plan: Phase 6 moves template changes
+on live invitations behind a database function that compares the template's price with what was paid.

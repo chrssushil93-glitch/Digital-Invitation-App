@@ -1,5 +1,6 @@
 import type { serverClient } from "@/lib/supabase/server";
 import { BUCKET, cleanLayout, photoPaths } from "@/lib/layout";
+import { isSetupError } from "@/lib/studio";
 
 type Db = ReturnType<typeof serverClient>;
 
@@ -9,14 +10,26 @@ type Db = ReturnType<typeof serverClient>;
  * All of this is best effort: a failure leaves a file behind, never breaks a save.
  */
 
-/** Bucket paths of the photos used by any of a host's invitations, or null when that cannot be read. */
+/**
+ * Bucket paths of the photos used by any of a host's invitations, or by a copy kept in their history (a
+ * restore must find its photos), or null when that cannot be read. Called with the host's own session.
+ */
 async function usedPaths(sb: Db, owner: string): Promise<Set<string> | null> {
-  const { data, error } = await sb.from("invites").select("layout").eq("owner", owner).limit(2000);
+  const [{ data, error }, kept] = await Promise.all([
+    sb.from("invites").select("layout").eq("owner", owner).limit(2000),
+    sb.rpc("version_layouts"),
+  ]);
   if (error) {
     console.error("media: reading layouts failed", error.code, error.message);
     return null;
   }
-  return new Set((data ?? []).flatMap((r: { layout: unknown }) => photoPaths(cleanLayout(r.layout))));
+  // Before the Phase 3 database update there is no history to keep photos for.
+  if (kept.error && !isSetupError(kept.error)) {
+    console.error("media: reading the history failed", kept.error.code, kept.error.message);
+    return null;
+  }
+  const layouts = [...(data ?? []).map((r: { layout: unknown }) => r.layout), ...(Array.isArray(kept.data) ? kept.data : [])];
+  return new Set(layouts.flatMap((l) => photoPaths(cleanLayout(l))));
 }
 
 /** Deletes those of `paths` (in the host's own folder) that none of the host's invitations uses any more. */

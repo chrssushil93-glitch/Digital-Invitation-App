@@ -11,7 +11,7 @@ import OccasionOptions from "@/components/OccasionOptions";
 import { FONTS } from "@/lib/fonts";
 import { asLang } from "@/lib/i18n";
 import { siteOrigin } from "@/lib/studio";
-import { cleanLayout } from "@/lib/layout";
+import { cleanLayout, photoItems } from "@/lib/layout";
 import { deleteInviteAdmin, inviteAction, updateInvite } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export default async function AdminInvitation({ params, searchParams }: { params
   const link = `${siteOrigin()}/i/${i.slug}`;
   const coming = d.rsvps.filter((r) => r.resp === "yes").reduce((a, r) => a + r.guests, 0);
   const lay = cleanLayout(i.layout);
-  const photoCount = lay.photos.length + (lay.bg ? 1 : 0);
+  const photoCount = photoItems(lay).length + (lay.bg ? 1 : 0);
 
   const act = (action: string, label: string, opts: { confirm?: string; danger?: boolean; reason?: boolean } = {}) => (
     <form action={inviteAction} className={opts.reason ? "stackform" : undefined}>

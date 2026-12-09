@@ -11,6 +11,7 @@ import "./styles/studio.css";
 import "./styles/host.css";
 import "./styles/gallery.css";
 import "./styles/invite.css";
+import "./styles/editor.css";
 import "./styles/admin.css";
 import "./styles/intro.css";
 import AppIntro from "@/components/AppIntro";

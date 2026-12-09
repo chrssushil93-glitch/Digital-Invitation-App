@@ -271,6 +271,53 @@ export function layerSvg(doc: Doc, page: Page, which: "back" | "front"): string 
   return `${svgOpen(AW, AH)}<defs>${foilDef(t, AW, AH)}</defs>${parts.join("")}</svg>`;
 }
 
+/**
+ * An ornament the host placed on the card (lib/cardart.ts), as a standalone SVG drawn at its own size;
+ * the card scales it with the element. Colours are the template's (resolved against its theme) or fixed.
+ */
+export function ornamentSvg(
+  e: Pick<OrnEl, "orn" | "w" | "h" | "c" | "c2" | "c3" | "cs" | "p">,
+  t: Theme,
+  flip?: "x" | "y" | "xy",
+): string {
+  let body = ornSvg(e, t, "h");
+  if (flip) {
+    const fx = flip !== "y";
+    const fy = flip !== "x";
+    body = `<g transform="translate(${fx ? e.w : 0} ${fy ? e.h : 0}) scale(${fx ? -1 : 1} ${fy ? -1 : 1})">${body}</g>`;
+  }
+  return `${svgOpen(e.w, e.h)}<defs>${foilDef(t, e.w, e.h)}</defs>${body}</svg>`;
+}
+
+/** How light a colour is, 0 (black) to 1 (white); null for anything but #rrggbb. */
+export function lightness(hex: string): number | null {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return null;
+  const [r, g, b] = m.slice(1).map((x) => parseInt(x, 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Two #rrggbb colours mixed: k of the second. */
+export function mixHex(a: string, b: string, k: number): string {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return a;
+  const [x, y] = [p(a), p(b)];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, "0")).join("")}`;
+}
+
+const CLASSIC_GOLD = ["#9a6a1f", "#f3d68c", "#b9852e", "#fbe7a8", "#a87422", "#e9c46f"];
+/**
+ * A theme for the original designs, which have only a background and an ink colour, so what the host
+ * adds to them can use "ink", "accent", "soft" and "foil" just as on the newer templates.
+ */
+export function classicTheme(bg: string, ink: string): Theme {
+  return {
+    bg, ink, accent: ink, soft: mixHex(ink, bg, 0.35), foil: CLASSIC_GOLD,
+    // the faces the original designs are set in: Rozha One headings, a clean sans, Great Vibes script
+    display: "rozha", body: "montserrat", script: "greatvibes",
+  };
+}
+
 /** A small ornament standing in a column of text, as a standalone SVG of its own size. */
 export function itemSvg(it: Extract<Item, { k: "orn" }>, t: Theme): string {
   return `${svgOpen(it.w, it.h)}<defs>${foilDef(t, it.w, it.h)}</defs>${ornSvg(it, t, "i")}</svg>`;

@@ -111,23 +111,63 @@
 .scene-tropic .sdet{color:#2f4a3a;bottom:auto;top:55%;padding:0 20% 0 16%}
 
 
-/* ---- host's own layout: free text, photos */
+/* ---- host's own layout: moved text, added elements, their own paper or photo (lib/layout.ts).
+   Placed things use the translate and rotate properties, so an entrance animation on transform adds to
+   where they stand instead of replacing it. */
 .freelayer{position:absolute;inset:0;z-index:2;font-family:var(--serif);pointer-events:none}
-.fel{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:calc(var(--w,84) * 1%);text-align:center;pointer-events:auto}
+.fel{position:absolute;translate:-50% -50%;width:max-content;max-width:calc(var(--w,84) * 1%);text-align:center;pointer-events:auto}
 .fel>*{margin:0!important}
 .gcard.sc .freelayer{color:var(--sink,#5a1022);text-shadow:0 0 .6em rgba(255,246,232,.9),0 0 .2em rgba(255,246,232,.8)}
-.photo{position:absolute;z-index:1;transform:translate(-50%,-50%);display:block;max-width:none;height:auto;object-fit:cover;
-  user-select:none;-webkit-user-drag:none;box-shadow:0 1cqw 3cqw rgba(0,0,0,.2)}
-.photo.front{z-index:3}
-.photo.rect{aspect-ratio:4/5;border-radius:1.5cqw}
-.photo.round{aspect-ratio:4/5;border-radius:7cqw}
-.photo.circle{aspect-ratio:1;border-radius:50%}
-.photo.arch{aspect-ratio:3/4;border-radius:50% 50% 2cqw 2cqw / 36% 36% 2cqw 2cqw}
+/* added elements: behind the text (z 1) or in front of it and the artwork (z 3) */
+.citems{position:absolute;inset:0;z-index:1;pointer-events:none}
+.citems.front{z-index:3}
+.citem{position:absolute;translate:-50% -50%;pointer-events:auto}
+.citem>*{opacity:var(--o,1)}
+.gcard .ctext{display:block;margin:0;padding:0;font-family:var(--ff);font-size:calc(var(--fs) * 1cqw);font-weight:var(--fw,400);line-height:var(--lh,1.25);
+  letter-spacing:var(--ls,normal);text-transform:var(--tt,none);font-style:var(--fi,normal);color:var(--c);text-align:var(--al,center);
+  white-space:pre-wrap;overflow-wrap:break-word;font-kerning:normal;font-variant-ligatures:common-ligatures}
+.gcard .ctext.foil{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cart{display:block;width:100%;height:auto;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.ciconbox{display:block}
+.ciconbox .cicon{display:block;width:100%;height:auto;aspect-ratio:1}
+.cshape{display:block;width:100%;box-sizing:border-box}
+.cphoto{display:block;width:100%;max-width:none;height:auto;object-fit:cover;user-select:none;-webkit-user-drag:none;box-shadow:0 1cqw 3cqw rgba(0,0,0,.2)}
+.cphoto.rect{aspect-ratio:4/5;border-radius:1.5cqw}
+.cphoto.round{aspect-ratio:4/5;border-radius:7cqw}
+.cphoto.circle{aspect-ratio:1;border-radius:50%}
+.cphoto.arch{aspect-ratio:3/4;border-radius:50% 50% 2cqw 2cqw / 36% 36% 2cqw 2cqw}
 .bgphoto{position:absolute;inset:0;z-index:0;width:100%;height:100%;max-width:none;object-fit:cover;user-select:none;-webkit-user-drag:none}
 .bgdim{position:absolute;inset:0;z-index:0;background:#000;pointer-events:none}
 .gcard.photobg .stxt,.gcard.photobg .sdet,.gcard.photobg .gin,.gcard.photobg .freelayer{color:#fff;text-shadow:0 .3cqw .9cqw rgba(0,0,0,.6),0 0 3cqw rgba(0,0,0,.35)}
+.gcard.photobg .ctext{text-shadow:0 .3cqw .9cqw rgba(0,0,0,.6),0 0 3cqw rgba(0,0,0,.35)}
 .gcard.photobg .sdet{background:none}
 .gcard.photobg .scene{background:#222}
+/* on a paper of the host's own the scene's own wash and glow go, and its text takes the paper's ink */
+.gcard.paperbg .scene,.gcard.paperbg .sdet{background:none}
+.gcard.paperbg .stxt,.gcard.paperbg.sc .freelayer{text-shadow:none}
+
+/* Entrances, once the card opens for a guest (.doorcard) or the host plays them in the editor (.cardplay):
+   each element arrives in turn from the top of the card down (--ad), two keep moving gently. */
+.doorcard [data-anim],.cardplay [data-anim]{animation:var(--an,cfade) .9s var(--ease-out,cubic-bezier(.2,.7,.2,1)) calc(.35s + var(--ad,0ms)) both}
+[data-anim="rise"]{--an:crise}
+[data-anim="zoom"]{--an:czoom}
+[data-anim="slide-l"]{--an:cslidel}
+[data-anim="slide-r"]{--an:cslider}
+[data-anim="pop"]{--an:cpop}
+.doorcard [data-anim="sway"],.cardplay [data-anim="sway"]{
+  animation:cfade .9s ease calc(.35s + var(--ad,0ms)) both,csway 3.4s ease-in-out calc(1.25s + var(--ad,0ms)) infinite alternate}
+.doorcard [data-anim="twinkle"],.cardplay [data-anim="twinkle"]{
+  animation:cfade .9s ease calc(.35s + var(--ad,0ms)) both,ctwinkle 2.2s ease-in-out calc(1.25s + var(--ad,0ms)) infinite alternate}
+@keyframes cfade{from{opacity:0}}
+@keyframes crise{from{opacity:0;transform:translateY(7cqw)}}
+@keyframes czoom{from{opacity:0;transform:scale(.6)}}
+@keyframes cslidel{from{opacity:0;transform:translateX(-14cqw)}}
+@keyframes cslider{from{opacity:0;transform:translateX(14cqw)}}
+@keyframes cpop{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+/* a pendulum from the element's top edge, like a bell or a toran hanging from a nail */
+@keyframes csway{from{transform:translateY(-50%) rotate(-2.6deg) translateY(50%)}to{transform:translateY(-50%) rotate(2.6deg) translateY(50%)}}
+@keyframes ctwinkle{from{opacity:.55;transform:scale(.95)}to{opacity:1;transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){.doorcard [data-anim],.cardplay [data-anim]{animation:none!important}}
 
 /* editor: picking things up on the preview card */
 .editcard{position:relative;outline:none;border-radius:25px}
@@ -230,6 +270,34 @@
   text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
 .gdmap:hover{text-decoration-color:currentColor}
 .gdmap .lucide{width:14px;height:14px}
+.gdrow>div{display:grid;min-width:0}
+.gdaddr{color:var(--muted);font-size:var(--fs-15);white-space:pre-line}
+
+/* who is hosting: the line an invitation signs off with, set before the details */
+.ghosts{margin:0;padding:0 var(--sp-1);font-family:var(--font-serif);font-size:var(--fs-18);line-height:1.45;color:var(--fg-2);overflow-wrap:anywhere;text-wrap:balance}
+
+/* the programme: the functions in the order the host set, on one thread */
+.gprog{display:grid;gap:var(--sp-5);padding:0 var(--sp-1)}
+.gprog h2{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-22);line-height:1.2;letter-spacing:-.005em;margin:0}
+.gprog ol{list-style:none;margin:0;padding:0;display:grid}
+.gpev{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:var(--sp-4);padding-bottom:var(--sp-6)}
+.gpev:last-child{padding-bottom:0}
+.gpev:not(:last-child)::before{content:"";position:absolute;left:17.5px;top:42px;bottom:6px;width:1px;
+  background:linear-gradient(color-mix(in srgb,var(--accent) 70%,transparent),color-mix(in srgb,var(--accent) 22%,transparent))}
+.gpico{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent-wash);color:var(--accent-text);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent)}
+.gpico .ic{width:19px;height:19px}
+.gpbody{display:grid;gap:3px;min-width:0;padding-top:4px}
+.gpbody h3{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-20);line-height:1.25;margin:0 0 2px;overflow-wrap:anywhere}
+.gpwhen{font-size:var(--fs-16);line-height:1.5;color:var(--fg)}
+.gpwhere,.gpmore{font-size:var(--fs-15);line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.gpmore{white-space:pre-line}
+
+/* who to call, under the reply card */
+.gask{display:grid;grid-template-columns:20px minmax(0,1fr);gap:var(--sp-3);margin:calc(-1 * var(--sp-4)) 0 0;padding:0 var(--sp-1);font-size:var(--fs-15);line-height:1.5;color:var(--muted)}
+.gask>.lucide{width:18px;height:18px;margin-top:.2em;color:var(--accent-text)}
+.gask>span{display:grid;justify-items:start;min-width:0}
+.gask .gdmap{margin-top:2px;font-size:var(--fs-16)}
 
 /* the reply card: paper, with a gold rule printed just inside its edge */
 .rsvp{position:relative;padding:var(--sp-8) var(--sp-6) var(--sp-6);border-radius:var(--r-4);background:var(--surface);
@@ -238,6 +306,7 @@
 .rsvphead::after{content:"";display:block;width:64px;height:1px;margin:var(--sp-4) auto 0;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
 .rsvphead h2,.rsvpdone h2{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-28);line-height:1.2;letter-spacing:-.01em;margin:0;text-wrap:balance}
 .rsvphead p{margin:var(--sp-2) 0 0;color:var(--muted);font-size:var(--fs-15);overflow-wrap:anywhere}
+.rsvphead .rsvpby{margin-top:var(--sp-1);color:var(--accent-text);font-weight:500}
 .rsvp .fielderr .lucide,.rsvperr .lucide{width:16px;height:16px;flex:none;margin-top:2px}
 
 /* yes, maybe, no: three big keys */

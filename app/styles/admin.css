@@ -14,9 +14,11 @@
 /* phones: the site is one tap away in the account menu */
 @media (max-width:639px){.adminhead .viewsite{display:none}.adminpill{height:20px;padding:0 .45rem}}
 
-/* ---- the admin's places: one scrolling row on phones and tablets, a side menu on wide screens */
+/* ---- the admin's places: one scrolling row on phones and tablets, a side menu on wide screens.
+   Positioned, so the hidden "n waiting" labels on the badges stay inside the row: positioned absolutely
+   against anything further out, they would stick out past the screen's edge and widen the page. */
 .adminbody{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-.adminnav{display:flex;gap:var(--sp-2);overflow-x:auto;margin:0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter));padding:var(--sp-3) var(--gutter-r) var(--sp-3) var(--gutter);
+.adminnav{position:relative;display:flex;gap:var(--sp-2);overflow-x:auto;margin:0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter));padding:var(--sp-3) var(--gutter-r) var(--sp-3) var(--gutter);
   border-bottom:1px solid var(--line);scrollbar-width:none;overscroll-behavior-x:contain}
 .adminnav::-webkit-scrollbar{display:none}
 .adminnavgroup{display:contents}

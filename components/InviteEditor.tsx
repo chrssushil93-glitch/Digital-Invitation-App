@@ -1,37 +1,45 @@
-import DesignArt from "@/components/DesignArt";
-import LivePreview from "@/components/LivePreview";
 import CardEditor from "@/components/CardEditor";
+import Customise from "@/components/Customise";
 import DraftKeeper from "@/components/DraftKeeper";
-import SaveBar from "@/components/SaveBar";
-import StripScroller from "@/components/StripScroller";
+import EditorDock, { EditStateProvider } from "@/components/EditorDock";
+import Wizard, { Step, StepBar, StepHead, WhenStep } from "@/components/Wizard";
+import type { StepId } from "@/lib/steps";
+import { DetailsStep, OccasionStep, PublishStep, TemplateStep } from "@/components/WizardSteps";
 import { categoryOf, designBy } from "@/lib/designs";
-import OccasionOptions from "@/components/OccasionOptions";
-import FontPicker from "@/components/FontPicker";
+import { EMPTY_DETAILS, type Details, type EventItem } from "@/lib/details";
 import { priceMap, visibleDesigns, watermarkUrl, type SiteSettings } from "@/lib/settings";
-import { saveAndPay, saveDraft } from "@/app/studio/actions";
+import { autosaveDraft, saveAndPay, saveDraft } from "@/app/studio/actions";
 
 export type EditorValues = {
   id: string; n1: string; n2: string; occ: string; lang: string;
   date_text: string; time_text: string; venue: string; msg: string; design: string; font: string;
   /** The card's arrangement as JSON (lib/layout.ts), empty for the template's own. */
   layout?: string;
+  /** Structured details and the functions (lib/details.ts). */
+  details?: Details;
+  events?: EventItem[];
+  slug?: string;
 };
 
 /**
- * The invitation editor, laid out like a desk. Wide screens: the card on the left, with its arranging
- * tools beside it (both stay in view), and on the right what the invitation says: the template, the
- * names and font, when and where, and a message. Phones: the card, its tools, then the rest, stacked.
- * The save bar is docked at the bottom of the screen throughout.
- * Works without an account; saving asks the host to log in and keeps what they typed.
+ * The invitation editor: five steps in one form. What is being celebrated and in which language; the
+ * template; the details; the card itself (Customise); then the invitation as a guest meets it, and
+ * publishing. Every step's fields stay in the form whichever step is in view, so saving from any step
+ * saves everything, and the dock at the bottom moves between steps and saves.
+ * Works without an account; saving asks the host to log in and keeps what they typed on this device.
  * Prices, the templates on offer, free publishing and the watermark come from the admin settings.
  */
 export default function InviteEditor({
-  v, settings, published = false, paidAmount = null, restoreDraft = false, status, hint, canUpload = false, loginHref, view,
+  v, settings, state = v.id ? "draft" : "new", paidAmount = null, restoreDraft = false, status, hint, canUpload = false,
+  loginHref, view, step, autoPay = false, origin = "", resetKey = "editor",
 }: {
-  v: EditorValues; settings: SiteSettings; published?: boolean; paidAmount?: number | null; restoreDraft?: boolean;
+  v: EditorValues; settings: SiteSettings;
+  /** Where the invitation stands: not saved yet, a draft, live, or taken offline by the site team. */
+  state?: "new" | "draft" | "published" | "suspended";
+  paidAmount?: number | null; restoreDraft?: boolean;
   /** The server's message after a save (or a failed one). */
   status?: React.ReactNode;
-  /** Shown in the save bar until something happens. */
+  /** Shown in the dock until something happens. */
   hint?: React.ReactNode;
   /** Signed in and not on hold: may add photos. */
   canUpload?: boolean;
@@ -39,118 +47,94 @@ export default function InviteEditor({
   loginHref?: string;
   /** "edit" on a live invitation's edit view, so saving comes back to it. */
   view?: "edit";
+  /** The step to open on. */
+  step: StepId;
+  /** Back from "Save & pay": open the payment straight away. */
+  autoPay?: boolean;
+  /** The site's address, for the guest link. */
+  origin?: string;
+  /** A new value starts the form again from `v` (after a restore from the history). */
+  resetKey?: string;
 }) {
   const lang = v.lang === "hi" || v.lang === "mr" ? v.lang : "en";
   const prices = priceMap(settings);
-  // Designs of the invitation's own category come first in the strip.
+  const live = state === "published" || state === "suspended";
+  // Designs of the invitation's own category come first.
   const mine = categoryOf(designBy(v.design).c);
   const offered = visibleDesigns(settings, v.design)
     .map((d, i) => ({ d, i, k: categoryOf(d.c) === mine ? 0 : 1 }))
     .sort((x, y) => x.k - y.k || x.i - y.i)
     .map((x) => x.d);
   const freeAll = settings.paymentsMode === "free";
-  const locked = (p: number) => published && paidAmount != null && p > paidAmount;
-  const label = (n: string) => (freeAll || prices[n] === 0 ? "Free" : `₹${prices[n].toLocaleString("en-IN")}`);
+  const fid = "invform";
+
   return (
     <>
-      <form className="editor" id="invform" action={saveDraft}>
+      <form key={resetKey} className="wizform" id={fid} action={saveDraft} noValidate>
         <input type="hidden" name="id" value={v.id} />
         {view && <input type="hidden" name="view" value={view} />}
+        <input type="hidden" name="design" defaultValue={v.design} />
+        <Wizard initial={step} published={live}>
+          <CardEditor
+            formId={fid}
+            initialLang={lang}
+            initial={{ n1: v.n1, n2: v.n2, occ: v.occ, date_text: v.date_text, time_text: v.time_text, venue: v.venue, msg: v.msg, design: v.design, font: v.font }}
+            initialLayout={v.layout ?? ""}
+            offered={offered.map((d) => ({ n: d.n, c: d.c }))}
+            canUpload={canUpload}
+            loginHref={loginHref}
+          >
+            {/* A draft saved once saves itself as the host works; a live one waits for Save. */}
+            <EditStateProvider formId={fid} autosave={state === "draft" && v.id ? autosaveDraft : undefined} guardUnload={!!v.id}>
+              <StepBar />
 
-        <CardEditor
-          formId="invform"
-          initialLang={lang}
-          initial={{ n1: v.n1, n2: v.n2, occ: v.occ, date_text: v.date_text, time_text: v.time_text, venue: v.venue, msg: v.msg, design: v.design, font: v.font }}
-          initialLayout={v.layout ?? ""}
-          canUpload={canUpload}
-          loginHref={loginHref}
-        >
-          <div className="edmain">
-            <LivePreview watermark={!published && settings.watermark} logo={watermarkUrl(settings)} prices={prices} freeAll={freeAll} />
+              <Step id="occasion">
+                <StepHead id="occasion" title="What are you celebrating?" lead="The occasion sets the wording and the templates we suggest. You can change it later." />
+                <OccasionStep occ={v.occ} lang={lang} />
+              </Step>
 
-            <div className="edside">
-              <section className="insp edtpl" aria-labelledby="tpl-h">
-                <div className="insphead">
-                  <h2 id="tpl-h">Template</h2>
-                  <span className="note">{offered.length} designs</span>
-                </div>
-                <fieldset className="tpick">
-                  <legend className="sr-only">Template</legend>
-                  <StripScroller label="templates">
-                    <div className="tstrip">
-                      {offered.map((x) => (
-                        <label key={x.n} className="topt" title={locked(prices[x.n]) ? "Costs more than you paid for this invitation" : undefined}>
-                          <input type="radio" name="design" value={x.n} defaultChecked={x.n === v.design} disabled={locked(prices[x.n])} />
-                          <DesignArt d={x} lang={lang} inv={v.n1 ? v : undefined} />
-                          <span className="tname">{x.n}</span>
-                          <span className="tprice">{locked(prices[x.n]) ? "🔒 " : ""}{label(x.n)}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </StripScroller>
-                </fieldset>
-              </section>
+              <Step id="template">
+                <StepHead id="template" title="Pick a template" lead="Shown with your own words where they fit. Colours, wording and everything on the card can be changed afterwards." />
+                <WhenStep id="template">
+                  <TemplateStep offered={offered} prices={prices} freeAll={freeAll} paidAmount={paidAmount} published={live} />
+                </WhenStep>
+              </Step>
 
-              <section className="insp edfields" aria-labelledby="who-h">
-                <div className="insphead"><h2 id="who-h">Who is celebrating</h2></div>
-                <div className="fgrid">
-                  <div className="field">
-                    <label htmlFor="n1">Name</label>
-                    <input id="n1" name="n1" type="text" required maxLength={80} autoCapitalize="words" placeholder="e.g. Meera" defaultValue={v.n1} />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="n2">Second name <span className="opt">optional</span></label>
-                    <input id="n2" name="n2" type="text" maxLength={80} autoCapitalize="words" placeholder="e.g. Kabir" defaultValue={v.n2} />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="occ">Occasion</label>
-                    <select id="occ" name="occ" defaultValue={v.occ}><OccasionOptions /></select>
-                  </div>
-                  <div className="field">
-                    <label htmlFor="lang">Invitation language</label>
-                    <select id="lang" name="lang" defaultValue={lang}>
-                      <option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="mr">मराठी (Marathi)</option>
-                    </select>
-                  </div>
-                </div>
-                <FontPicker formId="invform" initialFont={v.font} initialLang={lang} initialNames={v.n1 ? (v.n2 ? `${v.n1} & ${v.n2}` : v.n1) : ""} />
-              </section>
+              <Step id="details">
+                <StepHead id="details" title="The details" lead="What guests need to know. Only a name is needed to save; the rest can wait." />
+                <DetailsStep
+                  formId={fid}
+                  values={{ n1: v.n1, n2: v.n2, date_text: v.date_text, time_text: v.time_text, venue: v.venue, msg: v.msg, font: v.font }}
+                  details={v.details ?? EMPTY_DETAILS}
+                  events={v.events ?? []}
+                />
+              </Step>
 
-              <section className="insp" aria-labelledby="when-h">
-                <div className="insphead"><h2 id="when-h">When and where</h2></div>
-                <div className="fgrid">
-                  <div className="field">
-                    <label htmlFor="date_text">Date</label>
-                    <input id="date_text" name="date_text" type="text" maxLength={60} placeholder="e.g. Sunday, 14 February 2027" defaultValue={v.date_text} />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="time_text">Time</label>
-                    <input id="time_text" name="time_text" type="text" maxLength={40} placeholder="e.g. 7:30 PM onwards" defaultValue={v.time_text} />
-                  </div>
-                </div>
-                <div className="field">
-                  <label htmlFor="venue">Venue</label>
-                  <input id="venue" name="venue" type="text" maxLength={160} placeholder="Hall name, area, city" defaultValue={v.venue} />
-                </div>
-              </section>
+              <Step id="customise" className="wcustom">
+                <StepHead id="customise" title="Make it yours" lead="Move, resize and add to the card. Pick anything on it to change it." />
+                <Customise watermark={!live && settings.watermark} logo={watermarkUrl(settings)} />
+              </Step>
 
-              <section className="insp" aria-labelledby="msg-h">
-                <div className="insphead"><h2 id="msg-h">A few words</h2></div>
-                <div className="field">
-                  <label htmlFor="msg">Message to guests <span className="opt">optional</span></label>
-                  <textarea id="msg" name="msg" maxLength={500} rows={3} placeholder="With the blessings of our families…" defaultValue={v.msg} />
-                </div>
-              </section>
-            </div>
-          </div>
+              <Step id="publish">
+                <StepHead id="publish" title={live ? "Preview and save" : "Preview and publish"} lead="Open it as a guest would, check what it says, then send it out." />
+                <WhenStep id="publish">
+                  <PublishStep
+                    formId={fid} inviteId={v.id} slug={v.slug ?? ""} status={state} prices={prices} freeAll={freeAll}
+                    siteName={settings.siteName} autoPay={autoPay} origin={origin}
+                  />
+                </WhenStep>
+              </Step>
 
-          <SaveBar
-            formId="invform" prices={prices} freeAll={freeAll} published={published} saveDraft={saveDraft} saveAndPay={saveAndPay}
-            status={status} hint={hint} dirtyLabel={v.id ? "Unsaved changes" : "Not saved yet. Kept on this device."}
-          />
-        </CardEditor>
+              <EditorDock
+                formId={fid} prices={prices} freeAll={freeAll} published={live} draftSaved={state === "draft"}
+                saveDraft={saveDraft} saveAndPay={saveAndPay} status={status} hint={hint}
+                dirtyLabel={v.id ? "Unsaved changes" : "Not saved yet. Kept on this device."}
+              />
+            </EditStateProvider>
+          </CardEditor>
+        </Wizard>
       </form>
-      <DraftKeeper formId="invform" restore={restoreDraft} track={!v.id} />
+      <DraftKeeper formId={fid} restore={restoreDraft} track={!v.id} />
     </>
   );
 }

@@ -7,6 +7,8 @@ export type GuestStrings = {
   /** The guest page around the card: details, the reply card's extras, the music control. */
   where: string; maps: string; replyTo: string; incl: string; less: string; more: string;
   sending: string; cancel: string; music: string;
+  /** The details and functions the host added in the editor ({h}, {d} and {n} are filled in). */
+  hosted: string; dress: string; programme: string; replyBy: string; ask: string; askHosts: string;
 };
 
 export const G: Record<Lang, GuestStrings> = {
@@ -18,6 +20,8 @@ export const G: Record<Lang, GuestStrings> = {
     fail: "Your reply could not be saved. Please try again.", foot: "Made with Nimantran", tap: "Tap to open",
     where: "When and where", maps: "Open in Maps", replyTo: "Reply to {names}", incl: "Including you",
     less: "Remove a guest", more: "Add a guest", sending: "Sending…", cancel: "Cancel", music: "Music",
+    hosted: "Hosted by {h}", dress: "Dress code: {d}", programme: "Programme", replyBy: "Please reply by {d}",
+    ask: "Questions? Call {n}", askHosts: "Questions? Call the hosts",
   },
   hi: {
     inv: "आप आमंत्रित हैं", h: "क्या आप आएँगे?", name: "आपका नाम", reply: "आपका जवाब",
@@ -27,6 +31,8 @@ export const G: Record<Lang, GuestStrings> = {
     fail: "आपका जवाब सहेजा नहीं जा सका। कृपया फिर कोशिश करें।", foot: "Nimantran से बना", tap: "खोलने के लिए टैप करें",
     where: "कब और कहाँ", maps: "मैप में खोलें", replyTo: "{names} को जवाब दें", incl: "आपको मिलाकर",
     less: "एक मेहमान कम करें", more: "एक मेहमान जोड़ें", sending: "भेजा जा रहा है…", cancel: "रद्द करें", music: "संगीत",
+    hosted: "निमंत्रक: {h}", dress: "पहनावा: {d}", programme: "कार्यक्रम", replyBy: "कृपया {d} तक जवाब दें",
+    ask: "कोई सवाल हो तो {n} को फ़ोन करें", askHosts: "कोई सवाल हो तो मेज़बान को फ़ोन करें",
   },
   mr: {
     inv: "तुम्हाला आमंत्रण आहे", h: "तुम्ही याल का?", name: "तुमचे नाव", reply: "तुमचे उत्तर",
@@ -36,6 +42,8 @@ export const G: Record<Lang, GuestStrings> = {
     fail: "तुमचे उत्तर जतन होऊ शकले नाही. कृपया पुन्हा प्रयत्न करा.", foot: "Nimantran ने बनवलेले", tap: "उघडण्यासाठी टॅप करा",
     where: "कधी आणि कुठे", maps: "नकाशात उघडा", replyTo: "{names} यांना उत्तर द्या", incl: "तुमच्यासह",
     less: "एक पाहुणा कमी करा", more: "एक पाहुणा जोडा", sending: "पाठवत आहे…", cancel: "रद्द करा", music: "संगीत",
+    hosted: "निमंत्रक: {h}", dress: "पेहराव: {d}", programme: "कार्यक्रम", replyBy: "कृपया {d} पर्यंत उत्तर द्या",
+    ask: "काही प्रश्न असल्यास {n} यांना फोन करा", askHosts: "काही प्रश्न असल्यास यजमानांना फोन करा",
   },
 };
 

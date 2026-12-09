@@ -37,6 +37,14 @@ const F: Record<TFontId, Face> = {
 
 export const isFontId = (v: unknown): v is TFontId => typeof v === "string" && v in F;
 
+/** The faces by name, for the editor's font list: Latin faces first, then the ones that also draw Devanagari. */
+export const FONT_LABEL: Record<TFontId, string> = {
+  cormorant: "Cormorant Garamond", cinzel: "Cinzel", greatvibes: "Great Vibes", pinyon: "Pinyon Script", montserrat: "Montserrat",
+  bodoni: "Bodoni Moda", fraunces: "Fraunces", playfair: "Playfair Display", dmsans: "DM Sans", yatra: "Yatra One", amita: "Amita",
+  baloo: "Baloo 2", eczar: "Eczar", tiro: "Tiro Devanagari", rozha: "Rozha One", hind: "Hind",
+};
+export const FONT_IDS = Object.keys(FONT_LABEL) as TFontId[];
+
 /** CSS font-family for a face, with its Devanagari partner (or an override) and fallbacks for either alphabet. */
 export function stackFor(id: TFontId, lang: Lang, devaOverride?: TFontId): string {
   const face = F[id];

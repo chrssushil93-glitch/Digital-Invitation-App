@@ -17,7 +17,11 @@ const isResp = (v: unknown): v is Resp => v === "yes" || v === "maybe" || v === 
  * also remembers what it sent, so opening the link again shows the reply (and a way to change it)
  * instead of an empty form. Every word is in the invitation's language.
  */
-export default function GuestForm({ slug, names, strings: g }: { slug: string; names: string; strings: GuestStrings }) {
+export default function GuestForm({ slug, names, strings: g, by = "" }: {
+  slug: string; names: string; strings: GuestStrings;
+  /** The date replies are due, written out in the invitation's language. */
+  by?: string;
+}) {
   const key = `nm-reply:${slug}`;
   const [name, setName] = useState("");
   const [resp, setResp] = useState<Resp>("yes");
@@ -139,6 +143,7 @@ export default function GuestForm({ slug, names, strings: g }: { slug: string; n
         <header className="rsvphead">
           <h2 id="rsvp-h">{g.h}</h2>
           {names && <p>{g.replyTo.replace("{names}", names)}</p>}
+          {by && <p className="rsvpby">{g.replyBy.replace("{d}", by)}</p>}
         </header>
 
         <div className="field">

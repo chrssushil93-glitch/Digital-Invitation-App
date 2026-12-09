@@ -42,8 +42,13 @@ async function run(back: string, fn: string, args: Record<string, unknown>, ok: 
   redirect(withMsg(then ?? back, "ok", ok));
 }
 
-/** The files of the photos on an invitation's card (empty if it cannot be read). */
+/**
+ * The files of the photos on an invitation's card and on the copies in its history (empty if it cannot
+ * be read). Before the Phase 3 database update there is no history: the card alone.
+ */
 async function cardPhotos(id: string): Promise<string[]> {
+  const all = await adminCall<unknown[] | null>("admin_invite_layouts", { p_id: id }).catch(() => null);
+  if (Array.isArray(all)) return Array.from(new Set(all.flatMap((l) => photoPaths(cleanLayout(l)))));
   const d = await adminCall<InviteDetail | null>("admin_invite", { p_id: id }).catch(() => null);
   return d ? photoPaths(cleanLayout(d.invite.layout)) : [];
 }

@@ -1,4 +1,4 @@
-import { designBy, sampleFor } from "@/lib/designs";
+import { designBy, sampleDates, sampleFor } from "@/lib/designs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,24 +6,26 @@ import { Pencil, Share2 } from "lucide-react";
 import StudioShell from "@/components/StudioShell";
 import InviteEditor from "@/components/InviteEditor";
 import Steps from "@/components/Steps";
+import { isStep, type StepId } from "@/lib/steps";
 import SetupNotice from "@/components/SetupNotice";
 import SupportLine from "@/components/SupportLine";
-import PayButton from "@/components/PayButton";
 import ShareCard from "@/components/ShareCard";
 import AutoRefresh from "@/components/AutoRefresh";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { serverClient } from "@/lib/supabase/server";
 import { currentAccount } from "@/lib/auth";
-import { formatPrice, getSettings, isFree, priceOf, visibleDesigns } from "@/lib/settings";
+import { getSettings, visibleDesigns } from "@/lib/settings";
 import { inviteTitle, isSetupError, siteOrigin, type Invite } from "@/lib/studio";
 import { layoutJson } from "@/lib/layout";
-import { deleteInvite, publishFree } from "../actions";
+import { cleanDetails, cleanEvents, type EventItem } from "@/lib/details";
+import VersionHistory from "@/components/VersionHistory";
+import { deleteInvite, restoreVersion, versionHistory } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Invitation" };
 
 type Rsvp = { id: string; name: string; resp: "yes" | "maybe" | "no"; guests: number; note: string; updated_at: string };
-type Search = { saved?: string; error?: string; d?: string; dbcode?: string; pay?: string; published?: string; view?: string };
+type Search = { saved?: string; error?: string; d?: string; dbcode?: string; pay?: string; published?: string; view?: string; step?: string; restored?: string };
 
 function statusLine(s: Search, published: boolean) {
   if (s.error === "name") return <span className="note err" role="alert">Please enter at least one name.</span>;
@@ -31,8 +33,11 @@ function statusLine(s: Search, published: boolean) {
   if (s.error === "setup") return <span className="note err" role="alert">Not saved: the database is not set up yet (see the steps above).</span>;
   if (s.error === "hold") return <span className="note err" role="alert">Not saved: your account is on hold.</span>;
   if (s.error === "closed") return <span className="note err" role="alert">New invitations are paused right now. Please try again later.</span>;
-  if (s.error === "price") return <span className="note err" role="alert">This template needs payment now. Use the Pay button above.</span>;
+  if (s.error === "price") return <span className="note err" role="alert">This template needs payment now. Use the Pay button in the last step.</span>;
+  if (s.error === "details") return <span className="note err" role="alert">Not saved: check the map link and the phone number in the details.</span>;
+  if (s.error === "version") return <span className="note err" role="alert">That copy could not be restored. Pick another one from the history.</span>;
   if (s.error) return <span className="note err" role="alert">Could not save. Please try again.{s.dbcode ? ` (code ${s.dbcode.slice(0, 12)})` : ""}</span>;
+  if (s.restored) return <span className="note okmsg" role="status">✓ Restored{published ? ". Guests see it straight away." : "."} What it had before is in the history.</span>;
   if (s.saved) return <span className="note okmsg" role="status">✓ Saved{published ? ". Guests see the update straight away." : " as a draft."}</span>;
   return null;
 }
@@ -56,22 +61,44 @@ export default async function InvitePage({ params, searchParams }: { params: { i
     if (!data) notFound();
     invite = data as Invite;
   }
+  // The invitation's functions, in order. Before the Phase 3 database update there are none to read.
+  let events: EventItem[] = [];
+  if (invite) {
+    const { data: evs, error: evErr } = await serverClient()
+      .from("invite_events")
+      .select("id,kind,name,date,start_time,end_time,venue,address,map,dress,note")
+      .eq("invite_id", invite.id)
+      .order("pos")
+      .order("created_at");
+    if (evErr && !isSetupError(evErr)) console.error("studio/[id]: events query failed", evErr.code, evErr.message);
+    type Ev = { start_time: string | null; end_time: string | null; date: string | null } & Record<string, unknown>;
+    if (evs) {
+      events = cleanEvents(
+        (evs as Ev[]).map((e) => ({ ...e, date: e.date ?? "", start: e.start_time?.slice(0, 5) ?? "", end: e.end_time?.slice(0, 5) ?? "" })),
+        invite.lang === "hi" || invite.lang === "mr" ? invite.lang : "en",
+      );
+    }
+  }
 
   const published = invite?.status === "published";
   const offline = invite?.status === "suspended";
   const offered = visibleDesigns(settings, invite?.design);
   const newDesign = offered.some((x) => x.n === searchParams.d) ? searchParams.d! : offered[0]?.n ?? "Royal Portico";
   const values = invite
-    ? { ...invite, font: invite.font ?? "", layout: layoutJson(invite.layout) }
+    ? { ...invite, font: invite.font ?? "", layout: layoutJson(invite.layout), details: cleanDetails(invite.details), events }
     : {
-        id: "", ...sampleFor(designBy(newDesign).c), occ: designBy(newDesign).c, lang: "en", date_text: "Sunday, 14 February 2027",
+        id: "", ...sampleFor(designBy(newDesign).c), occ: designBy(newDesign).c, lang: "en", date_text: sampleDates().en,
         design: newDesign, font: "", layout: "",
       };
   const closed = isNew && !settings.acceptingNew && !acct?.admin;
-  const free = invite ? isFree(settings, invite.design) : false;
   // A live invitation opens on sharing and replies; its editor is the second view. Drafts are all editor.
   const live = published || offline;
   const editing = !invite || !live || searchParams.view === "edit";
+  // Where the editor opens: the step a save came back from; a new invitation from a chosen template at its
+  // details, otherwise at the start; a draft at its preview (what is left is publishing); a live one at its details.
+  const step: StepId = isStep(searchParams.step) ? searchParams.step
+    : !invite ? (searchParams.d ? "details" : "occasion")
+    : live ? "details" : "publish";
 
   return (
     <StudioShell back>
@@ -84,7 +111,8 @@ export default async function InvitePage({ params, searchParams }: { params: { i
             </span>
           )}
         </div>
-        {!offline && <Steps current={!invite ? 1 : published ? 3 : 2} />}
+        {!offline && !editing && <Steps current={3} />}
+        {invite && editing && <VersionHistory inviteId={invite.id} live={live} load={versionHistory} restore={restoreVersion} />}
       </div>
       {invite && live && (
         <nav className="viewtabs" aria-label="This invitation">
@@ -111,33 +139,6 @@ export default async function InvitePage({ params, searchParams }: { params: { i
         </div>
       )}
 
-      {editing && invite && invite.status === "draft" && (
-        <section className="panel publish" aria-labelledby="pub-h">
-          <div className="pubtext">
-            <h2 className="h3" id="pub-h">Ready to send it?</h2>
-            <p className="note">
-              {free ? "Publishing this invitation is free right now." : "Pay once for this invitation to publish it and get the link for your guests."}
-            </p>
-            <ul className="ticks">
-              <li>One link for WhatsApp, SMS and email</li>
-              <li>RSVPs with head-counts, and who opened it</li>
-              <li>Edit details any time, same link</li>
-            </ul>
-          </div>
-          <div className="pubpay">
-            <p className="pubprice"><b>{formatPrice(settings, invite.design)}</b><span>{free ? invite.design : `one-time · ${invite.design}`}</span></p>
-            {free ? (
-              <form action={publishFree} className="paybox">
-                <input type="hidden" name="id" value={invite.id} />
-                <button className="btn big" type="submit">Publish & get guest link</button>
-              </form>
-            ) : (
-              <PayButton inviteId={invite.id} price={priceOf(settings, invite.design)} siteName={settings.siteName} autoOpen={searchParams.pay === "1"} />
-            )}
-          </div>
-        </section>
-      )}
-
       {!editing && invite && published && (
         <ShareCard url={`${siteOrigin()}/i/${invite.slug}`} title={inviteTitle(invite)} fresh={searchParams.published === "1"} />
       )}
@@ -147,13 +148,17 @@ export default async function InvitePage({ params, searchParams }: { params: { i
       {editing && !closed && (
         <InviteEditor
           v={{ ...values, id: invite?.id ?? "" }}
+          resetKey={searchParams.restored}
           settings={settings}
-          published={live}
+          state={invite ? invite.status : "new"}
           paidAmount={invite?.paid_amount ?? null}
           restoreDraft={isNew}
           status={statusLine(searchParams, published)}
           canUpload={Boolean(acct && !acct.blocked)}
           view={live ? "edit" : undefined}
+          step={step}
+          autoPay={searchParams.pay === "1"}
+          origin={siteOrigin()}
         />
       )}
 

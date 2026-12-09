@@ -2,7 +2,11 @@
 import { useEffect } from "react";
 
 const KEY = "nm-draft";
-const FIELDS = ["design", "n1", "n2", "occ", "lang", "date_text", "time_text", "venue", "msg", "font", "layout"];
+const FIELDS = [
+  "design", "n1", "n2", "occ", "lang", "date_text", "time_text", "venue", "msg", "font", "layout",
+  // the details and the functions (the step comes back through the address instead)
+  "d_hosts", "d_date", "d_time", "d_address", "d_map", "d_dress", "d_rsvp_by", "d_contact_name", "d_contact_phone", "events",
+];
 
 /** Keeps an unsaved new invitation in this browser, so logging in to save it loses nothing. */
 export default function DraftKeeper({ formId, restore, track }: { formId: string; restore: boolean; track: boolean }) {

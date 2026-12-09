@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import InviteEditor from "@/components/InviteEditor";
-import Steps from "@/components/Steps";
+import { isStep } from "@/lib/steps";
 import SupportLine from "@/components/SupportLine";
 import { currentAccount, hasSessionCookie } from "@/lib/auth";
 import { getSettings, visibleDesigns } from "@/lib/settings";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Create an invitation" };
 
 /** Public editor: anyone can pick a template and fill it in; saving asks for a login. */
-export default async function Create({ searchParams }: { searchParams: { d?: string; restore?: string; lang?: string } }) {
+export default async function Create({ searchParams }: { searchParams: { d?: string; restore?: string; lang?: string; step?: string } }) {
   const settings = await getSettings();
   const acct = hasSessionCookie() ? await currentAccount() : null;
   const offered = visibleDesigns(settings);
@@ -36,7 +36,6 @@ export default async function Create({ searchParams }: { searchParams: { d?: str
                 : "Free to design and preview. You pay only when you publish and share it."}
             </p>
           </div>
-          {!closed && <Steps current={1} />}
         </div>
         {closed ? (
           <div className="panel notice" role="status">
@@ -50,6 +49,9 @@ export default async function Create({ searchParams }: { searchParams: { d?: str
             settings={settings}
             v={{ id: "", ...sample, occ, lang, date_text: sampleDates()[lang], design, font: "", layout: "" }}
             restoreDraft={searchParams.restore === "1"}
+            state="new"
+            // From a template picked in the gallery the occasion and template are settled: start at the details.
+            step={isStep(searchParams.step) ? searchParams.step : searchParams.d ? "details" : "occasion"}
             canUpload={Boolean(acct && !acct.blocked)}
             loginHref={acct ? undefined : "/login?next=/studio/new"}
             hint={acct ? undefined : "Sign in to save. Nothing you typed is lost."}

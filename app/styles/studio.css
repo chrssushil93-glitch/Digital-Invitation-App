@@ -14,14 +14,8 @@
 .icstats b{color:var(--fg);font-variant-numeric:tabular-nums}
 .icnext{color:var(--accent-ink);font-weight:600}
 
-.publish{display:grid;gap:1.2rem;border-color:var(--gold);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 9%,var(--surface)),var(--surface))}
-.pubtext{display:grid;gap:.5rem}
 .ticks{list-style:none;padding:0;margin:.3rem 0 0;display:grid;gap:.3rem;font-size:.95rem}
 .ticks li::before{content:"✓";color:var(--ok);font-weight:700;margin-right:.5rem}
-.pubpay{display:grid;gap:.6rem;align-content:start}
-.pubprice{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
-.pubprice b{font-family:var(--display);font-weight:400;font-size:2.4rem;line-height:1;color:var(--accent-ink)}
-.pubprice span{color:var(--muted);font-size:.9rem}
 .paybox{display:grid;gap:.4rem}
 .paybox .btn{width:100%}
 .paysafe{font-size:.8rem}
@@ -52,7 +46,6 @@
 }
 @media (min-width:640px){
   .stats{grid-template-columns:repeat(3,1fr)}
-  .publish{grid-template-columns:minmax(0,1fr) minmax(240px,320px);align-items:center}
 }
 @media (min-width:900px){
   .stats{grid-template-columns:repeat(6,1fr)}
@@ -66,7 +59,7 @@
 .fopt[hidden]{display:none}
 .fopt input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .fopt:hover{border-color:color-mix(in srgb,var(--fg) 35%,var(--line-2))}
-.fopt:has(input:checked){border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--brand-wash)}
+.fopt:has(input:checked){border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action);background:var(--brand-wash)}
 .fopt:has(input:focus-visible){outline:2px solid var(--fg);outline-offset:2px}
 .fsample{font-size:var(--fs-18);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)}
 .fname{font-size:var(--fs-13);color:var(--fg);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -74,16 +67,14 @@
 @media (min-width:640px) and (max-width:1099px){.fontstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ==========================================================================
-   The editor: a desk with the card and its arranging tools, the details beside it, a save dock
+   An invitation's page: its title, and on a live one the tabs between sharing and editing.
+   The editor itself is in editor.css.
    ========================================================================== */
-
-/* head: the title, and where the host is in the three steps */
 .edhead{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-4) var(--sp-8);flex-wrap:wrap;margin-top:var(--sp-2)}
 .edtitle{display:grid;gap:var(--sp-2);justify-items:start;min-width:0}
 .edhead .pagetitle{font-size:clamp(1.75rem,1.4vw + 1.1rem,2.5rem)}
 .edhead .note{max-width:40rem;margin:0}
 
-/* a live invitation: sharing and replies, or the editor */
 .viewtabs{display:flex;gap:var(--sp-2);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .viewtabs::-webkit-scrollbar{display:none}
 .viewtabs a{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem .25rem;margin:0 var(--sp-3) -1px 0;border-bottom:2px solid transparent;
@@ -92,15 +83,6 @@
 .viewtabs a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--brand)}
 .viewtabs .lucide{width:16px;height:16px}
 
-.editor{display:grid;gap:var(--sp-5);min-width:0}
-.edmain{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-5);align-items:start;min-width:0}
-
-/* ---- the desk the card lies on */
-.desk{container:desk / inline-size;min-width:0;display:grid;gap:var(--sp-4);padding:var(--sp-4);border-radius:var(--r-5);border:1px solid var(--line);
-  background:radial-gradient(130% 70% at 50% 0%,color-mix(in srgb,var(--surface) 55%,transparent),transparent 72%),var(--bg-2)}
-.pvhead{grid-area:head;display:flex;min-width:0}
-.pvhead .seg{background:color-mix(in srgb,var(--bg-3) 60%,var(--bg-2))}
-.history{display:flex;gap:var(--sp-1)}
 .iconbtn{display:inline-grid;place-items:center;width:38px;height:38px;padding:0;border-radius:var(--r-pill);border:1px solid var(--line-2);background:var(--surface);
   color:var(--fg);cursor:pointer;box-shadow:var(--sh-xs);transition:border-color var(--t-fast),opacity var(--t-fast),transform var(--t-fast)}
 .iconbtn:hover:not(:disabled){border-color:color-mix(in srgb,var(--fg) 35%,var(--line-2))}
@@ -108,173 +90,67 @@
 .iconbtn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 .iconbtn .lucide{width:18px;height:18px}
 
-.deskbody{display:grid;grid-template-areas:"head" "card" "tools";gap:var(--sp-4);align-items:start;min-width:0}
-.edpreview{grid-area:card;justify-self:center;min-width:0;width:100%;max-width:380px}
-.livepv{display:grid;gap:var(--sp-3);justify-items:center}
-/* a slim phone: what guests hold */
+/* a slim phone around a card (the admin's view of an invitation) */
 .phone{width:100%;border-radius:36px;padding:7px;background:linear-gradient(155deg,#3b3331,#161110 58%);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 1px 2px rgba(24,10,8,.28),0 28px 56px -20px rgba(48,18,12,.5)}
 .phonescreen{position:relative;border-radius:29px;overflow:hidden;background:#fbf1e3;isolation:isolate}
 .phonescreen .gcard,.phonescreen .doorstage{border-radius:0;border:0}
-.pvnote{margin:0;font-size:var(--fs-13);color:var(--muted);text-align:center;line-height:1.5;text-wrap:balance}
-.pvnote b{color:var(--fg);font-weight:600}
-/* watermark: the host's logo tiled across the preview until the invitation is paid for */
+
+/* watermark: the host's logo tiled across the card until the invitation is paid for */
 .wm{position:absolute;inset:0;z-index:15;pointer-events:none;overflow:hidden}
 .wmtile{position:absolute;inset:-60%;background-repeat:repeat;background-size:150px auto;background-position:center;opacity:.2;transform:rotate(-28deg);mix-blend-mode:multiply}
 .wmbadge{position:absolute;top:12px;right:12px;background:rgba(38,18,20,.78);color:#fbefe0;font-size:var(--fs-12);font-weight:600;
   padding:.2rem .65rem;border-radius:var(--r-pill);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 
-/* picking things up on the card */
-.editcard [data-el]:hover,.editcard [data-photo]:hover{outline:1px dashed rgba(184,134,43,.7);outline-offset:2px}
-.editcard .gcard{user-select:none;-webkit-user-select:none}
-.editcard:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-.selbox{position:absolute;z-index:16;pointer-events:none;outline:2px dashed var(--gold);outline-offset:3px;border-radius:4px}
-.snapline{position:absolute;z-index:16;left:50%;top:0;bottom:0;width:0;border-left:1.5px dashed #e0457b;pointer-events:none}
-.edithandle{position:absolute;z-index:20;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--gold);border:3px solid #fff;
-  box-shadow:0 1px 5px rgba(0,0,0,.45);cursor:nwse-resize;touch-action:none;padding:0}
-.edithandle::after{content:"";position:absolute;inset:-10px;border-radius:50%}
+/* what a save did, or that there are changes not saved yet */
+.savestate{color:var(--muted)}
+.savestate.dirty,.savestate.busy{color:var(--fg);font-weight:500}
+.savestate.dirty::before{content:"";display:inline-block;width:8px;height:8px;margin-right:.55rem;border-radius:50%;background:var(--gold);vertical-align:.05em}
+.savestate.err{color:var(--bad);font-weight:500}
 
-/* ---- arranging: what is on the card, then the picked item's size and place, then photos */
-.edtools{grid-area:tools;min-width:0;width:100%}
-.edittools{display:grid;gap:var(--sp-3);align-content:start;min-width:0}
-.toolhead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
-.toolhead h3{font-size:var(--fs-18)}
-.layers{display:grid;gap:2px;min-width:0}
-.layer{display:flex;align-items:center;gap:.65rem;width:100%;min-height:38px;margin:0;padding:0 .75rem;border:0;border-radius:var(--r-2);background:transparent;
-  color:var(--fg-2);font:inherit;font-size:var(--fs-14);text-align:left;cursor:pointer;transition:background-color var(--t-fast),color var(--t-fast),box-shadow var(--t-fast)}
-.layer .lucide{width:16px;height:16px;flex:none;color:var(--muted)}
-.layer span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.layer:hover{background:color-mix(in srgb,var(--surface) 65%,transparent);color:var(--fg)}
-.layer[aria-pressed="true"]{background:var(--surface);color:var(--fg);font-weight:600;box-shadow:var(--sh-xs),inset 3px 0 0 var(--brand)}
-.layer[aria-pressed="true"] .lucide{color:var(--accent-text)}
-.toolset{display:grid;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4) var(--sp-4);border-radius:var(--r-3);background:var(--surface);border:1px solid var(--line);
-  box-shadow:var(--sh-xs);animation:toolin var(--t-base) var(--ease-out)}
-@keyframes toolin{from{opacity:0;transform:translateY(-4px)}}
-.toolrow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);min-width:0}
-.toolrow .grow{flex:1;min-width:96px}
-.toolset input[type="range"],.dimrow input[type="range"]{accent-color:var(--brand);min-height:30px}
-.toollabel{font-size:var(--fs-13);font-weight:600;color:var(--muted);margin:0;min-width:4.6em}
-.toolval{font-size:var(--fs-13);font-variant-numeric:tabular-nums;min-width:3em;text-align:right;color:var(--fg)}
-.nudge,.shapes{display:inline-flex;flex-wrap:wrap;gap:4px}
-.toolbtn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-width:36px;min-height:36px;margin:0;padding:.3rem .65rem;border:1px solid var(--line-2);
-  border-radius:var(--r-2);background:var(--surface);color:var(--fg);font:inherit;font-size:var(--fs-13);font-weight:600;line-height:1.1;cursor:pointer;
-  transition:border-color var(--t-fast),background-color var(--t-fast)}
-.toolbtn .lucide{width:16px;height:16px;flex:none}
-.nudge .toolbtn{padding:0;width:36px}
-.toolbtn:hover:not(:disabled){border-color:color-mix(in srgb,var(--fg) 35%,var(--line-2))}
-.toolbtn:disabled,.toolbtn.off{opacity:.45;cursor:not-allowed}
-.toolbtn[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
-.toolbtn.dangerbtn{color:var(--bad)}
-.toolbtn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-.toolbtn.quietbtn{justify-self:start;border-color:transparent;background:transparent;color:var(--muted);padding-inline:.4rem}
-.toolbtn.quietbtn:hover{color:var(--fg);border-color:transparent}
-.toolcheck{display:inline-flex;align-items:center;gap:.45rem;font-size:var(--fs-13);font-weight:600;color:var(--fg);margin:0 auto 0 0;cursor:pointer;min-height:36px}
-.toolcheck input{width:18px;height:18px;accent-color:var(--brand)}
-.photorow{display:grid;gap:var(--sp-2)}
-.photorow:empty{display:none}
-.photorow .toolbtn{justify-content:flex-start;width:100%;min-height:40px;padding-inline:.8rem}
-.filebtn{position:relative;overflow:hidden}
-.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
-.filebtn.off input{cursor:not-allowed}
-.filebtn:has(input:focus-visible){outline:2px solid var(--fg);outline-offset:2px}
-.dimrow{padding:var(--sp-2) var(--sp-3);border-radius:var(--r-3);background:color-mix(in srgb,var(--surface) 70%,transparent)}
-.edithelp{font-size:var(--fs-12);color:var(--muted);margin:0;line-height:1.5}
-.edithelp a{color:var(--accent-text);font-weight:600}
-.pickhint{font-size:var(--fs-13);padding:var(--sp-1) var(--sp-1) 0}
-
-/* a narrow desk (phones): the tools go under the card and the list becomes a row of chips */
-@container desk (max-width:619px){
-  .layers{display:flex;gap:var(--sp-2);overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--sp-4));padding:2px var(--sp-4)}
-  .layers::-webkit-scrollbar{display:none}
-  .layer{flex:none;width:auto;border:1px solid var(--line-2);border-radius:var(--r-pill);background:var(--surface);padding:0 .9rem}
-  .layer[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg);box-shadow:none}
-  .layer[aria-pressed="true"] .lucide{color:inherit}
-  .photorow{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-}
-/* a wide desk: the controls stand beside the card */
-@container desk (min-width:620px){
-  .deskbody{grid-template-columns:auto minmax(220px,264px);grid-template-rows:auto 1fr;grid-template-areas:"card head" "card tools";
-    justify-content:center;gap:var(--sp-4) var(--sp-6)}
-  .edpreview{width:min(380px,100%)}
-  .pvhead .seg{width:100%}
-  .pvhead .seg button{flex:1}
-}
-
-/* ---- the details: one sheet of paper, divided by what the invitation says */
-.edside{display:grid;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-5);box-shadow:var(--sh-xs)}
-.insp{min-width:0;padding:var(--sp-6) clamp(var(--sp-4),2.2vw,var(--sp-7))}
-.insp+.insp{border-top:1px solid var(--line)}
-.insphead{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-4)}
-.insphead h2{font-size:var(--fs-20);line-height:1.25}
-.insphead .note{font-size:var(--fs-13);margin:0}
-.insp .fontfield{margin-top:var(--sp-1)}
-.insp .fontfield .grouplabel{font-family:var(--font-sans);font-size:var(--fs-14);font-weight:500;color:var(--fg-2);margin:0 0 6px;letter-spacing:0}
-.insp .field:last-child{margin-bottom:0}
-
-/* templates: a row of small cards, the picked one ringed and ticked */
-.tpick{border:0;padding:0;margin:0;min-width:0;width:100%;max-width:100%}
-.scroller{position:relative;min-width:0}
-.scroller::before,.scroller::after{content:"";position:absolute;top:0;bottom:12px;width:32px;z-index:1;pointer-events:none;transition:opacity var(--t-base)}
-.scroller::before{left:0;background:linear-gradient(90deg,var(--surface),transparent)}
-.scroller::after{right:0;background:linear-gradient(270deg,var(--surface),transparent)}
-.scroller[data-start]::before,.scroller[data-end]::after{opacity:0}
-.scrollbtn{position:absolute;top:calc(50% - 34px);z-index:2;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line-2);
-  background:var(--surface);color:var(--fg);box-shadow:var(--sh-sm);cursor:pointer;opacity:0;transition:opacity var(--t-fast)}
-.scrollbtn.prev{left:-4px}
-.scrollbtn.next{right:-4px}
-.scrollbtn .lucide{width:16px;height:16px}
-.scroller:hover .scrollbtn:not(:disabled){opacity:1}
-.scrollbtn:disabled{pointer-events:none}
-@media (hover:none){.scrollbtn{display:none}}
-.tstrip{position:relative;max-width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:92px;gap:var(--sp-3);overflow-x:auto;padding:6px 4px 12px;
-  scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:none}
-.tstrip::-webkit-scrollbar{display:none}
-.topt{position:relative;display:grid;gap:4px;align-content:start;margin:0;cursor:pointer;scroll-snap-align:start;font-weight:400}
-.topt input{position:absolute;opacity:0;pointer-events:none}
-.topt .art{outline:2px solid transparent;outline-offset:3px;box-shadow:var(--sh-paper);transition:outline-color var(--t-fast),transform var(--t-base) var(--ease-out),box-shadow var(--t-base)}
-.topt:hover .art{transform:translateY(-2px);box-shadow:var(--sh-paper-lift)}
-.topt input:checked+.art{outline-color:var(--brand)}
-.topt input:focus-visible+.art{outline-color:var(--fg)}
-.topt:has(input:checked)::after{content:"";position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.35);
-  background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat}
-.topt input:disabled~*{opacity:.45}
-.topt:has(input:disabled){cursor:not-allowed}
-.tname{margin-top:4px;font-size:var(--fs-12);font-weight:500;color:var(--fg-2);text-align:center;line-height:1.25}
-.topt input:checked~.tname{color:var(--fg);font-weight:600}
-.tprice{font-size:var(--fs-12);color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
-
-/* ---- the save dock: what happened on the left, the buttons on the right */
+/* a sticky row of save buttons at the end of a long form (admin settings) */
 .savebar{position:sticky;bottom:0;z-index:var(--z-sticky);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);
   margin:0 calc(-1 * var(--gutter));padding:var(--sp-3) var(--gutter) max(var(--sp-3),env(safe-area-inset-bottom,0px));
   background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
   border-top:1px solid var(--line);box-shadow:0 -12px 28px -18px rgba(48,32,16,.35)}
-.savestatus{flex:1 1 100%;min-width:0;font-size:var(--fs-14);line-height:1.4}
-.savestatus:empty{display:none}
-.savestatus .note{margin:0}
-.savestate{color:var(--muted)}
-.savestate.dirty,.savestate.busy{color:var(--fg);font-weight:500}
-.savestate.dirty::before{content:"";display:inline-block;width:8px;height:8px;margin-right:.55rem;border-radius:50%;background:var(--gold);vertical-align:.05em}
 .savebtns{display:flex;gap:var(--sp-2);flex:1 1 100%}
 .savebtns .btn{flex:1 1 0;padding-inline:.9rem}
 @media (min-width:640px){
   .savebar{bottom:var(--sp-4);margin:0;padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5);border:1px solid var(--line);border-radius:var(--r-4);box-shadow:var(--sh-lg)}
-  .savestatus{flex:1 1 auto}
   .savebtns{flex:0 0 auto}
   .savebtns .btn{flex:0 0 auto;padding-inline:1.3rem}
 }
 
-/* ---- wide screens: the desk stays in view beside the details while they scroll; the save dock sits
-   under the details, so it never covers the card */
-@media (min-width:1100px){
-  .editor{--insw:420px}
-  .edmain{grid-template-columns:minmax(0,1fr) var(--insw);gap:var(--sp-6)}
-  .desk{--cardh:clamp(420px,calc(100svh - 262px),780px);position:sticky;top:calc(64px + var(--sp-4))}
-  .edpreview{width:auto;max-width:none}
-  .phone{width:calc((var(--cardh) - 14px) * 9 / 16 + 14px)}
-  .edtools{max-height:calc(var(--cardh) - 3rem);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
-  .savebar{justify-self:end;width:var(--insw);flex-direction:column;align-items:stretch;gap:var(--sp-3);padding:var(--sp-3) var(--sp-3) var(--sp-3);border-radius:var(--r-4)}
-  .savestatus{flex:none;padding:0 var(--sp-2)}
-  .savebtns .btn{flex:1 1 0}
-}
-/* keyboard hints mean nothing on a touch screen (the card still points to them for screen readers) */
-@media (hover:none) and (pointer:coarse){#edit-help{display:none}}
+/* ------------------------------------------------ autosave and version history */
+.savestate.done::before{content:"";display:inline-block;width:9px;height:5px;margin-right:.6rem;border:solid var(--ok);border-width:0 0 2px 2px;transform:translateY(-.22em) rotate(-45deg)}
+.histbtn .lucide{width:16px;height:16px}
+.vhwrap{position:fixed;inset:0;z-index:var(--z-modal);display:flex;justify-content:flex-end}
+.vhscrim{position:absolute;inset:0;background:color-mix(in srgb,#000 34%,transparent);animation:vhfade var(--t-base) var(--ease-out)}
+.vhsheet{position:relative;display:flex;flex-direction:column;width:min(440px,100%);height:100%;background:var(--surface);box-shadow:var(--sh-xl);animation:vhin var(--t-slow) var(--ease-out)}
+.vhhead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:max(16px,env(safe-area-inset-top,0px)) var(--sp-4) 6px var(--sp-6)}
+.vhhead h2{font-family:var(--font-serif);font-weight:400;font-size:var(--fs-24);line-height:1.2;margin:0}
+.vhlead{margin:0;padding:0 var(--sp-6) var(--sp-4);font-size:var(--fs-14);line-height:1.5;color:var(--muted);border-bottom:1px solid var(--line)}
+.vhbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-5) var(--sp-6) max(var(--sp-6),env(safe-area-inset-bottom,0px))}
+.vhday+.vhday{margin-top:var(--sp-6)}
+.vhday h3{margin:0 0 var(--sp-2);font-family:var(--font-sans);font-size:var(--fs-13);font-weight:600;letter-spacing:0;color:var(--muted)}
+.vhlist{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
+.vh{display:grid;gap:var(--sp-3);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);
+  transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+.vh.asking{border-color:color-mix(in srgb,var(--fg) 26%,var(--line-2));box-shadow:var(--sh-sm)}
+.vhrow{display:flex;align-items:center;gap:var(--sp-3)}
+.vhtext{flex:1;min-width:0;display:grid;gap:2px}
+.vhwhen{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .6rem;font-size:var(--fs-15);line-height:1.4}
+.vhwhen b{font-weight:600;font-variant-numeric:tabular-nums}
+.vhwhen span{color:var(--fg-2)}
+.vhwhen .vhtag{align-self:center;padding:1px 8px;border-radius:var(--r-pill);background:var(--ok-wash);color:var(--ok);font-size:var(--fs-12);font-weight:600}
+.vhsum{margin:0;font-size:var(--fs-13);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vhask{display:grid;gap:var(--sp-3)}
+.vhask p{margin:0;font-size:var(--fs-14);line-height:1.5;color:var(--fg-2)}
+.vhbtns{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.vhbtns .lucide{width:15px;height:15px}
+.vhnote{display:grid;gap:var(--sp-3);justify-items:start;margin:0;font-size:var(--fs-15);line-height:1.5;color:var(--muted)}
+.vhnote p{margin:0}
+.vh .skel.text{margin:0}
+@keyframes vhin{from{transform:translateX(28px);opacity:0}}
+@keyframes vhfade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.vhsheet,.vhscrim{animation:none}}

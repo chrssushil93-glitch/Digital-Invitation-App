@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CalendarClock, ExternalLink, MapPin } from "lucide-react";
+import { CalendarClock, ExternalLink, MapPin, Phone, Shirt } from "lucide-react";
 import { serverClient } from "@/lib/supabase/server";
 import { G, asLang } from "@/lib/i18n";
 import GuestForm from "@/components/GuestForm";
@@ -11,6 +11,9 @@ import MusicPlayer from "@/components/MusicPlayer";
 import { Monogram } from "@/components/BrandLogo";
 import { getSettings } from "@/lib/settings";
 import { fontCssUrl, fontFor } from "@/lib/fonts";
+import Icon from "@/components/Icon";
+import { ICONS, type IconName } from "@/lib/icons";
+import { cleanDetails, cleanEvents, eventWhen, formatDate, formatTime, kindOf, mapsSearch } from "@/lib/details";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +26,8 @@ async function load(slug: string) {
   return data as null | {
     slug: string; n1: string; n2: string; occ: string; lang: string;
     date_text: string; time_text: string; venue: string; msg: string; design: string; font?: string; layout?: unknown;
+    /** Not there until the Phase 3 database update is in (supabase/migrations/2026-12-08-phase3.sql). */
+    details?: unknown; events?: unknown;
   };
 }
 
@@ -35,10 +40,17 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
+const iconOf = (kind: string): IconName => {
+  const n = kindOf(kind)?.icon ?? "sparkle";
+  return (n in ICONS ? n : "sparkle") as IconName;
+};
+
 /**
- * What a guest sees: the door, then the card, on a warm desk; when and where (with the venue in Maps);
- * and the reply card. On a phone they come one under the other, the whole card in view first; on a
- * wide screen the card stays in view on the left while the guest reads and replies on the right.
+ * What a guest sees: the door, then the card, on a warm desk; who is hosting, when and where (with the
+ * venue in Maps), the programme of functions, the reply card and who to call. On a phone they come one
+ * under the other, the whole card in view first; on a wide screen the card stays in view on the left
+ * while the guest reads and replies on the right. The details are checked again before they are shown
+ * (lib/details.ts), so only real maps links and phone numbers become links.
  */
 export default async function GuestPage({ params }: { params: { slug: string } }) {
   const inv = await load(params.slug);
@@ -48,11 +60,18 @@ export default async function GuestPage({ params }: { params: { slug: string } }
   const g = G[lang];
   const s = await getSettings();
   const font = fontFor(lang, inv.font);
+  const { details, events: rawEvents, ...card } = inv;
+  const d = cleanDetails(details);
+  const events = cleanEvents(rawEvents, lang);
   const names = inv.n2 ? `${inv.n1} & ${inv.n2}` : inv.n1;
-  const when = [inv.date_text, inv.time_text].map((v) => v?.trim()).filter(Boolean).join(", ");
+  // The card's own words first; the date and time the host picked when the card does not say them.
+  const date = inv.date_text?.trim() || formatDate(d.date, lang);
+  const time = inv.time_text?.trim() || formatTime(d.time, lang);
+  const when = [date, time].filter(Boolean).join(", ");
   const venue = inv.venue?.trim() ?? "";
-  // A search, not a pin: the venue is the host's own words, and Maps finds the place from them.
-  const maps = venue ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue)}` : "";
+  // The host's own pin when they pasted one; otherwise a search for what they wrote.
+  const maps = d.map || (venue || d.address ? mapsSearch([venue, d.address.replace(/\n/g, ", ")].filter(Boolean).join(", ")) : "");
+  const phone = d.contact_phone;
 
   return (
     <div className="guestpage" lang={lang}>
@@ -60,31 +79,74 @@ export default async function GuestPage({ params }: { params: { slug: string } }
       <main id="main" className="guest">
         <div className="gstage">
           <DoorReveal hint={g.tap}>
-            <InviteCard inv={inv} lang={lang} />
+            <InviteCard inv={card} lang={lang} />
           </DoorReveal>
           <MusicPlayer src="/audio/wedding-music.mp3" label={g.music} />
         </div>
         <div className="gside">
-          {(when || venue) && (
+          {d.hosts && <p className="ghosts">{g.hosted.replace("{h}", d.hosts)}</p>}
+          {(when || venue || d.address || d.dress) && (
             <section className="gdetails" aria-labelledby="gd-h">
               <h2 id="gd-h">{g.where}</h2>
               {when && (
                 <p className="gdrow"><CalendarClock aria-hidden="true" /><span>{when}</span></p>
               )}
-              {venue && (
-                <p className="gdrow">
+              {(venue || d.address) && (
+                <div className="gdrow">
                   <MapPin aria-hidden="true" />
-                  <span>
-                    {venue}
+                  <div>
+                    {venue && <p>{venue}</p>}
+                    {d.address && <p className="gdaddr">{d.address}</p>}
                     <a className="gdmap" href={maps} target="_blank" rel="noopener noreferrer">
                       {g.maps}<ExternalLink aria-hidden="true" />
                     </a>
-                  </span>
-                </p>
+                  </div>
+                </div>
+              )}
+              {d.dress && (
+                <p className="gdrow"><Shirt aria-hidden="true" /><span>{g.dress.replace("{d}", d.dress)}</span></p>
               )}
             </section>
           )}
-          <GuestForm slug={inv.slug} names={names} strings={g} />
+          {events.length > 0 && (
+            <section className="gprog" aria-labelledby="gp-h">
+              <h2 id="gp-h">{g.programme}</h2>
+              <ol>
+                {events.map((e, i) => {
+                  const at = eventWhen(e, lang);
+                  const map = e.map || (e.venue || e.address ? mapsSearch([e.venue, e.address.replace(/\n/g, ", ")].filter(Boolean).join(", ")) : "");
+                  return (
+                    <li key={e.id || i} className="gpev">
+                      <span className="gpico" aria-hidden="true"><Icon name={iconOf(e.kind)} /></span>
+                      <div className="gpbody">
+                        <h3>{e.name}</h3>
+                        {at && <p className="gpwhen">{at}</p>}
+                        {(e.venue || e.address) && (
+                          <p className="gpwhere">
+                            {[e.venue, e.address].filter(Boolean).join(", ")}
+                            {" "}
+                            <a className="gdmap" href={map} target="_blank" rel="noopener noreferrer">{g.maps}<ExternalLink aria-hidden="true" /></a>
+                          </p>
+                        )}
+                        {e.dress && <p className="gpmore">{g.dress.replace("{d}", e.dress)}</p>}
+                        {e.note && <p className="gpmore">{e.note}</p>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          )}
+          <GuestForm slug={inv.slug} names={names} strings={g} by={formatDate(d.rsvp_by, lang)} />
+          {phone && (
+            <p className="gask">
+              <Phone aria-hidden="true" />
+              <span>
+                {d.contact_name ? g.ask.replace("{n}", d.contact_name) : g.askHosts}
+                <a className="gdmap" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>
+              </span>
+            </p>
+          )}
           <footer className="gfooter">
             <p className="gmade">
               <a href="/">{!s.logoVersion && <Monogram />}<span>{g.foot.replace("Nimantran", s.siteName)}</span></a>

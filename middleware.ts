@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { noStoreFetch } from "@/lib/supabase/fetch";
+import { draftReturn } from "@/lib/steps";
 
 // Keeps the host's Supabase session fresh on studio and auth routes.
 export async function middleware(request: NextRequest) {
@@ -32,16 +33,17 @@ export async function middleware(request: NextRequest) {
     },
   });
   const { data: { user } } = await supabase.auth.getUser();
-  const next = request.cookies.get("nm_next")?.value;
-  if (user && next === "/studio/new" && p === "/studio") {
-    const to = request.nextUrl.clone();
-    to.pathname = "/studio/new";
-    to.search = "";
+  const back = draftReturn(request.cookies.get("nm_next")?.value);
+  // Signed in by email link or Google (which land on /studio): back to the kept draft.
+  if (user && back && p === "/studio") {
+    const to = new URL(back, request.nextUrl.origin);
     const r = NextResponse.redirect(to);
     response.cookies.getAll().forEach((c) => r.cookies.set(c));
     r.cookies.delete("nm_next");
     return r;
   }
+  // Back at the draft by any way (the password form goes straight there): the note has done its job.
+  if (user && request.cookies.has("nm_next") && p === "/studio/new") response.cookies.delete("nm_next");
   return response;
 }
 

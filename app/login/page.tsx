@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import DesignArt from "@/components/DesignArt";
 import SiteHeader from "@/components/SiteHeader";
 import LoginForm from "@/components/LoginForm";
 import { authOptions, safeNext } from "@/lib/auth";
+import { draftReturn } from "@/lib/steps";
 import { designBy } from "@/lib/designs";
 import { getSettings } from "@/lib/settings";
 import { serverClient } from "@/lib/supabase/server";
@@ -13,7 +15,8 @@ export const metadata: Metadata = { title: "Log in" };
 
 export default async function Login({ searchParams }: { searchParams: { next?: string; error?: string; signedout?: string } }) {
   const saving = searchParams.next === "save";
-  const next = saving ? "/studio/new" : safeNext(searchParams.next);
+  // Saving a new invitation: back to it after signing in, at the step it was saved from.
+  const next = saving ? draftReturn(cookies().get("nm_next")?.value) ?? "/studio/new" : safeNext(searchParams.next);
   // Already signed in: go straight on.
   if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
     const { data: { user } } = await serverClient().auth.getUser().catch(() => ({ data: { user: null } }));
