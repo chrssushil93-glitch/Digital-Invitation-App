@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { History, Inbox, LayoutDashboard, Mail, ReceiptIndianRupee, Settings, Star, UsersRound, type LucideIcon } from "lucide-react";
+import { CreditCard, History, Inbox, LayoutDashboard, Mail, ReceiptIndianRupee, Settings, Star, UsersRound, type LucideIcon } from "lucide-react";
 
 type Item = { href: string; label: string; icon: LucideIcon; count?: "messages" | "reviews" };
 
@@ -26,6 +26,7 @@ const GROUPS: { label?: string; items: Item[] }[] = [
     label: "Site",
     items: [
       { href: "/admin/settings", label: "Settings", icon: Settings },
+      { href: "/admin/gateway", label: "Payment gateway", icon: CreditCard },
       { href: "/admin/activity", label: "Activity", icon: History },
     ],
   },

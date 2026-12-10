@@ -66,8 +66,9 @@ Invitations that existed before payments were added stay live; new ones start as
 ### 3. Payments (Razorpay)
 
 1. In the Razorpay dashboard, create API keys (start with Test mode).
-2. Add a webhook: URL `<your site>/api/pay/webhook`, events `payment.captured` and `order.paid`, with a secret of your choice.
-3. Prices come from `lib/designs.ts` (`p`, in rupees) and are charged per invitation.
+2. Add a webhook: URL `<your site>/api/pay/webhook`, events `payment.captured`, `order.paid` and `refund.processed`, with a secret of your choice.
+3. Enter the key ID, key secret and webhook secret in **Admin → Payment gateway**. Razorpay is asked to confirm the keys before they are saved, and the secrets are stored encrypted (AES-256-GCM, under `SETTINGS_ENCRYPTION_KEY`). Keys in the environment (`RAZORPAY_*`) still work and are used while none are saved there; **Move keys here** copies them in.
+4. Prices come from `lib/designs.ts` (`p`, in rupees) and are charged per invitation.
 
 ### 4. Environment variables
 
@@ -77,9 +78,10 @@ Copy `.env.example` to `.env.local` (and add the same values in Vercel → Setti
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project settings → API |
 | `NEXT_PUBLIC_SITE_URL` | Your site address, used in guest links |
-| `PAYMENTS_DB_SECRET` | Any random text of 32+ characters. Server only. After the redeploy, press **Admin → Settings → Connect payments** |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay → API keys. Server only |
-| `RAZORPAY_WEBHOOK_SECRET` | The secret you set on the Razorpay webhook |
+| `PAYMENTS_DB_SECRET` | Any random text of 32+ characters. Server only. After the redeploy, press **Admin → Payment gateway → Connect payments** |
+| `SETTINGS_ENCRYPTION_KEY` | Any random text of 32+ characters. Server only. Encrypts the Razorpay secrets saved in the admin; if it changes, enter the keys again |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Optional once keys are saved in **Admin → Payment gateway**. Razorpay → API keys. Server only |
+| `RAZORPAY_WEBHOOK_SECRET` | Optional, as above. The secret you set on the Razorpay webhook |
 
 ### 5. Check it
 
@@ -104,7 +106,8 @@ Upload it in `/admin` → Settings → Logo. It is used in the header and as the
 - After publishing, a host can switch only to templates that cost the same or less than they paid.
 - Guests never touch the tables directly. They use three database functions (`get_public_invite`, `submit_rsvp`, `record_view`) that validate input, run with the table owner's rights, and only serve published invitations.
 - The server records orders and confirms payments with `PAYMENTS_DB_SECRET`, which opens only three `server_*` database functions; the database keeps just its SHA-256 hash. No Supabase service role key is needed anywhere.
-- Secret keys (`PAYMENTS_DB_SECRET`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`) are read only by server code and never sent to the browser.
+- Secret keys (`PAYMENTS_DB_SECRET`, `SETTINGS_ENCRYPTION_KEY`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`) are read only by server code and never sent to the browser.
+- Razorpay secrets saved in the admin are encrypted on the server before they reach the database (AES-256-GCM with a fresh nonce each time; the key secret is bound to its key ID). The database accepts only encrypted values, and only admins and the payments key can read them. The admin screen shows the last four characters at most, and changes are written to `admin_log` without the secrets. If saved keys cannot be decrypted, online payment stops rather than falling back to other keys.
 - A guest reply is identified by invitation and name. Sending again with the same name updates that reply, so anyone with the link could overwrite a reply made under the same name. That is acceptable for invitations, but it is not suitable for anything needing verified identity.
 - The guest link is unlisted but not secret. Anyone who has it can open the invitation and reply.
 - Views are counted once per visitor per 30 minutes, using a cookie. The host's own previews are not counted.

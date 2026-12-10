@@ -4,7 +4,7 @@ import { ColumnChart, RankBars, Tile } from "@/components/admin/charts";
 import { EnvText, OrderPill, href } from "@/components/admin/ui";
 import { adminCall, count, day, requireAdmin, rupees, rupeesShort, type Overview } from "@/lib/admin";
 import { paymentsKeyState } from "@/lib/paymentsDb";
-import { razorpayConfigured } from "@/lib/razorpay";
+import { adminGateway, keysInUse } from "@/lib/gateway";
 import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -19,15 +19,18 @@ function shortDay(d: string): string {
 export default async function AdminOverview({ searchParams }: { searchParams: { days?: string } }) {
   await requireAdmin();
   const days = RANGES.includes(Number(searchParams.days)) ? Number(searchParams.days) : 30;
-  const [o, s, pk] = await Promise.all([adminCall<Overview>("admin_overview", { p_days: days }), getSettings(), paymentsKeyState()]);
+  const [o, s, pk, gwa] = await Promise.all([adminCall<Overview>("admin_overview", { p_days: days }), getSettings(), paymentsKeyState(), adminGateway()]);
+  const gw = keysInUse(gwa);
 
   // What still stops the site from taking money, in plain words.
   const todo: { text: string; fix: string }[] = [];
   if (s.paymentsMode === "razorpay") {
-    if (!razorpayConfigured()) todo.push({ text: "Razorpay keys are missing, so hosts cannot pay yet.", fix: "Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel → Settings → Environment Variables, then redeploy. Or switch publishing to free in Settings." });
-    if (pk === "missing") todo.push({ text: "The payments key is missing, so payments cannot be recorded or confirmed.", fix: "Add PAYMENTS_DB_SECRET in Vercel (any random text, 32+ characters), redeploy, then press Connect payments in Settings." });
-    if (pk === "unlinked") todo.push({ text: "The payments key is not connected yet.", fix: "Settings → Payments and publishing → Connect payments." });
-    if (razorpayConfigured() && !process.env.RAZORPAY_WEBHOOK_SECRET) todo.push({ text: "No Razorpay webhook secret: a payment made by someone who closes the page early is only confirmed when you check it.", fix: "Razorpay → Webhooks → add <site>/api/pay/webhook (payment.captured, order.paid, refund.processed); put its secret in Vercel as RAZORPAY_WEBHOOK_SECRET." });
+    if (gwa.saved && !gwa.saved.opened) todo.push({ text: "The saved Razorpay keys cannot be opened, so hosts cannot pay.", fix: "SETTINGS_ENCRYPTION_KEY was changed or removed in Vercel. Enter the keys again in Payment gateway." });
+    else if (!gw) todo.push({ text: "Razorpay keys are missing, so hosts cannot pay yet.", fix: "Add them in Payment gateway. Or switch publishing to free in Settings." });
+    if (pk === "missing") todo.push({ text: "The payments key is missing, so payments cannot be recorded or confirmed.", fix: "Add PAYMENTS_DB_SECRET in Vercel (any random text, 32+ characters), redeploy, then press Connect payments in Payment gateway." });
+    if (pk === "unlinked") todo.push({ text: "The payments key is not connected yet.", fix: "Payment gateway → Setup → Connect payments." });
+    if (gw && !gw.webhookSecret) todo.push({ text: "No Razorpay webhook secret: a payment made by someone who closes the page early is only confirmed when you check it.", fix: "Payment gateway → Webhook shows the steps: add the webhook in Razorpay, then save its secret here." });
+    if (gw?.mode === "test") todo.push({ text: "Razorpay is in test mode: anyone can publish with test cards, without real money.", fix: "Enter live keys (rzp_live_…) in Payment gateway before launch." });
   }
 
   const revenue = o.series.map((d) => ({ key: d.d, label: shortDay(d.d), value: d.revenue }));
@@ -52,6 +55,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: { 
           <ul className="todolist">
             {todo.map((t) => <li key={t.text}><b>{t.text}</b><span className="note"><EnvText text={t.fix} /></span></li>)}
           </ul>
+          <p className="todoaction"><Link className="btn ghost small" href="/admin/gateway">Open payment gateway</Link></p>
         </section>
       )}
       {s.paymentsMode === "free" && (

@@ -7,8 +7,10 @@ import { BUCKET, cleanLayout, photoPaths } from "@/lib/layout";
 import { dropFolder } from "@/lib/media";
 import { cats, designs } from "@/lib/designs";
 import { fontFor } from "@/lib/fonts";
-import { orderPayments, razorpayConfigured } from "@/lib/razorpay";
+import { checkKeys, orderPayments } from "@/lib/razorpay";
 import { paymentsDbConfigured, paymentsKeyHash } from "@/lib/paymentsDb";
+import { adminGateway, envGateway, KEY_ID, keysInUse, sealKeySecret, sealWebhookSecret } from "@/lib/gateway";
+import { secretboxState } from "@/lib/secretbox";
 import { getSettings, MAX_PRICE, normalizeSettings, SETTINGS_TAG } from "@/lib/settings";
 
 const str = (fd: FormData, k: string, max = 300) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -60,6 +62,7 @@ async function removeFiles(paths: string[]): Promise<void> {
 }
 
 const UUID = /^[0-9a-f-]{36}$/i;
+const GATEWAY = "/admin/gateway";
 
 // ---------------------------------------------------------------- invitations
 
@@ -151,11 +154,12 @@ export async function checkRazorpay(fd: FormData): Promise<void> {
   await requireAdmin();
   const back = backOf(fd);
   const order = str(fd, "order", 80);
-  if (!razorpayConfigured()) redirect(withMsg(back, "err", "Razorpay keys are not set in Vercel, so the order cannot be checked."));
+  const gw = keysInUse(await adminGateway());
+  if (!gw) redirect(withMsg(back, "err", "There are no usable Razorpay keys (Admin → Payment gateway), so the order cannot be checked."));
   let items: Awaited<ReturnType<typeof orderPayments>> = [];
   let failure = "";
   try {
-    items = await orderPayments(order);
+    items = await orderPayments(gw, order);
   } catch (e) {
     failure = e instanceof Error ? e.message : "Razorpay could not be reached.";
   }
@@ -231,10 +235,92 @@ export async function saveSettings(fd: FormData): Promise<void> {
 }
 
 /** Stores the fingerprint of the server's PAYMENTS_DB_SECRET, so the database accepts it. */
-export async function linkPaymentsKey(): Promise<void> {
+export async function linkPaymentsKey(fd: FormData): Promise<void> {
   await requireAdmin();
-  if (!paymentsDbConfigured()) redirect(withMsg("/admin/settings", "err", "PAYMENTS_DB_SECRET is not set in Vercel yet (32+ characters), or the site was not redeployed after adding it."));
-  await run("/admin/settings", "admin_set_server_key", { p_hash: paymentsKeyHash() }, "payments_linked");
+  const back = fd.get("back") ? backOf(fd) : GATEWAY;
+  if (!paymentsDbConfigured()) redirect(withMsg(back, "err", "PAYMENTS_DB_SECRET is not set in Vercel yet (32+ characters), or the site was not redeployed after adding it."));
+  await run(back, "admin_set_server_key", { p_hash: paymentsKeyHash() }, "payments_linked");
+}
+
+// ---------------------------------------------------------------- payment gateway
+
+// Razorpay key secrets are letters and digits; webhook secrets are whatever the admin typed into Razorpay.
+const KEY_SECRET = /^[\x21-\x7e]{8,200}$/;
+const HOOK_SECRET = /^[\x20-\x7e]{1,200}$/;
+const NO_ENCRYPTION = "SETTINGS_ENCRYPTION_KEY is not set in Vercel (32+ random characters), so keys cannot be stored encrypted yet. Add it, redeploy, then try again.";
+
+const refused = (said: string) => `Razorpay did not accept this key ID and secret (it said: ${said.replace(/[.\s]+$/, "")}). Nothing was saved.`;
+
+/** Saves the keys entered in Admin → Payment gateway, encrypted, once Razorpay accepts them. */
+export async function saveGateway(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const keyId = str(fd, "keyId", 60);
+  const keySecret = String(fd.get("keySecret") ?? "").trim();
+  const hookSecret = String(fd.get("webhookSecret") ?? "").trim();
+  const removeHook = fd.get("removeWebhook") === "on";
+  if (!KEY_ID.test(keyId)) redirect(withMsg(GATEWAY, "err", "The key ID starts with rzp_test_ or rzp_live_. Copy it from Razorpay → Account & Settings → API keys."));
+  if (keySecret && !KEY_SECRET.test(keySecret)) redirect(withMsg(GATEWAY, "err", "That key secret does not look right. Copy it again from Razorpay; it has no spaces."));
+  if (hookSecret && !HOOK_SECRET.test(hookSecret)) redirect(withMsg(GATEWAY, "err", "The webhook secret can use letters, digits and symbols, up to 200 characters."));
+  if (secretboxState() !== "ok") redirect(withMsg(GATEWAY, "err", NO_ENCRYPTION));
+
+  // A blank key secret keeps the saved one, which then has to belong to the same key ID.
+  let secret = keySecret;
+  if (!secret) {
+    const saved = (await adminGateway()).saved;
+    if (!saved) redirect(withMsg(GATEWAY, "err", "Enter the key secret too."));
+    if (saved.keyId !== keyId) redirect(withMsg(GATEWAY, "err", "A new key ID needs its own key secret. Enter both."));
+    if (!saved.opened) redirect(withMsg(GATEWAY, "err", "The saved key secret cannot be opened any more, so enter it again."));
+    secret = saved.opened.keySecret;
+  }
+  const check = await checkKeys({ keyId, keySecret: secret });
+  if (!check.ok && check.rejected) redirect(withMsg(GATEWAY, "err", refused(check.message)));
+  if (!check.ok) console.error("admin gateway: keys saved without a check:", check.message);
+
+  await run(GATEWAY, "admin_save_gateway", {
+    p_key_id: keyId,
+    p_key_secret: keySecret ? sealKeySecret(keyId, keySecret) : null,
+    p_webhook_secret: removeHook ? "" : hookSecret ? sealWebhookSecret(hookSecret) : null,
+  }, check.ok ? "gateway_saved" : "gateway_saved_unchecked");
+}
+
+/** Moves the keys from the Vercel environment into encrypted storage, once Razorpay accepts them. */
+export async function importGatewayKeys(): Promise<void> {
+  await requireAdmin();
+  const env = envGateway();
+  if (!env) redirect(withMsg(GATEWAY, "err", "There are no Razorpay keys in the Vercel environment to move."));
+  if (!KEY_ID.test(env.keyId)) redirect(withMsg(GATEWAY, "err", "RAZORPAY_KEY_ID in Vercel is not a Razorpay key ID (rzp_test_… or rzp_live_…). Enter the keys below instead."));
+  if (!KEY_SECRET.test(env.keySecret) || (env.webhookSecret && !HOOK_SECRET.test(env.webhookSecret))) {
+    redirect(withMsg(GATEWAY, "err", "The Razorpay secrets in Vercel do not look right. Enter the keys below instead."));
+  }
+  if (secretboxState() !== "ok") redirect(withMsg(GATEWAY, "err", NO_ENCRYPTION));
+  const check = await checkKeys(env);
+  if (!check.ok && check.rejected) redirect(withMsg(GATEWAY, "err", `Razorpay did not accept the keys in Vercel (it said: ${check.message.replace(/[.\s]+$/, "")}). Nothing was moved.`));
+  if (!check.ok) console.error("admin gateway: keys moved without a check:", check.message);
+
+  await run(GATEWAY, "admin_save_gateway", {
+    p_key_id: env.keyId,
+    p_key_secret: sealKeySecret(env.keyId, env.keySecret),
+    p_webhook_secret: env.webhookSecret ? sealWebhookSecret(env.webhookSecret) : null,
+  }, check.ok ? "gateway_moved" : "gateway_moved_unchecked");
+}
+
+/** Asks Razorpay whether it still accepts the keys checkout uses. */
+export async function checkGateway(): Promise<void> {
+  await requireAdmin();
+  const a = await adminGateway();
+  const gw = keysInUse(a);
+  if (!gw) redirect(withMsg(GATEWAY, "err", a.saved ? "The saved keys cannot be opened, so they cannot be checked. Enter them again below." : "There are no keys to check yet."));
+  const check = await checkKeys(gw);
+  if (check.ok) redirect(withMsg(GATEWAY, "ok", gw.mode === "live" ? "gateway_ok_live" : "gateway_ok_test"));
+  redirect(withMsg(GATEWAY, "err", check.rejected
+    ? `Razorpay no longer accepts these keys (it said: ${check.message.replace(/[.\s]+$/, "")}). Enter new keys below.`
+    : `The keys could not be checked: ${check.message} Try again in a minute.`));
+}
+
+/** Removes the saved keys; checkout then uses the Vercel environment keys, if there are any. */
+export async function clearGateway(): Promise<void> {
+  await requireAdmin();
+  await run(GATEWAY, "admin_clear_gateway", {}, envGateway() ? "gateway_cleared_env" : "gateway_cleared");
 }
 
 // ---------------------------------------------------------------- messages and reviews

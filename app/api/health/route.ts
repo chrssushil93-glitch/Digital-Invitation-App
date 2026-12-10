@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { noStoreFetch } from "@/lib/supabase/fetch";
-import { paymentsKeyState } from "@/lib/paymentsDb";
-import { razorpayConfigured } from "@/lib/razorpay";
+import { paymentsKeyState, savedGateway } from "@/lib/paymentsDb";
+import { envGateway, openSaved, type Gateway } from "@/lib/gateway";
+import { secretboxState } from "@/lib/secretbox";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,16 @@ export async function GET() {
   };
 
   const pk = await paymentsKeyState();
+  // The same choice payments make (lib/gateway.ts), told in words: saved keys first, then the environment's.
+  const saved = await savedGateway();
+  let gw: Gateway | null = null;
+  let keys = "missing: add them in Admin -> Payment gateway";
+  if ("failed" in saved) keys = pk === "unlinked" ? "unknown until the payments key is linked" : "could not be read from the database";
+  else if (saved.row) {
+    gw = openSaved(saved.row);
+    keys = gw ? `ok (saved in the admin, ${gw.mode} mode)` : "saved but cannot be opened: SETTINGS_ENCRYPTION_KEY is missing or was changed";
+  } else if ((gw = envGateway())) keys = `ok (Vercel environment, ${gw.mode} mode)`;
+  const enc = secretboxState();
   return NextResponse.json({
     invites: await table("invites"),
     rsvps: await table("rsvps"),
@@ -31,10 +42,11 @@ export async function GET() {
     payments_key: {
       ok: "ok",
       missing: "missing PAYMENTS_DB_SECRET (any random text of 32+ characters) in Vercel",
-      unlinked: "not linked yet: Admin -> Settings -> Connect payments",
+      unlinked: "not linked yet: Admin -> Payment gateway -> Connect payments",
       setup: "database not updated -> run supabase/setup.sql",
     }[pk],
-    razorpay_keys: razorpayConfigured() ? "ok" : "missing RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET",
-    razorpay_webhook: process.env.RAZORPAY_WEBHOOK_SECRET ? "ok" : "not set (optional, recommended)",
+    razorpay_keys: keys,
+    razorpay_webhook: gw ? (gw.webhookSecret ? "ok" : "not set (optional, recommended)") : "-",
+    settings_encryption_key: enc === "ok" ? "ok" : enc === "short" ? "too short: SETTINGS_ENCRYPTION_KEY needs 32+ characters" : "missing SETTINGS_ENCRYPTION_KEY (needed to save Razorpay keys in the admin)",
   });
 }

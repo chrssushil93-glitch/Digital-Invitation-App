@@ -119,7 +119,8 @@ sizes, light and dark, then a status update here.
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client + server | everything |
 | `NEXT_PUBLIC_SITE_URL` | client + server | guest links |
 | `PAYMENTS_DB_SECRET` | server | recording and confirming payments |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | server | payments |
+| `SETTINGS_ENCRYPTION_KEY` | server | encrypting the Razorpay keys saved in Admin → Payment gateway |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | server | payments, when no keys are saved in the admin |
 | `RESEND_API_KEY`, `EMAIL_FROM` | server | emails (Phase 6); without them email features say they are not set up |
 
 ## 6. Status

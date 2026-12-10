@@ -16,6 +16,8 @@ const LABEL: Record<string, string> = {
   "asset.upload": "Uploaded a logo", "asset.delete": "Removed the uploaded logo",
   "review.approve": "Approved a review", "review.hide": "Hid a review", "review.delete": "Deleted a review",
   "message.delete": "Deleted a message",
+  "payments.link": "Connected the payments key",
+  "gateway.save": "Saved the Razorpay keys", "gateway.clear": "Removed the saved Razorpay keys",
 };
 
 /** An action this page has no words for yet still reads as a phrase: "coupon.create" becomes "Coupon create". */
@@ -38,6 +40,9 @@ function detail(r: LogRow): string {
   if (d.unpublish === true) bits.push("invitation taken down");
   if (typeof d.rating === "number") bits.push(`${d.rating} star${d.rating === 1 ? "" : "s"}`);
   if (typeof d.name === "string" && d.name) bits.push(`from ${d.name}`);
+  if (typeof d.key_id === "string") bits.push(`key ID ${d.key_id}`);
+  if (d.key_secret === "added" || d.key_secret === "changed") bits.push(d.key_secret === "added" ? "key secret added" : "new key secret");
+  if (d.webhook_secret === "changed" || d.webhook_secret === "removed") bits.push(`webhook secret ${d.webhook_secret}`);
   return bits.join(" · ");
 }
 

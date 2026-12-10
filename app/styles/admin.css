@@ -45,7 +45,7 @@
 .todolist{list-style:none;margin:var(--sp-3) 0 0;padding:0;display:grid;gap:var(--sp-3)}
 .todolist li{display:grid;gap:2px}
 .todolist b{font-weight:600}
-.notice code,.checklist code{font-family:var(--font-mono);font-size:.86em;padding:.05em .35em;border-radius:var(--r-1);background:color-mix(in srgb,var(--fg) 7%,transparent);overflow-wrap:anywhere}
+.notice code,.checklist code,.gwsec code:not(.mono){font-family:var(--font-mono);font-size:.86em;padding:.05em .35em;border-radius:var(--r-1);background:color-mix(in srgb,var(--fg) 7%,transparent);overflow-wrap:anywhere}
 
 /* filters: one row above the list they scope */
 .filterbar{display:flex;gap:.6rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -227,3 +227,51 @@ input[type=file]{font-size:.9rem;max-width:100%}
 .adminskelpanel{display:grid;padding-block:var(--sp-2)}
 .adminskelrow{display:flex;gap:var(--sp-6);align-items:center;padding:var(--sp-3) 0;border-top:1px solid var(--line)}
 .adminskelrow:first-child{border-top:0}
+
+/* ---- payment gateway: one card says which keys checkout uses; the forms below change them */
+.gwcard{display:grid;gap:var(--sp-5)}
+.gwhead{display:flex;align-items:center;gap:var(--sp-3) var(--sp-4);flex-wrap:wrap}
+.gwmark{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:var(--r-3);background:var(--brand);color:var(--on-brand);
+  box-shadow:var(--foil),0 1px 2px rgba(63,20,28,.22)}
+.gwmark .lucide{width:26px;height:26px;stroke-width:1.6}
+.gwname{display:grid;gap:2px;min-width:0;flex:1 1 14rem}
+.gwname .note{margin:0}
+.gwfacts{margin:0;padding-top:var(--sp-4);border-top:1px solid var(--line)}
+.gwfacts dd.gwval{display:flex;align-items:center;gap:.35rem .7rem;flex-wrap:wrap}
+.gwfacts .mono{font-size:var(--fs-14)}
+.sealed{display:inline-flex;align-items:center;gap:.3rem;font-size:var(--fs-12);font-weight:600;color:var(--ok)}
+.sealed .lucide{width:14px;height:14px;stroke-width:2.2}
+.bad-text{color:var(--bad);font-weight:600}
+.gwaside{margin:0}
+.gwactions{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:center}
+.gwactions form{margin:0}
+.gwactions .btn .lucide{width:15px;height:15px}
+.gwinline{margin-top:var(--sp-2)}
+.gwmove{display:grid;gap:var(--sp-4);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent-wash) 55%,var(--surface))}
+.gwmove .note{margin:var(--sp-1) 0 0;max-width:68ch}
+.gwmove form .hint{margin-top:var(--sp-2)}
+.gwlead{margin:var(--sp-1) 0 var(--sp-5);max-width:62ch}
+.gwform input.mono{font-family:var(--font-mono);font-size:var(--fs-15)}
+.gwform input.mono::placeholder{font-family:var(--font-sans)}
+.secretwrap>input{padding-right:3rem;font-family:var(--font-mono);font-size:var(--fs-15)}
+.secretwrap>input::placeholder{font-family:var(--font-sans);font-size:var(--fs-15)}
+.secretwrap>.inputbtn{--h:36px;color:var(--muted)}
+.secretwrap>.inputbtn:hover{color:var(--fg)}
+.gwsubmit{display:grid;gap:var(--sp-2);justify-items:start;margin-top:var(--sp-6)}
+.gwsubmit .hint{margin:0;max-width:56ch}
+.gwremove{display:grid;gap:var(--sp-2);justify-items:start;margin-top:var(--sp-8);padding-top:var(--sp-6)}
+.gwremove .note{margin:0}
+.gwside{display:grid;gap:var(--sp-5);align-content:start;min-width:0}
+.gwsteps{margin:0;padding-left:1.3rem;display:grid;gap:var(--sp-4)}
+.gwsteps li{padding-left:.3rem;line-height:1.55}
+.gwsteps li::marker{color:var(--accent-text);font-weight:700}
+.copyfield{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+.copyfield code{flex:1 1 15rem;min-width:0;padding:.5rem .7rem;border-radius:var(--r-2);background:var(--bg-2);border:1px solid var(--line);color:var(--fg);line-height:1.45}
+@media (min-width:900px){
+  .gwmove{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .gwgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+}
+.gwsummary{display:flex;align-items:center;gap:var(--sp-3) var(--sp-4);flex-wrap:wrap}
+.gwsummary .gwmark{width:44px;height:44px;border-radius:var(--r-2)}
+.gwsummary .gwmark .lucide{width:22px;height:22px}
+.todoaction{margin:var(--sp-4) 0 0}

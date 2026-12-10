@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import DesignArt from "@/components/DesignArt";
-import { EnvText, Flash } from "@/components/admin/ui";
+import { Flash } from "@/components/admin/ui";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { adminCall, requireAdmin, type CustomerRow, type Paged } from "@/lib/admin";
 import { catLabel, designs } from "@/lib/designs";
 import { getSettings, logoUrl } from "@/lib/settings";
 import { paymentsKeyState } from "@/lib/paymentsDb";
-import { razorpayConfigured } from "@/lib/razorpay";
-import { addAdminByEmail, customerRole, linkPaymentsKey, saveSettings } from "../actions";
+import { adminGateway, keysInUse } from "@/lib/gateway";
+import { addAdminByEmail, customerRole, saveSettings } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin settings" };
@@ -20,8 +20,9 @@ export default async function AdminSettings({ searchParams }: { searchParams: { 
     getSettings(),
     adminCall<Paged<CustomerRow>>("admin_customers", { p_filter: "admins", p_search: "", p_limit: 100, p_offset: 0 }),
   ]);
-  const pk = await paymentsKeyState();
-  const keysReady = razorpayConfigured() && pk === "ok";
+  const [pk, gwa] = await Promise.all([paymentsKeyState(), adminGateway()]);
+  const gw = keysInUse(gwa);
+  const keysReady = Boolean(gw) && pk === "ok";
 
   return (
     <>
@@ -33,29 +34,17 @@ export default async function AdminSettings({ searchParams }: { searchParams: { 
       </div>
       <Flash ok={searchParams.ok} err={searchParams.err} />
 
-      <section className="panel" aria-labelledby="pay-h">
-        <h2 className="h3" id="pay-h">Payment connection</h2>
-        <ul className="checklist">
-          <li className={razorpayConfigured() ? "is-done" : "is-todo"}>
-            {razorpayConfigured() ? <CircleCheck aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
-            <span>
-              <b>Razorpay keys</b>{" "}
-              <EnvText text={razorpayConfigured() ? "are set." : "are missing: add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel and redeploy."} />
-            </span>
-          </li>
-          <li className={pk === "ok" ? "is-done" : "is-todo"}>
-            {pk === "ok" ? <CircleCheck aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
-            <span>
-              <b>Payments key</b>{" "}
-              <EnvText text={pk === "ok" ? "is connected." : pk === "missing" ? "is missing: add PAYMENTS_DB_SECRET (any random text, 32+ characters) in Vercel and redeploy." : pk === "setup" ? "needs the database update (supabase/setup.sql)." : "is set in Vercel but not connected yet."} />
-            </span>
-          </li>
-        </ul>
-        {pk === "unlinked" && (
-          <form action={linkPaymentsKey}>
-            <button className="btn small" type="submit">Connect payments</button>
-          </form>
-        )}
+      <section className="panel gwsummary" aria-labelledby="pay-h">
+        <span className="gwmark" aria-hidden="true"><CreditCard /></span>
+        <div className="gwname">
+          <h2 className="h3" id="pay-h">Payment gateway</h2>
+          <p className="note">
+            {keysReady && gw
+              ? `Razorpay is connected in ${gw.mode} mode, with keys ${gw.source === "saved" ? "saved in the admin (encrypted)" : "from the Vercel environment"}.`
+              : "Razorpay is not ready yet. Add the keys and finish the setup on the Payment gateway screen."}
+          </p>
+        </div>
+        <Link className="btn ghost small" href="/admin/gateway">Open payment gateway</Link>
       </section>
 
       <form action={saveSettings} className="settingsform">
@@ -107,7 +96,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: { 
             <legend className="sr-only">How hosts publish</legend>
             <label className="radiocard">
               <input type="radio" name="paymentsMode" value="razorpay" defaultChecked={s.paymentsMode === "razorpay"} />
-              <span><b>Hosts pay with Razorpay</b><small>Each invitation is paid for once, at the template price below.{!keysReady && " Razorpay keys are not set yet, so payment will not work until they are."}</small></span>
+              <span><b>Hosts pay with Razorpay</b><small>Each invitation is paid for once, at the template price below.{!keysReady && " Razorpay is not set up yet (see Payment gateway), so payment will not work until it is."}</small></span>
             </label>
             <label className="radiocard">
               <input type="radio" name="paymentsMode" value="free" defaultChecked={s.paymentsMode === "free"} />

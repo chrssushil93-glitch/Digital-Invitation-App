@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { serverClient } from "@/lib/supabase/server";
 import { paymentsDbConfigured, recordOrder } from "@/lib/paymentsDb";
-import { createOrder, razorpayConfigured, razorpayKeyId } from "@/lib/razorpay";
+import { createOrder } from "@/lib/razorpay";
+import { paymentGateway } from "@/lib/gateway";
 import { designBy } from "@/lib/designs";
 import { currentAccount } from "@/lib/auth";
 import { getSettings, isFree, priceOf } from "@/lib/settings";
@@ -20,8 +21,9 @@ export async function POST(req: Request) {
   if (!acct) return fail("Please log in again.", 401);
   if (acct.blocked) return fail("Your account is on hold, so payments are paused.", 403);
 
-  if (!razorpayConfigured() || !paymentsDbConfigured()) {
-    console.error("pay/order: payments are not configured (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, PAYMENTS_DB_SECRET)");
+  const gw = paymentsDbConfigured() ? await paymentGateway() : null;
+  if (!gw) {
+    console.error("pay/order: payments are not set up (Razorpay keys in Admin -> Payment gateway, PAYMENTS_DB_SECRET)");
     return fail("Online payment is not available right now. Please try again later.", 503);
   }
 
@@ -42,12 +44,12 @@ export async function POST(req: Request) {
   const title = `${inv.n1}${inv.n2 ? ` & ${inv.n2}` : ""}`;
 
   try {
-    const order = await createOrder(amount, inv.id, { invite_id: inv.id, design: design.n });
+    const order = await createOrder(gw, amount, inv.id, { invite_id: inv.id, design: design.n });
     // Email and title are copied onto the order so the admin's history survives later deletions.
     await recordOrder({ inviteId: inv.id, owner: acct.userId, orderId: order.id, design: design.n, amount, email: acct.email, title });
     return NextResponse.json({
       ok: true,
-      keyId: razorpayKeyId(),
+      keyId: gw.keyId,
       orderId: order.id,
       amount,
       currency: "INR",

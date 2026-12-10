@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { confirmPayment, markRefunded, paymentsDbConfigured } from "@/lib/paymentsDb";
 import { validWebhookSignature } from "@/lib/razorpay";
+import { paymentGateway } from "@/lib/gateway";
 
 export const dynamic = "force-dynamic";
 
@@ -10,15 +11,21 @@ type Event = { event?: string; payload?: { payment?: { entity?: Entity }; order?
 /**
  * Razorpay webhook (events: payment.captured, order.paid, refund.processed). Publishes the invitation
  * even if the host closed the page before checkout reported back, and marks refunds made in the
- * Razorpay dashboard. Set it up in Razorpay: Settings -> Webhooks -> <site>/api/pay/webhook,
- * with RAZORPAY_WEBHOOK_SECRET as the secret.
+ * Razorpay dashboard. Set it up in Razorpay: Settings -> Webhooks -> <site>/api/pay/webhook, with the
+ * same secret as in Admin -> Payment gateway (Admin -> Payment gateway shows the steps).
  */
 export async function POST(req: Request) {
   const raw = await req.text();
-  if (!validWebhookSignature(raw, req.headers.get("x-razorpay-signature") ?? "")) {
+  const signature = req.headers.get("x-razorpay-signature") ?? "";
+  if (!/^[0-9a-f]{64}$/i.test(signature)) return NextResponse.json({ ok: false }, { status: 400 });
+  if (!paymentsDbConfigured()) return NextResponse.json({ ok: false }, { status: 503 });
+  // Unreadable keys answer 503, so Razorpay tries the event again later instead of dropping it.
+  const gw = await paymentGateway();
+  if (!gw) return NextResponse.json({ ok: false }, { status: 503 });
+  if (!validWebhookSignature(gw.webhookSecret, raw, signature)) {
+    if (!gw.webhookSecret) console.error("pay/webhook: an event arrived but no webhook secret is saved (Admin -> Payment gateway)");
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-  if (!paymentsDbConfigured()) return NextResponse.json({ ok: false }, { status: 503 });
 
   let ev: Event;
   try {

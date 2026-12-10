@@ -5,8 +5,8 @@ import { noStoreFetch } from "@/lib/supabase/fetch";
 /**
  * How the server records Razorpay orders and confirms payments. Instead of Supabase's
  * service role key (which can do anything), the server holds PAYMENTS_DB_SECRET: a key that
- * opens only the three server_* database functions. The database stores just its SHA-256
- * hash, linked by an admin in Admin → Settings. Server-only: never import from a client component.
+ * opens only the server_* database functions. The database stores just its SHA-256 hash,
+ * linked by an admin in Admin → Payment gateway. Server-only: never import from a client component.
  */
 const secret = () => process.env.PAYMENTS_DB_SECRET ?? "";
 
@@ -50,6 +50,26 @@ export async function confirmPayment(orderId: string, paymentId: string, amount:
 export async function markRefunded(paymentId: string): Promise<void> {
   const { error } = await db().rpc("server_payment_refunded", { p_secret: secret(), p_payment_id: paymentId });
   if (error) throw new Error(`server_payment_refunded: ${error.code} ${error.message}`);
+}
+
+export type SealedGateway = { key_id: string; key_secret: string; webhook_secret: string };
+
+/**
+ * The Razorpay keys saved in Admin -> Payment gateway, still encrypted (lib/gateway.ts opens them).
+ * `row` is null when nothing is saved, or when this database cannot hold them yet (not updated, or no
+ * payments key in the environment). `failed` when the database could not be asked, or the payments key
+ * is not linked: the caller must then not take payments with other keys.
+ */
+export async function savedGateway(): Promise<{ row: SealedGateway | null } | { failed: string }> {
+  if (!paymentsDbConfigured()) return { row: null };
+  const { data, error } = await db().rpc("server_gateway", { p_secret: secret() });
+  if (error) {
+    if (error.code === "PGRST202" || error.code === "42883") return { row: null };
+    return { failed: error.code === "42501" ? "the payments key is not linked (Admin -> Payment gateway -> Connect payments)" : `${error.code ?? ""} ${error.message}`.trim() };
+  }
+  const r = data as Partial<SealedGateway> | null;
+  if (!r || typeof r.key_id !== "string" || typeof r.key_secret !== "string") return { row: null };
+  return { row: { key_id: r.key_id, key_secret: r.key_secret, webhook_secret: typeof r.webhook_secret === "string" ? r.webhook_secret : "" } };
 }
 
 /** "ok", "missing" (no key in the environment), "unlinked" (key not linked in the admin) or "setup" (database not updated). */
