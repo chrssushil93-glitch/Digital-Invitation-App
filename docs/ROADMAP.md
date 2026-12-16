@@ -13,7 +13,7 @@ the status of each phase. It is updated as phases land.
 | Accounts | Email + password, email sign-in link, Google, sign-out, session cookies (Supabase Auth) |
 | Invitations | One card per invitation: names, occasion, language (English / हिन्दी / मराठी), date, time, venue, message; structured details (hosts, date and time, full address, map link, dress code, reply-by date, contact) and up to 12 functions, each with its own date, times, place, dress code and note |
 | Creation flow | Five steps in one form — occasion and language, template, details, customise, preview and publish — with the step in the address, a dock to move and save, and the draft kept on the device until the host signs in |
-| Templates | 55 designs: 24 document templates, each with its own layout, type and ornament in English, हिन्दी and मराठी, plus the original 4 illustrated scenes and 27 colour + motif cards; per-template prices set by the admin |
+| Templates | 57 designs: 26 document templates, each with its own layout, type and ornament in English, हिन्दी and मराठी, plus the original 4 illustrated scenes and 27 colour + motif cards; per-template prices set by the admin. Rang Mahal opens behind a stage curtain; Velvet Noel arrives in a sealed envelope and plays as a five-scene story |
 | Template gallery | `/templates`: search (English and Devanagari), occasion filters, sort, saved and recently opened on this device, a preview with the sample in each language, shareable filtered addresses |
 | Card editing | Canva-style editor on the template: select, move, resize, rotate, snap, lock, hide and animate every piece; add text, ornaments, dividers, icons, stickers, shapes and photos; backgrounds, layers, zoom, undo/redo; bottom sheets on phones. Saved drafts save themselves, and every save keeps a copy in a version history (latest 30) that can be restored |
 | Guest page | `/i/<slug>`: 3D pooja-door opening, the card, music, who is hosting, when and where with the address, the host's own map pin and dress code, the programme of functions, RSVP (name, yes/maybe/no, head count, note) with the reply-by date, who to call, view count |
@@ -149,6 +149,21 @@ drawn in SVG and CSS, with no photos or video. A tap, Enter or Space opens it, a
 about three seconds. With reduced motion the curtain is skipped and the card shows straight away; without
 JavaScript the card shows with no curtain. The candles and petals pause while the card is off screen.
 `curtain_e2e` covers it on phone and desktop sizes, in Hindi, with reduced motion and with JavaScript off.
+
+**Velvet Noel, the envelope and story cards.** Velvet Noel is a Christmas party template painted rather than
+drawn: its pictures (a burgundy envelope embossed with pine and holly under a gold wax seal, a room with a
+lit tree, a mantel with a garland, candles and a fire, four round thumbnails) are rendered in code at phone
+size and served as WebP from `public/scenes/noel` (`Doc.art` puts a picture behind a page). The card arrives
+in the envelope (`Doc.intro = "envelope"`, `components/EnvelopeReveal.tsx`): a tap lifts the flap and the
+envelope sinks away, then the cover's lettering comes in out of a blur as on the curtain. The cover is a
+normal document page, so the editor moves and restyles its words. After it, `components/StoryCard.tsx`
+plays four more scenes written from the details: the message with the date and time, the place, dress code
+and what to bring on rose-gold cards (a card the host left empty is left out), the reply with the contact's
+number, a QR code of the guest link and "Reply now" (which goes to the reply form), and a goodbye under the
+tree. Bars at the top fill as each scene plays; a tap, swipe or the arrow keys move on or back, holding pauses.
+The tree's lights glint and gold dust drifts (`Doc.fx.glints`, `dust`); the page plays its own music box
+carol (`Doc.music`). A new optional detail, "What to bring" (`details.bring`), shows on every guest page.
+Reduced motion skips the envelope and the autoplay; without JavaScript the scenes stand one under another.
 
 **Phase 3 notes.** The wizard, the details and functions, the guest page's programme, autosave and the
 version history are covered by browser tests on phone and desktop sizes (`wizard_e2e`, `history_e2e`,

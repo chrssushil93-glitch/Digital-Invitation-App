@@ -155,13 +155,36 @@ export type DocFx = {
   flames?: Spark[];
   glints?: Spark[];
   petals?: { n: number; cs: string[] };
+  /** Specks of gold dust drifting down through the light, n of them in these colours. */
+  dust?: { n: number; cs: string[] };
+};
+
+/**
+ * A card told as a short story after its cover (components/StoryCard.tsx): the host's details on scenes of
+ * their own, each a picture under the words. Pictures are paths under public/.
+ * - envelope: the sealed envelope the card arrives in (Doc.intro "envelope"): the open envelope behind,
+ *   its flap's outside with the seal, and the flap's inside as it shows once lifted.
+ * - scenes: the picture behind the date, the details and the reply (one room), and behind the goodbye.
+ * - thumbs: round pictures beside the date, the place, the dress code and what to bring.
+ */
+export type Story = {
+  envelope: { back: string; flap: string; flapIn: string };
+  scenes: { room: string; farewell: string };
+  thumbs: { date: string; place: string; dress: string; bring: string };
 };
 
 /**
  * grain: a fine paper texture over the page, 0 (none) to 1. intro: how the card opens for a guest, a
- * velvet stage curtain (components/CurtainReveal.tsx) instead of the carved door. fx: its living layer.
+ * velvet stage curtain (components/CurtainReveal.tsx) or a sealed envelope (components/EnvelopeReveal.tsx)
+ * instead of the carved door. fx: its living layer. art: a picture (a path under public/) drawn behind
+ * the page instead of its own artwork, for templates painted rather than drawn. story: scenes after the cover.
  */
-export type Doc = { v: 1; theme: Theme; pages: Page[]; grain?: number; intro?: "curtain"; fx?: DocFx };
+export type Doc = {
+  v: 1; theme: Theme; pages: Page[]; grain?: number; intro?: "curtain" | "envelope"; fx?: DocFx;
+  art?: { back: string }; story?: Story;
+  /** The music the guest's page plays for this template (a path under public/), instead of the usual track. */
+  music?: string;
+};
 
 // ---------------------------------------------------------------- colours and fills
 
@@ -369,10 +392,13 @@ const hasFront = (page: Page) => page.els.some((e) => e.t !== "block" && e.front
 /** The stage curtain a card opens behind (Doc.intro): its two leaves and the valance over them. */
 export const CURTAIN_FILES = { left: "curtain-left.svg", right: "curtain-right.svg", top: "curtain-top.svg" } as const;
 
-/** The artwork files of a template: the layers, each small ornament in its text (o-<element>-<item>.svg), its curtain. */
+/**
+ * The artwork files of a template: the layers, each small ornament in its text (o-<element>-<item>.svg), its
+ * curtain. A template painted as a picture (Doc.art) has no back layer of its own.
+ */
 export function artFiles(doc: Doc): string[] {
   const page = doc.pages[0];
-  const files = ["back.svg", ...(hasFront(page) ? ["front.svg"] : []), ...(doc.intro === "curtain" ? Object.values(CURTAIN_FILES) : [])];
+  const files = [...(doc.art ? [] : ["back.svg"]), ...(hasFront(page) ? ["front.svg"] : []), ...(doc.intro === "curtain" ? Object.values(CURTAIN_FILES) : [])];
   page.els.forEach((e, i) => {
     if (e.t === "block") e.items.forEach((it, j) => it.k === "orn" && files.push(`o-${i}-${j}.svg`));
   });
@@ -405,19 +431,29 @@ export function curtainUrls(doc: Doc | undefined, id: string): { left: string; r
   return { left: artUrl(id, CURTAIN_FILES.left), right: artUrl(id, CURTAIN_FILES.right), top: artUrl(id, CURTAIN_FILES.top) };
 }
 
+/** A picture under public/, with this deploy's version so a changed picture is fetched again. */
+export const picUrl = (path: string) => `${path}?v=${process.env.NEXT_PUBLIC_ART_V ?? "0"}`;
+
+/** The sealed envelope a template's card arrives in (Doc.intro), as image addresses; null for any other opening. */
+export function envelopeUrls(doc: Doc | undefined): { back: string; flap: string; flapIn: string } | null {
+  if (doc?.intro !== "envelope" || !doc.story) return null;
+  const e = doc.story.envelope;
+  return { back: picUrl(e.back), flap: picUrl(e.flap), flapIn: picUrl(e.flapIn) };
+}
+
 /** A page's artwork: the files of a built-in template, or (for a document of the host's own) data addresses. */
 export function artOf(doc: Doc, id?: string): { back: string; front: string; item: (el: number, it: number) => string } {
   const page = doc.pages[0];
   if (id) {
     return {
-      back: artUrl(id, "back.svg"),
+      back: doc.art ? picUrl(doc.art.back) : artUrl(id, "back.svg"),
       front: hasFront(page) ? artUrl(id, "front.svg") : "",
       item: (el, it) => artUrl(id, `o-${el}-${it}.svg`),
     };
   }
   const { back, front } = layersOf(doc, page);
   return {
-    back,
+    back: doc.art ? picUrl(doc.art.back) : back,
     front,
     item: (el, it) => {
       const b = page.els[el];

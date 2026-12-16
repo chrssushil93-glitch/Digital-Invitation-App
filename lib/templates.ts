@@ -706,6 +706,55 @@ const rangMahal: Doc = {
   },
 };
 
+// ---------------------------------------------------------------- the velvet envelope
+
+/**
+ * Velvet Noel: a Christmas party told as a short story. The card arrives in a burgundy envelope embossed
+ * with pine and holly and sealed in gold wax (intro). Its cover is a painted room with a lit tree; then a
+ * mantel scene carries the date, the place, the dress code and what to bring on rose-gold cards, the
+ * reply with a QR code, and a goodbye under the tree (story, components/StoryCard.tsx). The pictures are
+ * rendered in code at full phone size (public/scenes/noel); the tree's lights twinkle and gold dust drifts.
+ */
+const CHAMPAGNE_GOLD = ["#b58a4c", "#f7e3bf", "#d4a96a", "#fff3dc", "#c0915a", "#ecd0a0"];
+const NOEL = "/scenes/noel/";
+const velvetNoel: Doc = {
+  ...doc(
+    { bg: "#2a0509", ink: "#fbefdc", accent: "#e7c08a", soft: "#f2dcc0", foil: CHAMPAGNE_GOLD, display: "cormorant", body: "montserrat", script: "pinyon" },
+    "#2a0509",
+    [
+      block(80, 66, 740, 440, [
+        el("gk", { f: "body", s: 22, wt: 500, caps: true, ls: 0.34, c: "soft", text: { en: "You're invited to", hi: "आप आमंत्रित हैं", mr: "आपणास आमंत्रण" } }),
+        el("occ", { f: "script", s: 128, lh: 0.98, c: "foil", lines: 2, text: { en: "{occ} Party", hi: "{occ} पार्टी", mr: "{occ} पार्टी" } }),
+        text({ en: "Hosted by", hi: "निमंत्रक", mr: "निमंत्रक" }, { f: "body", s: 19, wt: 500, caps: true, ls: 0.3, c: "soft" }),
+        el("names", { f: "script", s: 72, lh: 1.05, c: "ink", lines: 1, names: { layout: "inline", amp: { text: "&", f: "script", s: 60, c: "foil" } } }),
+      ], { v: "top", gap: 12 }),
+    ],
+  ),
+  art: { back: `${NOEL}cover.webp` },
+  intro: "envelope",
+  // "We Wish You a Merry Christmas" (traditional) as a music box with strings and sleigh bells, synthesised for the template
+  music: "/audio/christmas-carol.mp3",
+  fx: {
+    halo: "rgba(24,2,6,.75)",
+    // the star, then the lights at the front of the tree
+    glints: [[450, 607, 30],
+    [264, 1226, 15], [214, 1407, 12], [575, 1040, 12], [466, 1468, 15], [255, 1504, 12], [383, 958, 12],
+    [165, 1637, 15], [376, 1515, 12], [307, 1658, 12], [168, 1590, 15], [150, 1641, 12], [699, 1591, 12],
+    [434, 893, 15], [774, 1606, 12], [244, 1354, 12], [598, 1391, 15], [639, 1475, 12], [405, 858, 12],
+    [132, 1651, 15], [523, 1515, 12], [791, 1642, 12], [409, 1590, 15], [458, 791, 12], [242, 1411, 12],
+    [696, 1631, 15], [523, 1005, 12], [499, 1319, 12], [632, 1242, 15], [659, 1300, 12], [644, 1689, 12],
+    [412, 1291, 15], [459, 962, 12], [648, 1294, 12], [222, 1611, 15], [264, 1688, 12], [365, 927, 12],
+    [348, 1439, 15], [665, 1579, 12], [464, 1306, 12], [269, 1332, 15], [450, 946, 12], [344, 994, 12],
+    [552, 1288, 15], [239, 1688, 12]],
+    dust: { n: 18, cs: ["#ffe7a8", "#f3c66b", "#fff4d6"] },
+  },
+  story: {
+    envelope: { back: `${NOEL}env-back.webp`, flap: `${NOEL}env-flap.webp`, flapIn: `${NOEL}env-flap-in.webp` },
+    scenes: { room: `${NOEL}mantel.webp`, farewell: `${NOEL}cover.webp` },
+    thumbs: { date: `${NOEL}th-tree.webp`, place: `${NOEL}th-hearth.webp`, dress: `${NOEL}th-bow.webp`, bring: `${NOEL}th-gifts.webp` },
+  },
+};
+
 /**
  * The templates as designs, in the order the gallery features them. a and b (background and ink) give
  * the template's colours to places that show a swatch; m is the nearest motif of the original designs.
@@ -713,6 +762,7 @@ const rangMahal: Doc = {
 export const TEMPLATE_DESIGNS: Design[] = [
   { n: "Shubh Vivah", c: "wedding", p: 499, a: "#5c0f1e", b: "#e8c992", m: "arch", doc: shubhVivah },
   { n: "Rang Mahal", c: "wedding", p: 499, a: "#3d050c", b: "#e6bd63", m: "arch", doc: rangMahal },
+  { n: "Velvet Noel", c: "christmas", p: 299, a: "#2a0509", b: "#e7c08a", m: "tree", doc: velvetNoel },
   { n: "Ivory Edition", c: "wedding", p: 399, a: "#f6f0e5", b: "#1f1b16", m: "arch", doc: ivoryEdition },
   { n: "Party Pop", c: "birthday", p: 199, a: "#fff4e0", b: "#23205a", m: "balloons", doc: partyPop },
   { n: "Sheesh Mahal", c: "wedding", p: 499, a: "#0e3b2e", b: "#d4af61", m: "arch", doc: sheeshMahal },

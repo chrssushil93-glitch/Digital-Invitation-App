@@ -74,7 +74,7 @@ function readFields(fd: FormData, owner: string, s: SiteSettings): { problem: "n
   if (!n1) return { problem: "name" };
   const rawDetails = {
     hosts: str(fd, "d_hosts", 400), date: str(fd, "d_date", 10), time: str(fd, "d_time", 5), address: str(fd, "d_address", 600),
-    map: str(fd, "d_map", 400), dress: str(fd, "d_dress", 300), rsvp_by: str(fd, "d_rsvp_by", 10),
+    map: str(fd, "d_map", 400), dress: str(fd, "d_dress", 300), bring: str(fd, "d_bring", 400), rsvp_by: str(fd, "d_rsvp_by", 10),
     contact_name: str(fd, "d_contact_name", 200), contact_phone: str(fd, "d_contact_phone", 40),
   };
   if (Object.keys(detailProblems(rawDetails)).length) return { problem: "details" };

@@ -244,8 +244,8 @@
 .dfx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .dfx.front{z-index:3}
 .fxdim{position:absolute;inset:0}
-.fxfl,.fxgl,.fxpt{display:none;position:absolute}
-.crcard :is(.fxfl,.fxgl,.fxpt),.cardplay :is(.fxfl,.fxgl,.fxpt){display:block}
+.fxfl,.fxgl,.fxpt,.fxds{display:none;position:absolute}
+.crcard :is(.fxfl,.fxgl,.fxpt,.fxds),.cardplay :is(.fxfl,.fxgl,.fxpt,.fxds){display:block}
 /* a flame's warm glow, breathing irregularly (--t its own pace, --dl where in it the flame starts) */
 .fxfl{width:calc(var(--z) * 3.4);height:calc(var(--z) * 3.4);margin:calc(var(--z) * -1.7) 0 0 calc(var(--z) * -1.7);border-radius:50%;
   background:radial-gradient(closest-side,rgba(255,232,164,.8),rgba(255,176,74,.32) 42%,rgba(255,140,40,0));
@@ -268,7 +268,12 @@
   90%{opacity:.9}100%{opacity:0;transform:translate3d(calc(var(--sx) * -.4),184cqw,0)}}
 @keyframes fxturn{from{transform:rotate(0deg) rotateX(15deg)}to{transform:rotate(var(--r)) rotateX(75deg) rotateY(45deg)}}
 .cr[data-idle] .dfx *{animation-play-state:paused}
-@media (prefers-reduced-motion: reduce){.fxfl,.fxgl,.fxpt{display:none!important}}
+.fxds{top:0;width:var(--z);height:var(--z);margin-left:calc(var(--z) * -.5);border-radius:50%;opacity:0;
+  background:radial-gradient(closest-side,#fff,var(--pc) 30%,color-mix(in srgb,var(--pc) 35%,transparent) 55%,transparent);
+  animation:fxdust var(--t) linear var(--dl) infinite}
+@keyframes fxdust{0%{opacity:0;transform:translate3d(0,-4cqw,0)}12%{opacity:.85}48%{opacity:.35;transform:translate3d(var(--sx),86cqw,0)}
+  62%{opacity:.9}100%{opacity:0;transform:translate3d(calc(var(--sx) * -.5),182cqw,0)}}
+@media (prefers-reduced-motion: reduce){.fxfl,.fxgl,.fxpt,.fxds{display:none!important}}
 
 /* ---- the stage curtain a card opens behind (Doc.intro "curtain", components/CurtainReveal.tsx).
    Closed, the curtain hangs over the card, edging closer; a tap draws the leaves aside (bunching towards
@@ -319,6 +324,159 @@
 @keyframes crblur{from{opacity:0;filter:blur(1.4cqw);transform:scale(1.05)}55%{opacity:1}to{opacity:1;filter:blur(0);transform:none}}
 @media (prefers-reduced-motion: reduce){.crstage{display:none}}
 
+
+/* ---- the sealed envelope a card arrives in (Doc.intro "envelope", components/EnvelopeReveal.tsx).
+   Sealed, the envelope lies over the card, breathing a little closer, and its wax seal glints now and then.
+   A tap lifts the flap towards the guest and over the top while the envelope draws back, then the envelope
+   sinks out of the frame and the scene inside settles into place; the lettering follows out of a blur. */
+.cr.env{container-type:inline-size}
+.cr.env .crcard{--a0:1.75s}
+.cr.env .crstage{background:none}
+.envstage{perspective:250cqw;perspective-origin:50% 15%}
+.envset{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 55%}
+.envback,.envface{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.envback{inset:0;width:100%;height:100%;box-shadow:0 3cqw 9cqw rgba(10,0,2,.55)}
+.envflap{position:absolute;left:0;top:0;z-index:1;width:100%;height:58.333%;transform-origin:50% 0;transform-style:preserve-3d}
+.envface{inset:0;width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.envface.in{transform:rotateX(180deg)}
+.envglint{position:absolute;left:50%;top:80.4%;width:42cqw;height:42cqw;margin:-21cqw 0 0 -21cqw;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,238,196,.6),rgba(255,214,140,.2) 45%,transparent);mix-blend-mode:screen;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden}
+.cr.env[data-phase="closed"] .envglint{animation:envglint 3.4s ease-in-out .8s infinite}
+@keyframes envglint{0%,100%{opacity:0;transform:scale(.8)}45%{opacity:1;transform:scale(1.06)}}
+.cr.env[data-phase="closed"] .envset{animation:envbreathe 7s ease-in-out infinite alternate}
+@keyframes envbreathe{to{transform:scale(1.025)}}
+.cr.env[data-phase="opening"] .envstage{cursor:default}
+.cr.env[data-phase="opening"] .envflap{animation:envflap 1.2s cubic-bezier(.55,.05,.35,1) .1s both}
+@keyframes envflap{to{transform:rotateX(180deg)}}
+.cr.env[data-phase="opening"] .envset{animation:envaway 2.85s cubic-bezier(.45,0,.3,1) both}
+@keyframes envaway{0%{transform:none}40%{transform:translateY(18%) scale(.78)}54%{transform:translateY(18%) scale(.78)}100%{transform:translateY(175%) scale(.78)}}
+@media (prefers-reduced-motion: reduce){.envstage{display:none}}
+
+/* ---- a card told as a story (Doc.story, components/StoryCard.tsx): scenes one over another in the
+   card's frame, the one playing on top, a bar per scene at the top filling as it plays (its end moves the
+   story on). Sizes are shares of the card's width (cqw), like the card's own. */
+.story{position:relative;isolation:isolate;aspect-ratio:9/16;container-type:inline-size;overflow:hidden;border-radius:5.5% / 3.094%;
+  background:#1c0306;color:var(--ink);outline:none;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;cursor:pointer}
+.story:focus-visible{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--brand)}
+.gstage .story{box-shadow:var(--sh-paper-lift)}
+.gstage .story .gcard{box-shadow:none}
+.stscene{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s linear .8s}
+.stscene[data-on]{opacity:1;visibility:visible;transition:opacity .8s ease}
+.stscene>.gcard{width:100%;height:100%;border-radius:0}
+.stpic{position:absolute;inset:0;z-index:0;overflow:hidden}
+.stpic img{display:block;width:100%;height:100%;max-width:none;object-fit:cover}
+.stscene[data-on] .stpic img{animation:stkb 16s cubic-bezier(.2,.6,.3,1) both}
+@keyframes stkb{from{transform:scale(1.12) translateY(1.5%)}}
+/* progress */
+.stbars{position:absolute;z-index:6;top:2.4cqw;left:3.4cqw;right:3.4cqw;display:flex;gap:1.1cqw;pointer-events:none}
+.gstage:has(.music) .stbars{right:calc(3.4cqw + 46px)}
+.stbar{flex:1;height:max(2px,.62cqw);border-radius:9px;background:rgba(255,240,222,.3);overflow:hidden;box-shadow:0 0 1cqw rgba(0,0,0,.2)}
+.stbar i{display:block;width:100%;height:100%;border-radius:inherit;background:rgba(255,248,236,.96);transform:scaleX(0);transform-origin:0 50%}
+.stbar.done i{transform:none}
+.story[data-play] .stbar.on i{animation:stfill var(--dur) linear forwards}
+.story[data-paused] .stbar.on i,.cr[data-idle] .stbar.on i{animation-play-state:paused}
+@keyframes stfill{to{transform:none}}
+.cr:is([data-phase="init"],[data-phase="closed"]) .stbars{opacity:0}
+/* controls */
+.stctl,.stnav{position:absolute;z-index:6;display:grid;place-items:center;padding:0;border-radius:50%;cursor:pointer;color:#fff;
+  border:1px solid rgba(255,236,214,.32);background:rgba(28,4,8,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.stctl{top:5.4cqw;left:3.2cqw;width:max(30px,8cqw);height:max(30px,8cqw)}
+.stctl .lucide{width:45%;height:45%}
+.stnav{top:50%;width:max(34px,9.5cqw);height:max(34px,9.5cqw);margin-top:calc(max(34px,9.5cqw) / -2);opacity:0;transition:opacity var(--t-fast,.15s)}
+.stnav.prev{left:2.4cqw}
+.stnav.next{right:2.4cqw}
+.stnav .lucide{width:50%;height:50%}
+.stnav:disabled{display:none}
+.story:hover .stnav,.stnav:focus-visible{opacity:1}
+.stctl:focus-visible,.stnav:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--brand)}
+@media (hover:none){.stnav{display:none}}
+
+/* the words: a column clear of the fireplace on the right and the candles at the foot */
+.stcol{position:absolute;z-index:2;left:4cqw;right:24cqw;top:21%;bottom:20%;display:flex;flex-direction:column;justify-content:center;gap:9cqw}
+.story .stcol p{margin:0}
+.stmsg{font-family:var(--sf);color:var(--ink);text-align:center;line-height:1.28;text-wrap:balance;text-shadow:0 .3cqw 1.4cqw rgba(20,2,6,.7);padding:0 1cqw}
+.stmsg.m1{font-size:7.4cqw}
+.stmsg.m2{font-size:6cqw}
+.stmsg.m3{font-size:4.8cqw;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+.scard{position:relative;border:max(1px,.3cqw) solid rgba(242,206,178,.82);border-radius:3.2cqw;padding:6cqw 4.6cqw 4.4cqw;
+  background:linear-gradient(135deg,rgba(34,3,9,.5),rgba(34,3,9,.22));-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);
+  box-shadow:0 1cqw 5cqw rgba(10,0,2,.25)}
+.scard.r{width:calc(100% - 8cqw);margin-right:auto;padding-right:17cqw;text-align:start}
+.scard.l{width:calc(100% - 8cqw);margin-left:auto;padding-left:17cqw;text-align:end}
+.spill{position:absolute;top:0;transform:translateY(-58%);padding:1.35cqw 4cqw 1.25cqw;border-radius:1.5cqw;white-space:nowrap;
+  background:linear-gradient(90deg,#efc29d,#fde5cb 52%,#e8b48d);color:#4a0d18;font:600 3.2cqw/1 var(--bf);letter-spacing:.09em;text-transform:uppercase;
+  box-shadow:0 .5cqw 1.8cqw rgba(0,0,0,.35)}
+.scard.r .spill{left:5cqw}
+.scard.l .spill{right:5cqw}
+.sthumb{position:absolute;top:50%;width:27cqw;height:27cqw;margin-top:-13.5cqw;border-radius:50%;padding:.55cqw;
+  background:linear-gradient(135deg,#fae3c9,#c88e63 45%,#f4d0aa 70%,#a8714b);box-shadow:0 0 5cqw rgba(255,186,110,.3),0 1cqw 3cqw rgba(0,0,0,.5)}
+.sthumb img{display:block;width:100%;height:100%;max-width:none;border-radius:50%;object-fit:cover}
+.scard.r .sthumb{right:-13.5cqw}
+.scard.l .sthumb{left:-13.5cqw}
+.stx{display:grid;gap:1.4cqw;min-width:0;overflow-wrap:anywhere}
+.scard.l .stx{justify-items:end}
+.sbig{font:500 4.9cqw/1.22 var(--bf);color:var(--ink)}
+.ssmall{font:500 3.05cqw/1.5 var(--bf);letter-spacing:.06em;text-transform:uppercase;color:var(--soft);white-space:pre-line}
+.ssmall.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.smap{display:inline-flex;align-items:center;gap:.35em;width:max-content;margin-top:.6cqw;font:600 2.9cqw/1.2 var(--bf);color:#fde5cb;
+  text-decoration:underline;text-decoration-color:rgba(253,229,203,.45);text-underline-offset:.5cqw}
+.smap .lucide{width:2.8cqw;height:2.8cqw}
+.stdetails{gap:10.5cqw}
+.stdetails.n3{top:15%;bottom:17%}
+.stdetails.n1{gap:0}
+/* the reply */
+.strsvp{align-items:center;text-align:center;gap:2.2cqw;top:19%;bottom:9%}
+.sbefore{font:500 4.2cqw/1.2 var(--df);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.sscript{font-family:var(--sf);font-size:16cqw;line-height:1.08;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 .3cqw 1cqw rgba(20,2,6,.6));padding:0 2cqw}
+.sscript.deva{font-size:10.5cqw;line-height:1.35}
+.sphone{font:500 5.6cqw/1.2 var(--df);color:var(--ink);text-decoration:none;letter-spacing:.02em}
+.scontact{font:500 3cqw/1.3 var(--bf);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.sqr{position:relative;margin-top:4cqw;padding:6.4cqw 4.2cqw 4.2cqw;border:max(1px,.3cqw) solid rgba(242,206,178,.82);border-radius:3.2cqw;
+  background:rgba(34,3,9,.3);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+.sqr .spill{left:50%;transform:translate(-50%,-58%)}
+.sqrimg{display:block;width:34cqw;height:34cqw;border-radius:1.4cqw;background:#fff8ee}
+.sreply{display:inline-flex;align-items:center;justify-content:center;margin-top:3cqw;padding:2.6cqw 7cqw;border:0;border-radius:99px;cursor:pointer;
+  background:linear-gradient(90deg,#efc29d,#fde5cb 52%,#e8b48d);color:#4a0d18;font:700 3.6cqw/1 var(--bf);letter-spacing:.06em;text-transform:uppercase;
+  box-shadow:0 .8cqw 3cqw rgba(0,0,0,.4),0 0 4cqw rgba(255,200,140,.25)}
+.sreply:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--brand)}
+span.sreply{cursor:inherit}
+/* goodbye */
+.stsoon{position:absolute;z-index:2;left:50%;top:5%;width:70cqw;margin-left:-35cqw;aspect-ratio:100/82;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqw}
+.sring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stsoon .sscript{position:relative;font-size:15cqw;line-height:1.02;max-width:46cqw;text-align:center}
+.stsoon .sscript.deva{font-size:10cqw;line-height:1.35;max-width:60cqw}
+.story .sfrom{position:relative;max-width:50cqw;margin:0;text-align:center;font:500 2.9cqw/1.4 var(--bf);letter-spacing:.14em;text-transform:uppercase;color:var(--soft);
+  text-shadow:0 .3cqw 1.2cqw rgba(20,2,6,.8);text-wrap:balance}
+.sdot{opacity:0}
+.sringline{stroke-dashoffset:0}
+.stscene[data-on] .sdot{animation:stdot .5s ease-out calc(.5s + var(--d)) both,sttw 2.6s ease-in-out calc(1.2s + var(--d)) infinite alternate}
+@keyframes stdot{from{opacity:0;transform:scale(0)}to{opacity:1}}
+@keyframes sttw{from{opacity:1}to{opacity:.35}}
+.sdot{transform-box:fill-box;transform-origin:center}
+.sstar{transform-box:fill-box;transform-origin:center;opacity:0}
+.stscene[data-on] .sstar{animation:ststar 3s ease-in-out 2s infinite}
+.stscene[data-on] .sstar.b{animation-delay:3.2s}
+@keyframes ststar{0%,100%{opacity:0;transform:scale(.3) rotate(0)}40%{opacity:1;transform:scale(1.1) rotate(45deg)}70%{opacity:.2;transform:scale(.6) rotate(80deg)}}
+/* entrances: each scene's words and cards come in as it starts */
+.stscene[data-on] .sa{animation:stblur 1.4s cubic-bezier(.25,.6,.25,1) calc(.3s + var(--k,0) * .32s) backwards}
+.stscene[data-on] .scard.r{animation:stinr 1s cubic-bezier(.2,.7,.2,1) calc(.45s + var(--k) * .5s) backwards}
+.stscene[data-on] .scard.l{animation:stinl 1s cubic-bezier(.2,.7,.2,1) calc(.45s + var(--k) * .5s) backwards}
+.stscene[data-on] .scard .spill{animation:stpop .7s cubic-bezier(.3,1.5,.5,1) calc(.85s + var(--k) * .5s) backwards}
+.stscene[data-on] .sthumb{animation:stthumb 1.1s cubic-bezier(.2,.8,.2,1) calc(.7s + var(--k) * .5s) backwards}
+.stscene[data-on] .sqr{animation:stblur 1.2s cubic-bezier(.25,.6,.25,1) calc(.3s + var(--k) * .32s) backwards}
+@keyframes stblur{from{opacity:0;filter:blur(1.2cqw);transform:scale(1.04)}55%{opacity:1}to{filter:blur(0);transform:none}}
+@keyframes stinr{from{opacity:0;transform:translateX(12cqw)}}
+@keyframes stinl{from{opacity:0;transform:translateX(-12cqw)}}
+@keyframes stpop{from{opacity:0;transform:translateY(-58%) scale(.5)}}
+.sqr .spill{animation:none!important}
+@keyframes stthumb{from{opacity:0;transform:scale(.55) rotate(-25deg)}}
+@media (prefers-reduced-motion: reduce){
+  .stscene,.stscene[data-on]{transition:none}
+  .stscene[data-on] :is(.stpic img,.sa,.scard,.spill,.sthumb,.sqr,.sdot,.sstar){animation:none!important}
+  .sdot{opacity:1}
+}
 
 /* ==========================================================================
    The guest's page (app/i/[slug]): the card on a warm desk, when and where, the reply card.

@@ -7,6 +7,8 @@ import InviteReveal from "@/components/InviteReveal";
 import EventsEditor from "@/components/EventsEditor";
 import FontPicker from "@/components/FontPicker";
 import InviteCard from "@/components/InviteCard";
+import StoryCard from "@/components/StoryCard";
+import { qrUrl } from "@/lib/qr";
 import PayButton from "@/components/PayButton";
 import { useCardEditor } from "@/components/CardEditor";
 import { useEditState } from "@/components/EditorDock";
@@ -14,9 +16,9 @@ import { useWizard } from "@/components/Wizard";
 import { STEPS, type StepId } from "@/lib/steps";
 import { G } from "@/lib/i18n";
 import { occasionIcon } from "@/lib/icons";
-import { categories, categoryOf, catLabel, cats, sampleDates, sampleFor, type CategoryId, type Design, type Lang } from "@/lib/designs";
+import { categories, categoryOf, catLabel, cats, designBy, sampleDates, sampleFor, type CategoryId, type Design, type Lang } from "@/lib/designs";
 import {
-  LIMITS, cleanEvents, formatDate, formatShortDate, formatTime, isMapUrl, isPhone, type Details, type EventItem,
+  LIMITS, cleanDetails, cleanEvents, formatDate, formatShortDate, formatTime, isMapUrl, isPhone, type Details, type EventItem,
 } from "@/lib/details";
 
 /** A field's current value in the editor's form. */
@@ -320,6 +322,10 @@ export function DetailsStep({ formId, values, details, events }: {
             <label htmlFor="d_dress">Dress code <span className="opt">optional</span></label>
             <input id="d_dress" name="d_dress" type="text" maxLength={LIMITS.dress} placeholder="e.g. Indian festive" defaultValue={details.dress} />
           </div>
+          <div className="field">
+            <label htmlFor="d_bring">What to bring <span className="opt">optional</span></label>
+            <input id="d_bring" name="d_bring" type="text" maxLength={LIMITS.bring} placeholder="e.g. A wrapped gift for the gift exchange" defaultValue={details.bring} />
+          </div>
         </section>
 
         <section className="dtsec" aria-labelledby="dt-fns">
@@ -429,13 +435,27 @@ export function PublishStep({
     { k: "Replies by", v: s.d_rsvp_by ? formatDate(s.d_rsvp_by, "en") : "No date set", to: "details" },
   ];
   const stepLabel = (id: StepId) => STEPS.find((x) => x.id === id)?.label ?? "";
+  // a template told as a story shows its scenes too, written from the details as they stand in the form
+  const tpl = designBy(ed.inv.design).doc;
+  const previewDetails = cleanDetails(
+    Object.fromEntries(Object.entries(s).filter(([k]) => k.startsWith("d_")).map(([k, v]) => [k.slice(2), v])),
+  );
 
   return (
     <div className="pubstep">
       <div className="pubstage">
         <div className="gstage pubguest" lang={ed.lang}>
           <InviteReveal key={ed.inv.design} design={ed.inv.design} hint={G[ed.lang].tap} replay>
-            <InviteCard inv={{ ...ed.inv, layout: ed.layout }} lang={ed.lang} />
+            {tpl?.story ? (
+              <StoryCard
+                story={tpl.story} theme={tpl.theme} fx={tpl.fx} inv={{ ...ed.inv, layout: ed.layout }} lang={ed.lang} details={previewDetails}
+                qr={qrUrl(`${origin}/i/${slug || "your-link"}`)}
+              >
+                <InviteCard inv={{ ...ed.inv, layout: ed.layout }} lang={ed.lang} />
+              </StoryCard>
+            ) : (
+              <InviteCard inv={{ ...ed.inv, layout: ed.layout }} lang={ed.lang} />
+            )}
           </InviteReveal>
         </div>
         <p className="note pubcap">What a guest sees when they open your link.</p>

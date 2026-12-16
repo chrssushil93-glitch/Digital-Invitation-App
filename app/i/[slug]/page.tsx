@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CalendarClock, ExternalLink, MapPin, Phone, Shirt } from "lucide-react";
+import { CalendarClock, ExternalLink, Gift, MapPin, Phone, Shirt } from "lucide-react";
 import { serverClient } from "@/lib/supabase/server";
 import { G, asLang } from "@/lib/i18n";
 import GuestForm from "@/components/GuestForm";
-import InviteReveal, { opensWithCurtain } from "@/components/InviteReveal";
+import InviteReveal, { opensThroughDoor } from "@/components/InviteReveal";
+import StoryCard from "@/components/StoryCard";
+import { designBy } from "@/lib/designs";
+import { qrUrl } from "@/lib/qr";
+import { siteOrigin } from "@/lib/studio";
 import InviteCard from "@/components/InviteCard";
 import DoorCredit from "@/components/DoorCredit";
 import MusicPlayer from "@/components/MusicPlayer";
@@ -72,6 +76,9 @@ export default async function GuestPage({ params }: { params: { slug: string } }
   // The host's own pin when they pasted one; otherwise a search for what they wrote.
   const maps = d.map || (venue || d.address ? mapsSearch([venue, d.address.replace(/\n/g, ", ")].filter(Boolean).join(", ")) : "");
   const phone = d.contact_phone;
+  // a template told as a story carries the date, details and reply on scenes of its own after the cover
+  const tpl = designBy(inv.design).doc;
+  const cardNode = <InviteCard inv={card} lang={lang} />;
 
   return (
     <div className="guestpage" lang={lang}>
@@ -79,13 +86,17 @@ export default async function GuestPage({ params }: { params: { slug: string } }
       <main id="main" className="guest">
         <div className="gstage">
           <InviteReveal design={inv.design} hint={g.tap}>
-            <InviteCard inv={card} lang={lang} />
+            {tpl?.story ? (
+              <StoryCard story={tpl.story} theme={tpl.theme} fx={tpl.fx} inv={card} details={d} lang={lang} qr={qrUrl(`${siteOrigin()}/i/${inv.slug}`)} replyable>
+                {cardNode}
+              </StoryCard>
+            ) : cardNode}
           </InviteReveal>
-          <MusicPlayer src="/audio/wedding-music.mp3" label={g.music} />
+          <MusicPlayer src={tpl?.music ?? "/audio/wedding-music.mp3"} label={g.music} />
         </div>
         <div className="gside">
           {d.hosts && <p className="ghosts">{g.hosted.replace("{h}", d.hosts)}</p>}
-          {(when || venue || d.address || d.dress) && (
+          {(when || venue || d.address || d.dress || d.bring) && (
             <section className="gdetails" aria-labelledby="gd-h">
               <h2 id="gd-h">{g.where}</h2>
               {when && (
@@ -105,6 +116,9 @@ export default async function GuestPage({ params }: { params: { slug: string } }
               )}
               {d.dress && (
                 <p className="gdrow"><Shirt aria-hidden="true" /><span>{g.dress.replace("{d}", d.dress)}</span></p>
+              )}
+              {d.bring && (
+                <p className="gdrow"><Gift aria-hidden="true" /><span>{g.bring.replace("{b}", d.bring)}</span></p>
               )}
             </section>
           )}
@@ -151,7 +165,7 @@ export default async function GuestPage({ params }: { params: { slug: string } }
             <p className="gmade">
               <a href="/">{!s.logoVersion && <Monogram />}<span>{g.foot.replace("Nimantran", s.siteName)}</span></a>
             </p>
-            {!opensWithCurtain(inv.design) && <DoorCredit />}
+            {opensThroughDoor(inv.design) && <DoorCredit />}
           </footer>
         </div>
       </main>

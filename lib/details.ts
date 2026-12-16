@@ -20,6 +20,8 @@ export type Details = {
   /** A link to the venue on a maps site (see isMapUrl). */
   map: string;
   dress: string;
+  /** Anything guests should bring: "A wrapped gift for the exchange". */
+  bring: string;
   /** The date replies are due (YYYY-MM-DD). */
   rsvp_by: string;
   contact_name: string;
@@ -27,7 +29,7 @@ export type Details = {
 };
 
 export const EMPTY_DETAILS: Details = {
-  hosts: "", date: "", time: "", address: "", map: "", dress: "", rsvp_by: "", contact_name: "", contact_phone: "",
+  hosts: "", date: "", time: "", address: "", map: "", dress: "", bring: "", rsvp_by: "", contact_name: "", contact_phone: "",
 };
 
 /** One function of the event: Mehendi on Friday evening, the wedding on Sunday… */
@@ -49,7 +51,7 @@ export type EventItem = {
 export const MAX_EVENTS = 12;
 
 export const LIMITS = {
-  hosts: 160, address: 300, map: 300, dress: 120, contact_name: 80, contact_phone: 20,
+  hosts: 160, address: 300, map: 300, dress: 120, bring: 160, contact_name: 80, contact_phone: 20,
   event: { name: 60, venue: 160, address: 300, map: 300, dress: 120, note: 300 },
 } as const;
 
@@ -139,6 +141,7 @@ export function cleanDetails(raw: unknown): Details {
     address: lines(o.address, LIMITS.address),
     map: isMapUrl(map) ? map : "",
     dress: text(o.dress, LIMITS.dress),
+    bring: text(o.bring, LIMITS.bring),
     rsvp_by: isDate(o.rsvp_by) ? o.rsvp_by : "",
     contact_name: text(o.contact_name, LIMITS.contact_name),
     contact_phone: isPhone(phone) ? phone.replace(/\s+/g, " ") : "",
@@ -207,6 +210,12 @@ export function formatDate(iso: string, lang: Lang): string {
 }
 
 /** "Sun, 14 Feb" and the like, for lists. */
+/** A date as a day and a month ("2 December", "2 दिसंबर"), for "reply before". */
+export function formatDayMonth(iso: string, lang: Lang): string {
+  if (!isDate(iso)) return "";
+  return utcNoon(iso).toLocaleDateString(LOCALE[lang], { day: "numeric", month: "long", timeZone: "UTC" });
+}
+
 export function formatShortDate(iso: string, lang: Lang): string {
   if (!isDate(iso)) return "";
   return utcNoon(iso).toLocaleDateString(LOCALE[lang], { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });

@@ -43,7 +43,8 @@ After that, more admins can be added from Settings → Admins. People who are no
 | `components/` | Editor, live preview with watermark, pay button, share card, header |
 | `lib/` | Designs and prices, translations, Supabase clients, Razorpay helpers |
 | `public/brand/logo.svg` | The logo tiled over unpaid previews. Replace it with your own |
-| `public/models/pooja-door/` | The 3D pooja door that opens every invitation (`components/DoorReveal.tsx`) |
+| `public/models/pooja-door/` | The 3D pooja door that opens most invitations (`components/DoorReveal.tsx`) |
+| `public/scenes/noel/`, `public/audio/christmas-carol.mp3` | Velvet Noel's pictures (envelope, scenes, thumbnails) and music, rendered and synthesised in code |
 | `supabase/setup.sql` | The whole database: tables, row level security, guest and payment functions |
 | `prototype/nimantran.html` | The original single-file concept page, kept for reference |
 

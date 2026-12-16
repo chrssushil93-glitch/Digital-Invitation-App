@@ -7,6 +7,7 @@ import { scaleOf } from "@/lib/docfonts";
 import { AH, AW, artOf, colorOf, fitFactor, foilCss, fontOf, linesOf, setStyle, tr, type Block, type Doc, type DocFx, type Item, type TStyle } from "@/lib/doc";
 import type { InviteData } from "@/components/InviteCard";
 import CardItems, { animDelay, cardColours, cssVars, langOf, textVars } from "@/components/CardItems";
+import { FxDust } from "@/components/CardFx";
 
 /** Artboard units as a share of the card's width (font sizes, gaps) or of its width and height (boxes). */
 const cqw = (u: number) => `${Math.round((u / AW) * 100000) / 1000}cqw`;
@@ -134,7 +135,7 @@ export default function DocCard({
         const occ = catLabel(inv.occ, lang);
         const text =
           id === "gk" ? (it.text ? tr(it.text, lang) : g.inv)
-          : id === "occ" ? (it.text ? tr(it.text, lang).replace("{occ}", occ) : occ)
+          : id === "occ" ? (it.text ? fillOcc(tr(it.text, lang), occ) : occ)
           : id === "venue" ? inv.venue : inv.msg;
         if (!text) return none;
         const l = tl(text);
@@ -246,7 +247,7 @@ export default function DocCard({
   // a card that opens behind a curtain brings its lettering in out of a blur (also when the host plays it)
   const cls = [
     "gcard", "doc", photoBg ? "photobg" : "", colours.paper ? "paperbg" : "", doc.grain ? "grainy" : "", fx?.halo ? "halo" : "",
-    doc.intro === "curtain" ? "blurin" : "",
+    doc.intro ? "blurin" : "",
   ].filter(Boolean).join(" ");
   return (
     <article className={cls} data-font={f?.id} style={style}>
@@ -271,8 +272,17 @@ export default function DocCard({
       )}
       <CardItems items={lay.items} theme={colours.items} lang={lang} lazy={lazy} front />
       {fx?.petals && <FxPetals n={fx.petals.n} cs={fx.petals.cs} />}
+      {fx?.dust && <FxDust n={fx.dust.n} cs={fx.dust.cs} />}
     </article>
   );
+}
+
+/**
+ * A template's wording around the occasion, with the occasion's name in it: "{occ} Party" reads "Christmas
+ * Party". A word said twice in a row is said once, so the Party occasion reads "Party", not "Party Party".
+ */
+export function fillOcc(text: string, occ: string): string {
+  return text.replace("{occ}", occ).replace(/(^|\s)(\S+)\s+\2(?=\s|$)/u, "$1$2").trim();
 }
 
 /** Repeatable numbers between 0 and 1 for the i-th light or petal, so every render places them alike. */
