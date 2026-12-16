@@ -146,18 +146,21 @@
 .gcard.paperbg .scene,.gcard.paperbg .sdet{background:none}
 .gcard.paperbg .stxt,.gcard.paperbg.sc .freelayer{text-shadow:none}
 
-/* Entrances, once the card opens for a guest (.doorcard) or the host plays them in the editor (.cardplay):
-   each element arrives in turn from the top of the card down (--ad), two keep moving gently. */
-.doorcard [data-anim],.cardplay [data-anim]{animation:var(--an,cfade) .9s var(--ease-out,cubic-bezier(.2,.7,.2,1)) calc(.35s + var(--ad,0ms)) both}
+/* Entrances, once the card opens for a guest (.doorcard, or .crcard as the curtain draws back) or the host
+   plays them in the editor (.cardplay): each element arrives in turn from the top of the card down (--ad),
+   two keep moving gently. --a0: when the first one starts. */
+.crcard{--a0:1.7s}
+.doorcard [data-anim],.cardplay [data-anim],.cr:is([data-phase="opening"],[data-phase="open"]) .crcard [data-anim]{
+  animation:var(--an,cfade) .9s var(--ease-out,cubic-bezier(.2,.7,.2,1)) calc(var(--a0,.35s) + var(--ad,0ms)) both}
 [data-anim="rise"]{--an:crise}
 [data-anim="zoom"]{--an:czoom}
 [data-anim="slide-l"]{--an:cslidel}
 [data-anim="slide-r"]{--an:cslider}
 [data-anim="pop"]{--an:cpop}
-.doorcard [data-anim="sway"],.cardplay [data-anim="sway"]{
-  animation:cfade .9s ease calc(.35s + var(--ad,0ms)) both,csway 3.4s ease-in-out calc(1.25s + var(--ad,0ms)) infinite alternate}
-.doorcard [data-anim="twinkle"],.cardplay [data-anim="twinkle"]{
-  animation:cfade .9s ease calc(.35s + var(--ad,0ms)) both,ctwinkle 2.2s ease-in-out calc(1.25s + var(--ad,0ms)) infinite alternate}
+.doorcard [data-anim="sway"],.cardplay [data-anim="sway"],.cr:is([data-phase="opening"],[data-phase="open"]) .crcard [data-anim="sway"]{
+  animation:cfade .9s ease calc(var(--a0,.35s) + var(--ad,0ms)) both,csway 3.4s ease-in-out calc(var(--a0,.35s) + .9s + var(--ad,0ms)) infinite alternate}
+.doorcard [data-anim="twinkle"],.cardplay [data-anim="twinkle"],.cr:is([data-phase="opening"],[data-phase="open"]) .crcard [data-anim="twinkle"]{
+  animation:cfade .9s ease calc(var(--a0,.35s) + var(--ad,0ms)) both,ctwinkle 2.2s ease-in-out calc(var(--a0,.35s) + .9s + var(--ad,0ms)) infinite alternate}
 @keyframes cfade{from{opacity:0}}
 @keyframes crise{from{opacity:0;transform:translateY(7cqw)}}
 @keyframes czoom{from{opacity:0;transform:scale(.6)}}
@@ -167,7 +170,7 @@
 /* a pendulum from the element's top edge, like a bell or a toran hanging from a nail */
 @keyframes csway{from{transform:translateY(-50%) rotate(-2.6deg) translateY(50%)}to{transform:translateY(-50%) rotate(2.6deg) translateY(50%)}}
 @keyframes ctwinkle{from{opacity:.55;transform:scale(.95)}to{opacity:1;transform:scale(1.04)}}
-@media (prefers-reduced-motion: reduce){.doorcard [data-anim],.cardplay [data-anim]{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.doorcard [data-anim],.cardplay [data-anim],.crcard [data-anim]{animation:none!important}}
 
 /* editor: picking things up on the preview card */
 .editcard{position:relative;outline:none;border-radius:25px}
@@ -227,6 +230,94 @@
 .art.docart>.gcard{margin-top:-18.7%;border-radius:0;pointer-events:none}
 .art.docart.full{aspect-ratio:9/16;border-radius:5.5% / 3.094%}
 .art.docart.full>.gcard{margin-top:0;border-radius:inherit}
+
+/* the word joining the names in a hairline ring (NamesOpt.amp.ring), as on an engraved monogram */
+.gcard.doc .dnames .damp.ring{position:relative;display:inline-grid;place-items:center;box-sizing:border-box;width:1.62em;height:1.62em;
+  margin:0 .2em;padding-top:.06em;line-height:1;vertical-align:middle;border:max(1px,.03em) solid var(--a-rc,currentColor);border-radius:50%}
+.gcard.doc .dnames.dn-stack .damp.ring{display:grid;margin:.14em auto}
+.gcard.doc.photobg .dnames .damp.ring{border-color:#fff}
+/* a soft shadow under the lettering, so it reads over a busy scene (Doc.fx.halo) */
+.gcard.doc.halo .dbox,.gcard.doc.halo .fel{filter:drop-shadow(0 .25cqw .8cqw var(--halo))}
+
+/* ---- a card's living layer (Doc.fx; DocCard's FxBack and FxPetals). The dim always shows, as the card
+   ends up; the flames, glints and petals only on an opened card (.crcard) or when the host plays the card. */
+.dfx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.dfx.front{z-index:3}
+.fxdim{position:absolute;inset:0}
+.fxfl,.fxgl,.fxpt{display:none;position:absolute}
+.crcard :is(.fxfl,.fxgl,.fxpt),.cardplay :is(.fxfl,.fxgl,.fxpt){display:block}
+/* a flame's warm glow, breathing irregularly (--t its own pace, --dl where in it the flame starts) */
+.fxfl{width:calc(var(--z) * 3.4);height:calc(var(--z) * 3.4);margin:calc(var(--z) * -1.7) 0 0 calc(var(--z) * -1.7);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,232,164,.8),rgba(255,176,74,.32) 42%,rgba(255,140,40,0));
+  animation:fxflick var(--t) ease-in-out var(--dl) infinite}
+@keyframes fxflick{0%,100%{opacity:.5;transform:scale(.92)}22%{opacity:.9;transform:scale(1.06,1.14)}41%{opacity:.6;transform:scale(.95,.9)}
+  63%{opacity:1;transform:scale(1.05,1.1)}82%{opacity:.68;transform:scale(.98,.94)}}
+/* light catching a crystal: a four-pointed star that flares now and then */
+.fxgl{width:calc(var(--z) * 2.8);height:calc(var(--z) * 2.8);margin:calc(var(--z) * -1.4) 0 0 calc(var(--z) * -1.4);opacity:0;
+  background:radial-gradient(closest-side,#fff,rgba(255,255,255,.85) 9%,rgba(255,244,214,0) 34%),
+    linear-gradient(90deg,transparent 47.5%,rgba(255,251,236,.95) 50%,transparent 52.5%),linear-gradient(transparent 47.5%,rgba(255,251,236,.95) 50%,transparent 52.5%);
+  -webkit-mask:radial-gradient(closest-side,#000 15%,transparent);mask:radial-gradient(closest-side,#000 15%,transparent);
+  animation:fxglint var(--t) ease-in-out var(--dl) infinite}
+@keyframes fxglint{0%,60%,100%{opacity:0;transform:scale(.3) rotate(0deg)}73%{opacity:1;transform:scale(1) rotate(35deg)}86%{opacity:.2;transform:scale(.55) rotate(70deg)}}
+/* petals: each falls the height of the card (9:16, so 178cqw) on its own path, turning as it goes */
+.fxpt{top:0;width:var(--z);height:var(--z);margin-left:calc(var(--z) * -.5);opacity:0;animation:fxfall var(--t) linear var(--dl) infinite}
+.fxpt b{display:block;width:100%;height:78%;border-radius:80% 15% 70% 50% / 70% 20% 80% 45%;
+  background:radial-gradient(130% 100% at 28% 22%,color-mix(in srgb,var(--pc) 62%,#ffd6dc),var(--pc) 48%,color-mix(in srgb,var(--pc) 55%,#000));
+  box-shadow:inset 0 0 .25em rgba(0,0,0,.25);animation:fxturn calc(var(--t) * .3) ease-in-out var(--dl) infinite alternate}
+@keyframes fxfall{0%{opacity:0;transform:translate3d(0,-8cqw,0)}7%{opacity:.95}50%{transform:translate3d(var(--sx),88cqw,0)}
+  90%{opacity:.9}100%{opacity:0;transform:translate3d(calc(var(--sx) * -.4),184cqw,0)}}
+@keyframes fxturn{from{transform:rotate(0deg) rotateX(15deg)}to{transform:rotate(var(--r)) rotateX(75deg) rotateY(45deg)}}
+.cr[data-idle] .dfx *{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){.fxfl,.fxgl,.fxpt{display:none!important}}
+
+/* ---- the stage curtain a card opens behind (Doc.intro "curtain", components/CurtainReveal.tsx).
+   Closed, the curtain hangs over the card, edging closer; a tap draws the leaves aside (bunching towards
+   the wings) and flies the valance out, while the hall behind settles from close up into place. Then
+   the room dims, the lettering comes in out of a blur line by line (--di), and the candles come alive. */
+.cr{position:relative}
+.crstage{position:absolute;inset:0;z-index:3;overflow:hidden;border-radius:5.5% / 3.094%;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.cr:is([data-phase="init"],[data-phase="closed"]) .crstage{background:linear-gradient(90deg,#2a0207,#7c0b1b 22%,#4a050f 50%,#7c0b1b 78%,#2a0207)}
+.crstage:focus-visible{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--brand)}
+.crset{position:absolute;inset:0;transform-origin:50% 42%}
+.crset img{position:absolute;top:0;display:block;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.crleaf{width:55.6%;height:100%}
+.crleaf.l{left:0;transform-origin:0 50%}
+.crleaf.r{right:0;transform-origin:100% 50%}
+.crtop{left:0;width:100%;height:22.5%;transform-origin:50% 0;filter:drop-shadow(0 1.2cqw 1.6cqw rgba(20,0,4,.55))}
+.cr:is([data-phase="closed"],[data-phase="opening"]) .crset{animation:crpush 10s cubic-bezier(.3,.1,.3,1) both}
+@keyframes crpush{to{transform:scale(1.07)}}
+.cr[data-phase="opening"] .crleaf.l{animation:crleafl 2.3s cubic-bezier(.6,.04,.3,1) both}
+.cr[data-phase="opening"] .crleaf.r{animation:crleafr 2.3s cubic-bezier(.6,.04,.3,1) both}
+.cr[data-phase="opening"] .crtop{animation:crtop 1.9s cubic-bezier(.55,0,.35,1) .45s both}
+@keyframes crleafl{35%{transform:translateX(-14%) scaleX(.86) skewY(-.6deg)}to{transform:translateX(-104%) scaleX(.5)}}
+@keyframes crleafr{35%{transform:translateX(14%) scaleX(.86) skewY(.6deg)}to{transform:translateX(104%) scaleX(.5)}}
+@keyframes crtop{to{transform:translateY(-106%)}}
+/* the hall behind: close up while the curtain is shut, settling back as it opens */
+.cr[data-phase="closed"] .crcard .gcard.doc>:is(.dlayer,.dfx){transform:scale(1.14)}
+.cr:is([data-phase="opening"],[data-phase="open"]) .crcard .gcard.doc>:is(.dlayer,.dfx){animation:crsettle 3.6s cubic-bezier(.2,.65,.2,1) backwards}
+@keyframes crsettle{from{transform:scale(1.14)}}
+.cr[data-phase="closed"] .fxdim{opacity:0}
+.cr:is([data-phase="opening"],[data-phase="open"]) .fxdim{animation:fxdimin 1.8s ease 1.3s backwards}
+@keyframes fxdimin{from{opacity:0}}
+.cr[data-phase="closed"] .dfx *{animation-play-state:paused}
+/* the lettering: hidden behind the closed curtain, then out of a blur, one line after another */
+.cr[data-phase="closed"] .crcard :is(.dbox,.freelayer)>*{opacity:0}
+.cr:is([data-phase="opening"],[data-phase="open"]) .crcard .dbox>:not([data-anim]):not(.dnames),
+.cr:is([data-phase="opening"],[data-phase="open"]) .crcard .dbox>.dnames:not([data-anim])>*,
+.cr:is([data-phase="opening"],[data-phase="open"]) .crcard .fel:not([data-anim]){
+  animation:crblur 1.7s cubic-bezier(.25,.6,.25,1) calc(var(--a0,.35s) + var(--di,0) * .3s + var(--dj,0s)) backwards}
+/* the same entrance when the host plays the card in the editor (anything given its own animation keeps it) */
+@media (prefers-reduced-motion: no-preference){
+  .cardplay .gcard.doc.blurin .dbox>:not([data-anim]):not(.dnames),
+  .cardplay .gcard.doc.blurin .dbox>.dnames:not([data-anim])>*,
+  .cardplay .gcard.doc.blurin .fel:not([data-anim]){
+    animation:crblur 1.7s cubic-bezier(.25,.6,.25,1) calc(var(--a0,.35s) + var(--di,0) * .3s + var(--dj,0s)) backwards}
+}
+.gcard.doc.blurin .dnames>:nth-child(2){--dj:.3s}
+.gcard.doc.blurin .dnames>:nth-child(3){--dj:.6s}
+/* (backwards: once in, each line is left with no filter at all, so it stays as crisp as the rest of the page) */
+@keyframes crblur{from{opacity:0;filter:blur(1.4cqw);transform:scale(1.05)}55%{opacity:1}to{opacity:1;filter:blur(0);transform:none}}
+@media (prefers-reduced-motion: reduce){.crstage{display:none}}
 
 
 /* ==========================================================================

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check, ExternalLink, Lock, Palette } from "lucide-react";
 import Icon, { CatMark } from "@/components/Icon";
 import DesignArt from "@/components/DesignArt";
-import DoorReveal from "@/components/DoorReveal";
+import InviteReveal from "@/components/InviteReveal";
 import EventsEditor from "@/components/EventsEditor";
 import FontPicker from "@/components/FontPicker";
 import InviteCard from "@/components/InviteCard";
@@ -434,9 +434,9 @@ export function PublishStep({
     <div className="pubstep">
       <div className="pubstage">
         <div className="gstage pubguest" lang={ed.lang}>
-          <DoorReveal hint={G[ed.lang].tap} replayLabel="Open the door again">
+          <InviteReveal key={ed.inv.design} design={ed.inv.design} hint={G[ed.lang].tap} replay>
             <InviteCard inv={{ ...ed.inv, layout: ed.layout }} lang={ed.lang} />
-          </DoorReveal>
+          </InviteReveal>
         </div>
         <p className="note pubcap">What a guest sees when they open your link.</p>
       </div>

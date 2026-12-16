@@ -98,7 +98,7 @@ signature check and the signed webhook.
 
 1. **Design system and app shell** — tokens, typography, spacing, components, states, `/design` style guide,
    signed-in navigation, profile and settings, password reset, restyle of every existing screen.
-2. **Templates and gallery** — document schema, renderer, ornament library, 24 templates, gallery with
+2. **Templates and gallery** — document schema, renderer, ornament library, 25 templates, gallery with
    search, filters, favourites and previews.
 3. **Creation flow and editor** — five-step wizard, structured event details with several functions,
    the visual editor, autosave, undo/redo, version history, uploads.
@@ -134,13 +134,21 @@ sizes, light and dark, then a status update here.
 | 5. Guests, dashboard and analytics | Planned |
 | 6. Plans, admin, email and check-in | Planned |
 
-**Phase 2 notes.** 24 templates across weddings, receptions, engagements, haldi, mehendi, sangeet,
+**Phase 2 notes.** 25 templates across weddings, receptions, engagements, haldi, mehendi, sangeet,
 birthdays, anniversaries, parties, baby showers, housewarmings and festivals (Diwali, Holi, Ganesh
 Chaturthi, Navratri, Eid, Christmas). `/design/templates` shows all of them with sample or deliberately
 long details in each language; browser checks confirm that every picture loads, nothing leaves its column
 or card and no word is split, in all six combinations. Moving and resizing text, name fonts, photos and
 photo backgrounds work on the new templates as on the original designs, and the gallery, studio, editor
 and admin show each template's real card as its thumbnail.
+
+**Rang Mahal and the curtain opening.** Rang Mahal is a wedding template whose invitation opens with a
+red velvet theatre curtain instead of the door. The curtain parts onto a palace hall; then the room dims
+and each line comes into focus in reading order while candles flicker and rose petals fall. Everything is
+drawn in SVG and CSS, with no photos or video. A tap, Enter or Space opens it, and it opens by itself after
+about three seconds. With reduced motion the curtain is skipped and the card shows straight away; without
+JavaScript the card shows with no curtain. The candles and petals pause while the card is off screen.
+`curtain_e2e` covers it on phone and desktop sizes, in Hindi, with reduced motion and with JavaScript off.
 
 **Phase 3 notes.** The wizard, the details and functions, the guest page's programme, autosave and the
 version history are covered by browser tests on phone and desktop sizes (`wizard_e2e`, `history_e2e`,

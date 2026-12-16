@@ -7,6 +7,7 @@
  * many-coloured ones (confetti, balloons, gulal), p its own settings, uid a prefix for any gradient
  * or pattern it defines, and seed makes its scattered pieces fall the same way every time.
  */
+import { arcade, candelabra, chandelier, drape, festoon, roses, stairs, velvet } from "./hall";
 export type OrnArgs = { w: number; h: number; c: string; c2: string; c3: string; cs: string[]; p: Record<string, number>; uid: string };
 type Orn = (a: OrnArgs) => string;
 
@@ -1194,6 +1195,8 @@ export const ORNAMENTS = {
   toran, swag, strand, bells, lights, kandil, fanoos, mobile, clouds,
   leaves, eucalyptus, florals, wreath, laurel, sunflower, lotus, mandala, henna, bandhani, dots,
   rings, glasses, house, diyas, kalash, dandiya, crescent, starband, spotlights, decofan, decoframe, balloons,
+  // the palace hall (lib/hall.ts)
+  velvet, drape, festoon, chandelier, candelabra, arcade, stairs, roses,
 } satisfies Record<string, Orn>;
 
 export type OrnId = keyof typeof ORNAMENTS;

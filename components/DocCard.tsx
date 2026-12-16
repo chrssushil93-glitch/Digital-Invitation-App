@@ -4,7 +4,7 @@ import { G } from "@/lib/i18n";
 import { fontFor, fontStack } from "@/lib/fonts";
 import { ELS, cleanLayout, isFree, type ElId } from "@/lib/layout";
 import { scaleOf } from "@/lib/docfonts";
-import { AH, AW, artOf, fitFactor, foilCss, fontOf, linesOf, setStyle, tr, type Block, type Doc, type Item, type TStyle } from "@/lib/doc";
+import { AH, AW, artOf, colorOf, fitFactor, foilCss, fontOf, linesOf, setStyle, tr, type Block, type Doc, type DocFx, type Item, type TStyle } from "@/lib/doc";
 import type { InviteData } from "@/components/InviteCard";
 import CardItems, { animDelay, cardColours, cssVars, langOf, textVars } from "@/components/CardItems";
 
@@ -92,18 +92,22 @@ export default function DocCard({
         const a = textVars(ampStyle, t, tl(amp), k);
         const both = !!(inv.n1 && inv.n2);
         const ampSet = setStyle(ampStyle, t, tl(amp));
+        // a ring around the joining word stands 1.62 of its size across, with a little room above and below
+        const ring = opt.amp?.ring;
         const h = inline
           ? textH(longest, it, boxW, k * hs)
           : [inv.n1, inv.n2].filter(Boolean).reduce((sum, n) => sum + textH(n, it, boxW, k * hs), 0) +
-            (both ? ampSet.size * k * hs * (ampSet.lh + 0.2) : 0);
+            (both ? ampSet.size * k * hs * (ring ? 1.9 : ampSet.lh + 0.2) : 0);
+        // (a hairline takes the foil's middle colour: a gradient would not show at that width)
+        const ringVar = ring ? { "--a-rc": colorOf(ring, t, false) } : {};
         // "dn-stack" / "dn-inline": not the site's own .stack utility, which would add its gap between the names
         const cls = `dt dnames dn-${opt.layout}${v.foil ? " foil" : ""}${a.foil ? " ampfoil" : ""}`;
         return {
           h,
           node: (
-            <div {...attrs({ ...cssVars(v), ...cssVars(a, "--a-") }, cls)}>
+            <div {...attrs({ ...cssVars(v), ...cssVars(a, "--a-"), ...ringVar }, cls)}>
               {inv.n1 && <span className="dn">{inv.n1}</span>}
-              {both && <span className="damp">{amp}</span>}
+              {both && <span className={ring ? "damp ring" : "damp"}>{amp}</span>}
               {inv.n2 && <span className="dn">{inv.n2}</span>}
             </div>
           ),
@@ -127,8 +131,11 @@ export default function DocCard({
         return { h: textH(text, it, boxW, hs), node: <p {...attrs(cssVars(v), cls)}>{text}</p> };
       }
       default: {
+        const occ = catLabel(inv.occ, lang);
         const text =
-          id === "gk" ? (it.text ? tr(it.text, lang) : g.inv) : id === "occ" ? catLabel(inv.occ, lang) : id === "venue" ? inv.venue : inv.msg;
+          id === "gk" ? (it.text ? tr(it.text, lang) : g.inv)
+          : id === "occ" ? (it.text ? tr(it.text, lang).replace("{occ}", occ) : occ)
+          : id === "venue" ? inv.venue : inv.msg;
         if (!text) return none;
         const l = tl(text);
         const s = setStyle(it, t, l);
@@ -184,7 +191,18 @@ export default function DocCard({
   };
 
   // Each column once, ghosted when the host has placed the pieces freely; the placed pieces keep their column's fit.
-  const columns = blocks.map((b) => ({ b, ...column(b, free) }));
+  // Every line carries its place in the reading order (--di), which a card opened behind a curtain brings
+  // its lettering in by; the names count as three lines, a name, the word joining them and a name.
+  let order = 0;
+  const columns = blocks.map((b) => {
+    const c = column(b, free);
+    const nodes = c.nodes.map((n) => {
+      const di = order;
+      order += n.props.className?.includes("dnames") ? 3 : 1;
+      return cloneElement(n, { style: { ...n.props.style, "--di": di } });
+    });
+    return { b, fit: c.fit, nodes };
+  });
   const fitOf = new Map<ElId, number>();
   for (const { b, fit } of columns) for (const it of b.items) if (it.k === "el" && !fitOf.has(it.el)) fitOf.set(it.el, fit);
 
@@ -213,13 +231,23 @@ export default function DocCard({
         ...(box.s ? { "--s": box.s } : {}),
         ...(fit < 1 ? { "--fit": fit } : {}),
         ...(box.anim ? { "--ad": animDelay(box.y ?? 50) } : {}),
+        "--di": ELS.findIndex((e) => e.id === id),
       } as CSSProperties;
       return <div key={id} className="fel" data-el={id} data-anim={box.anim} style={style}>{p}</div>;
     });
   };
 
-  const style = { background: colours.paper?.css ?? t.bg, color: t.ink, "--foil": foilCss(t), ...fontVars } as CSSProperties;
-  const cls = ["gcard", "doc", photoBg ? "photobg" : "", colours.paper ? "paperbg" : "", doc.grain ? "grainy" : ""].filter(Boolean).join(" ");
+  // the living layer belongs to the template's own scene: on the host's paper or photo there is none
+  const fx = !ownBg ? doc.fx : undefined;
+  const style = {
+    background: colours.paper?.css ?? t.bg, color: t.ink, "--foil": foilCss(t), ...fontVars,
+    ...(fx?.halo ? { "--halo": fx.halo } : {}),
+  } as CSSProperties;
+  // a card that opens behind a curtain brings its lettering in out of a blur (also when the host plays it)
+  const cls = [
+    "gcard", "doc", photoBg ? "photobg" : "", colours.paper ? "paperbg" : "", doc.grain ? "grainy" : "", fx?.halo ? "halo" : "",
+    doc.intro === "curtain" ? "blurin" : "",
+  ].filter(Boolean).join(" ");
   return (
     <article className={cls} data-font={f?.id} style={style}>
       {photoBg ? (
@@ -233,6 +261,7 @@ export default function DocCard({
         <img className="dlayer" src={art.back} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
       ) : null}
       {!photoBg && doc.grain ? <span className="dgrain" style={{ opacity: doc.grain }} aria-hidden="true" /> : null}
+      {fx && <FxBack fx={fx} />}
       <CardItems items={lay.items} theme={colours.items} lang={lang} lazy={lazy} />
       {!hideText && columns.map(block)}
       {!hideText && free && <div className="freelayer">{placed()}</div>}
@@ -241,6 +270,67 @@ export default function DocCard({
         <img className="dlayer front" src={art.front} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
       )}
       <CardItems items={lay.items} theme={colours.items} lang={lang} lazy={lazy} front />
+      {fx?.petals && <FxPetals n={fx.petals.n} cs={fx.petals.cs} />}
     </article>
   );
+}
+
+/** Repeatable numbers between 0 and 1 for the i-th light or petal, so every render places them alike. */
+const jit = (i: number, k: number) => {
+  const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const sec = (n: number) => `${Math.round(n * 100) / 100}s`;
+
+/**
+ * Behind the lettering: the dim that falls over the scene, flames that flicker and crystals that glint on
+ * the artwork's own candles and chandelier (invite.css shows them moving only on an opened card).
+ */
+function FxBack({ fx }: { fx: DocFx }) {
+  const dim = fx.dim;
+  return (
+    <div className="dfx" aria-hidden="true">
+      {dim && (
+        <span className="fxdim"
+          style={{ background: `radial-gradient(ellipse 72% 48% at 50% 54%,${hexA(dim.c, dim.o)},${hexA(dim.c, dim.o * 0.55)} 62%,${hexA(dim.c, dim.o * 0.25)})` }} />
+      )}
+      {fx.flames?.map(([x, y, s], i) => (
+        <i key={`f${i}`} className="fxfl"
+          style={{ left: pctX(x), top: pctY(y), "--z": cqw(s), "--t": sec(0.9 + jit(i, 1) * 1.3), "--dl": sec(-jit(i, 2) * 2.2) } as CSSProperties} />
+      ))}
+      {fx.glints?.map(([x, y, s], i) => (
+        <i key={`g${i}`} className="fxgl"
+          style={{ left: pctX(x), top: pctY(y), "--z": cqw(s), "--t": sec(2.6 + jit(i, 3) * 2.8), "--dl": sec(jit(i, 4) * 4) } as CSSProperties} />
+      ))}
+    </div>
+  );
+}
+
+/** Petals drifting down over the whole card, each on its own path and in its own time. */
+function FxPetals({ n, cs }: { n: number; cs: string[] }) {
+  return (
+    <div className="dfx front" aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => (
+        <i key={i} className="fxpt"
+          style={{
+            left: `${Math.round((4 + ((i + jit(i, 5) * 0.8) / n) * 92) * 10) / 10}%`,
+            "--t": sec(9 + jit(i, 6) * 7),
+            "--dl": sec(0.4 + (i % 7) * 1.1 + jit(i, 7) * 1.4),
+            "--sx": cqw((jit(i, 8) - 0.5) * 120),
+            "--r": `${Math.round(200 + jit(i, 9) * 420) * (i % 2 ? 1 : -1)}deg`,
+            "--z": cqw(22 + jit(i, 10) * 16),
+            "--pc": cs[i % cs.length],
+          } as CSSProperties}>
+          <b />
+        </i>
+      ))}
+    </div>
+  );
+}
+
+/** A #rrggbb colour at an opacity, as rgba(). */
+function hexA(hex: string, a: number): string {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return hex;
+  return `rgba(${m.slice(1).map((x) => parseInt(x, 16)).join(",")},${Math.round(a * 1000) / 1000})`;
 }

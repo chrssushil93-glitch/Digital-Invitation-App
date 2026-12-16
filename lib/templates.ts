@@ -9,9 +9,10 @@
  * is given in all three.
  */
 import type { Design } from "./designs";
-import type { Block, ColorRef, Doc, El, Item, L10n, NamesOpt, OrnEl, Paint, ShapeEl, TStyle, Theme } from "./doc";
+import type { Block, ColorRef, Doc, El, Item, L10n, NamesOpt, OrnEl, Paint, ShapeEl, Spark, TStyle, Theme } from "./doc";
 import type { ElId } from "./layout";
 import type { OrnId } from "./ornaments";
+import { candelabraPlan, chandelierPlan, stairPlan, type Flame } from "./palace";
 
 // ---------------------------------------------------------------- shorthand
 
@@ -635,12 +636,83 @@ const shubhPooja = doc(
   0.16,
 );
 
+// ---------------------------------------------------------------- the palace hall
+
+/**
+ * Rang Mahal: a red palace hall seen from the foot of its staircase, framed by velvet drapes, with a
+ * crystal chandelier, a marble arcade, candles on every step and banks of roses. The card opens behind a
+ * stage curtain (intro), and once open its candles flicker, the chandelier glints and petals fall (fx).
+ */
+const PALACE_GOLD = ["#b8862f", "#fbe3a0", "#d6a94f", "#fff0c4", "#c2913a", "#f0d084"];
+const CORD = { c: "#f8de8e", c2: "#cf9c3c", c3: "#7f5614" };
+const ROSE = { c: "#a50f25", c2: "#3a020a", c3: "#e8475b" };
+type Box = [x: number, y: number, w: number, h: number];
+const CHANDELIER: Box = [250, 160, 400, 320];
+const CANDELABRA_L: Box = [92, 770, 150, 230];
+const CANDELABRA_R: Box = [658, 770, 150, 230];
+const STAIRS: Box = [110, 1010, 680, 470];
+/** The lights of a plan (lib/palace.ts), worked out in an ornament's box, moved onto the artboard with it. */
+const on = ([x, y]: Box, list: Flame[]): Spark[] => list.map(([fx, fy, s]): Spark => [x + fx, y + fy, s]);
+
+const rangMahal: Doc = {
+  ...doc(
+    { bg: "#3d050c", ink: "#f8e7bd", accent: "#e6bd63", soft: "#f1d48f", foil: PALACE_GOLD, display: "cinzel", body: "cormorant", script: "pinyon" },
+    { rad: [0.5, 0.45, 0.85], stops: [["#5a0a14", 0], ["#33040a", 0.6], ["#1c0205", 1]] },
+    [
+      // the hall, back to front: velvet on the far wall, the arcade, the floor, candelabra, the staircase
+      orn("velvet", 0, 0, 900, 900, { p: { n: 16, deep: 1, seed: 2, hem: 0, gather: 0.2 } }),
+      orn("arcade", 0, 640, 900, 430),
+      // the marble takes the hall's red light
+      shape("rect", 0, 640, 900, 430, { fill: { lin: 180, stops: [["#5e0716", 0, 0.5], ["#7a0a1c", 0.55, 0.26], ["#3a0309", 1, 0.55]] } }),
+      shape("rect", 0, 1050, 900, 560, { fill: { lin: 180, stops: [["#2c050b", 0], ["#170103", 1]] } }),
+      orn("candelabra", ...CANDELABRA_L, CORD),
+      orn("candelabra", ...CANDELABRA_R, CORD),
+      orn("stairs", ...STAIRS),
+      orn("roses", -40, 1250, 230, 370, { ...ROSE, p: { lean: 1, seed: 5, min: 26, max: 42 } }),
+      orn("roses", 710, 1250, 230, 370, { ...ROSE, flip: "x", p: { lean: 1, seed: 8, min: 26, max: 42 } }),
+      orn("chandelier", ...CHANDELIER, CORD),
+      // the drapes held back on either side, swags across the top, roses along the foot
+      orn("drape", -10, 0, 470, 1090, { ...CORD, p: { tx: 0.18, ty: 0.68, flare: 0.5, hang: 0.08, n: 9, seed: 5 } }),
+      orn("drape", 440, 0, 470, 1090, { ...CORD, flip: "x", p: { tx: 0.18, ty: 0.68, flare: 0.5, hang: 0.08, n: 9, seed: 6 } }),
+      orn("festoon", -40, 0, 980, 300, { ...CORD, p: { n: 3, depth: 0.78, rolls: 4, fringe: 30, tassel: 120, rosette: 26, seed: 9 } }),
+      orn("roses", -40, 1462, 980, 170, { ...ROSE, p: { seed: 3, min: 30, max: 48 } }),
+      block(140, 440, 620, 140, [
+        el("gk", { f: "display", s: 21, ls: 0.32, c: "soft", text: { en: "You are invited to", hi: "सादर आमंत्रण", mr: "सस्नेह निमंत्रण" } }),
+        el("occ", { f: "body", s: 46, wt: 500, c: "foil", lines: 1, text: { en: "The {occ} of", hi: "शुभ {occ}", mr: "शुभ {occ}" } }),
+      ], { v: "bottom", gap: 6 }),
+      block(100, 590, 700, 470, [
+        el("names", { f: "script", s: 150, lh: 1.02, c: "foil", lines: 2, names: { layout: "stack", amp: { text: "&", f: "cormorant", it: true, wt: 500, s: 60, c: "foil", ring: "foil" } } }),
+      ]),
+      block(150, 1075, 600, 330, [
+        el("when", { f: "body", s: 36, wt: 600, c: "foil", when: "stack" }),
+        el("venue", { f: "body", s: 34, wt: 500, c: "foil" }),
+        gap(6),
+        el("msg", { f: "body", s: 27, it: true, lh: 1.4, c: "soft" }),
+      ], { v: "top", gap: 4 }),
+    ],
+  ),
+  intro: "curtain",
+  fx: {
+    dim: { c: "#22020a", o: 0.55 },
+    halo: "rgba(34,2,8,.8)",
+    flames: [
+      ...on(STAIRS, stairPlan(STAIRS[2], STAIRS[3]).flames),
+      ...on(CHANDELIER, chandelierPlan(CHANDELIER[2], CHANDELIER[3]).flames),
+      ...on(CANDELABRA_L, candelabraPlan(CANDELABRA_L[2], CANDELABRA_L[3]).flames),
+      ...on(CANDELABRA_R, candelabraPlan(CANDELABRA_R[2], CANDELABRA_R[3]).flames),
+    ],
+    glints: on(CHANDELIER, chandelierPlan(CHANDELIER[2], CHANDELIER[3]).drops),
+    petals: { n: 14, cs: ["#b3122a", "#d0283f", "#8f0c20", "#e04a5c"] },
+  },
+};
+
 /**
  * The templates as designs, in the order the gallery features them. a and b (background and ink) give
  * the template's colours to places that show a swatch; m is the nearest motif of the original designs.
  */
 export const TEMPLATE_DESIGNS: Design[] = [
   { n: "Shubh Vivah", c: "wedding", p: 499, a: "#5c0f1e", b: "#e8c992", m: "arch", doc: shubhVivah },
+  { n: "Rang Mahal", c: "wedding", p: 499, a: "#3d050c", b: "#e6bd63", m: "arch", doc: rangMahal },
   { n: "Ivory Edition", c: "wedding", p: 399, a: "#f6f0e5", b: "#1f1b16", m: "arch", doc: ivoryEdition },
   { n: "Party Pop", c: "birthday", p: 199, a: "#fff4e0", b: "#23205a", m: "balloons", doc: partyPop },
   { n: "Sheesh Mahal", c: "wedding", p: 499, a: "#0e3b2e", b: "#d4af61", m: "arch", doc: sheeshMahal },

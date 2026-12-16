@@ -17,6 +17,7 @@
 import type { Lang } from "./designs";
 import type { ElId } from "./layout";
 import { ORNAMENTS, type OrnId } from "./ornaments";
+import { stageCurtain } from "./curtain";
 import { advance, devaOf, devaWidth, scaleOf, type TFontId } from "./docfonts";
 
 export const AW = 900;
@@ -72,11 +73,14 @@ export type TStyle = {
   lines?: number;
 };
 
-/** The host's names: on separate lines or one, joined by "&" or the template's own word. */
-export type NamesOpt = { layout: "stack" | "inline"; amp?: Partial<TStyle> & { text?: L10n } };
+/** The host's names: on separate lines or one, joined by "&" or the template's own word (ring: a thin circle around it, in that colour). */
+export type NamesOpt = { layout: "stack" | "inline"; amp?: Partial<TStyle> & { text?: L10n; ring?: ColorRef } };
 
 export type Item =
-  /** One of the invitation's six pieces. gk may carry the template's own wording instead of "You are invited". */
+  /**
+   * One of the invitation's six pieces. gk may carry the template's own wording instead of "You are invited",
+   * and occ its own wording around the occasion ("The {occ} of" reads "The Wedding of").
+   */
   | ({ k: "el"; el: ElId; text?: L10n; names?: NamesOpt; when?: "line" | "stack"; sep?: string } & TStyle)
   /** The template's own words. */
   | ({ k: "text"; text: L10n } & TStyle)
@@ -135,8 +139,29 @@ export type ShapeEl = {
 
 export type El = OrnEl | ShapeEl | Block;
 export type Page = { bg: Paint | Paint[]; els: El[] };
-/** grain: a fine paper texture over the page, 0 (none) to 1. */
-export type Doc = { v: 1; theme: Theme; pages: Page[]; grain?: number };
+
+/** A light on a live card: where it is on the artboard and how big (a flame's height, a glint's radius). */
+export type Spark = [x: number, y: number, size: number];
+
+/**
+ * What moves on a card once it is opened (the guest's page, the preview): flames that flicker and
+ * crystals that glint exactly where the artwork draws them, and petals drifting down. dim is a wash that
+ * falls over the scene as the lettering arrives, so it stands out (shown as it ends up wherever the card
+ * is still); halo a soft shadow, in that colour, under all the lettering.
+ */
+export type DocFx = {
+  dim?: { c: string; o: number };
+  halo?: string;
+  flames?: Spark[];
+  glints?: Spark[];
+  petals?: { n: number; cs: string[] };
+};
+
+/**
+ * grain: a fine paper texture over the page, 0 (none) to 1. intro: how the card opens for a guest, a
+ * velvet stage curtain (components/CurtainReveal.tsx) instead of the carved door. fx: its living layer.
+ */
+export type Doc = { v: 1; theme: Theme; pages: Page[]; grain?: number; intro?: "curtain"; fx?: DocFx };
 
 // ---------------------------------------------------------------- colours and fills
 
@@ -341,10 +366,13 @@ export const tplId = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g,
 
 const hasFront = (page: Page) => page.els.some((e) => e.t !== "block" && e.front);
 
-/** The artwork files of a template: the layers, and each small ornament in its text (o-<element>-<item>.svg). */
+/** The stage curtain a card opens behind (Doc.intro): its two leaves and the valance over them. */
+export const CURTAIN_FILES = { left: "curtain-left.svg", right: "curtain-right.svg", top: "curtain-top.svg" } as const;
+
+/** The artwork files of a template: the layers, each small ornament in its text (o-<element>-<item>.svg), its curtain. */
 export function artFiles(doc: Doc): string[] {
   const page = doc.pages[0];
-  const files = ["back.svg", ...(hasFront(page) ? ["front.svg"] : [])];
+  const files = ["back.svg", ...(hasFront(page) ? ["front.svg"] : []), ...(doc.intro === "curtain" ? Object.values(CURTAIN_FILES) : [])];
   page.els.forEach((e, i) => {
     if (e.t === "block") e.items.forEach((it, j) => it.k === "orn" && files.push(`o-${i}-${j}.svg`));
   });
@@ -356,6 +384,12 @@ export function artSvg(doc: Doc, file: string): string {
   const page = doc.pages[0];
   if (file === "back.svg") return layerSvg(doc, page, "back");
   if (file === "front.svg") return layerSvg(doc, page, "front");
+  if (doc.intro === "curtain") {
+    const c = stageCurtain();
+    if (file === CURTAIN_FILES.left) return c.left;
+    if (file === CURTAIN_FILES.right) return c.right;
+    if (file === CURTAIN_FILES.top) return c.valance;
+  }
   const m = /^o-(\d+)-(\d+)\.svg$/.exec(file);
   const b = m ? page.els[Number(m[1])] : undefined;
   const it = b && b.t === "block" ? b.items[Number(m![2])] : undefined;
@@ -364,6 +398,12 @@ export function artSvg(doc: Doc, file: string): string {
 
 /** Where a card finds a built-in template's artwork (app/art), with this deploy's version. */
 export const artUrl = (id: string, file: string) => `/art/${id}/${file}?v=${process.env.NEXT_PUBLIC_ART_V ?? "0"}`;
+
+/** The stage curtain a template's card opens behind (Doc.intro), as image addresses; null when it opens through the door. */
+export function curtainUrls(doc: Doc | undefined, id: string): { left: string; right: string; top: string } | null {
+  if (doc?.intro !== "curtain") return null;
+  return { left: artUrl(id, CURTAIN_FILES.left), right: artUrl(id, CURTAIN_FILES.right), top: artUrl(id, CURTAIN_FILES.top) };
+}
 
 /** A page's artwork: the files of a built-in template, or (for a document of the host's own) data addresses. */
 export function artOf(doc: Doc, id?: string): { back: string; front: string; item: (el: number, it: number) => string } {

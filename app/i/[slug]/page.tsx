@@ -4,7 +4,7 @@ import { CalendarClock, ExternalLink, MapPin, Phone, Shirt } from "lucide-react"
 import { serverClient } from "@/lib/supabase/server";
 import { G, asLang } from "@/lib/i18n";
 import GuestForm from "@/components/GuestForm";
-import DoorReveal from "@/components/DoorReveal";
+import InviteReveal, { opensWithCurtain } from "@/components/InviteReveal";
 import InviteCard from "@/components/InviteCard";
 import DoorCredit from "@/components/DoorCredit";
 import MusicPlayer from "@/components/MusicPlayer";
@@ -78,9 +78,9 @@ export default async function GuestPage({ params }: { params: { slug: string } }
       {font && <link rel="stylesheet" href={fontCssUrl(font)} />}
       <main id="main" className="guest">
         <div className="gstage">
-          <DoorReveal hint={g.tap}>
+          <InviteReveal design={inv.design} hint={g.tap}>
             <InviteCard inv={card} lang={lang} />
-          </DoorReveal>
+          </InviteReveal>
           <MusicPlayer src="/audio/wedding-music.mp3" label={g.music} />
         </div>
         <div className="gside">
@@ -151,7 +151,7 @@ export default async function GuestPage({ params }: { params: { slug: string } }
             <p className="gmade">
               <a href="/">{!s.logoVersion && <Monogram />}<span>{g.foot.replace("Nimantran", s.siteName)}</span></a>
             </p>
-            <DoorCredit />
+            {!opensWithCurtain(inv.design) && <DoorCredit />}
           </footer>
         </div>
       </main>

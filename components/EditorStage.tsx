@@ -101,9 +101,10 @@ export default function EditorStage({ watermark, logo, onEdit }: { watermark: bo
     }
     let timer = 0;
     const raf = requestAnimationFrame(() => {
+      // each element's own entrance, and the template's (lettering out of a blur, on a curtain template)
       const anims = (ed.cardRef.current?.getAnimations({ subtree: true }) ?? []).filter((a) => {
         const t = (a.effect as KeyframeEffect | null)?.target;
-        return !!t && !!t.closest("[data-anim]");
+        return !!t && (!!t.closest("[data-anim]") || (a as CSSAnimation).animationName === "crblur");
       });
       let end = 0;
       for (const a of anims) {
