@@ -273,11 +273,18 @@ export default function DocCard({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="dlayer" src={art.back} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
           {/* each depth in front of the back wall, nearest last (on an opened card they move against each other) */}
-          {art.planes.map((p) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={p.z} className="dlayer" data-z={p.z} {...(swing?.z === p.z ? { "data-swing": "", style: swing.style } : {})}
-              src={p.src} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
-          ))}
+          {art.planes.map((p) =>
+            swing?.z === p.z ? (
+              // the layer that swings turns about its own pivot inside the layer that moves with the rest
+              <div key={p.z} className="dlayer" data-z={p.z}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="dswing" data-swing="" style={swing.style} src={p.src} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
+              </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={p.z} className="dlayer" data-z={p.z} src={p.src} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
+            ),
+          )}
         </>
       ) : null}
       {!photoBg && doc.grain ? <span className="dgrain" style={{ opacity: doc.grain }} aria-hidden="true" /> : null}
@@ -326,18 +333,21 @@ function FxBack({ fx, swing }: { fx: DocFx; swing?: { z: Depth; style: CSSProper
           style={{ background: `radial-gradient(ellipse 72% 48% at 50% 54%,${hexA(dim.c, dim.o)},${hexA(dim.c, dim.o * 0.55)} 62%,${hexA(dim.c, dim.o * 0.25)})` }} />
       )}
       {[...groups].sort(([a], [b]) => a - b).map(([z, nodes]) => (
-        <div key={z} className="fxz" data-z={z} {...(swing?.z === z ? { "data-swing": "", style: swing.style } : {})}>
-          {nodes}
+        <div key={z} className="fxz" data-z={z}>
+          {swing?.z === z ? <div className="fxsw" data-swing="" style={swing.style}>{nodes}</div> : nodes}
         </div>
       ))}
     </div>
   );
 }
 
-/** Petals drifting down over the whole card, each on its own path and in its own time. */
+/**
+ * Petals drifting down over the whole card, each on its own path and in its own time (and, data-pc, the
+ * colours of the petals a guest's tap bursts out of an opened card, components/useLiveScene.ts).
+ */
 function FxPetals({ n, cs }: { n: number; cs: string[] }) {
   return (
-    <div className="dfx front" aria-hidden="true">
+    <div className="dfx front" data-pc={cs.join(" ")} aria-hidden="true">
       {Array.from({ length: n }, (_, i) => (
         <i key={i} className="fxpt"
           style={{

@@ -321,6 +321,41 @@
 @keyframes crblur{from{opacity:0;filter:blur(1.4cqw);transform:scale(1.05)}55%{opacity:1}to{opacity:1;filter:blur(0);transform:none}}
 @media (prefers-reduced-motion: reduce){.crstage{display:none}}
 
+/* ---- the living scene (components/useLiveScene.ts). Once the curtain draws back, the layers of the hall
+   (data-z, lib/doc.ts depth) move against each other as the guest tilts the phone or moves the mouse:
+   --px/--py say where their eye is (-1 to 1), nearer layers move more and the other way, and the back
+   wall and the lettering stay put. A tap bursts petals, flares the candles near it, swings the chandelier. */
+.gcard.doc [data-z]{--zx:0}
+.gcard.doc [data-z="1"]{--zx:.45}
+.gcard.doc [data-z="2"]{--zx:1}
+.gcard.doc [data-z="3"]{--zx:1.5}
+.cr[data-live] .gcard.doc [data-z]{translate:calc(var(--px,0) * var(--zx) * -1cqw) calc(var(--py,0) * var(--zx) * -.6cqw);will-change:translate}
+/* the drapes reach the card's edges: a touch larger while the scene moves, so an edge never shows */
+.gcard.doc [data-z="2"]{transition:scale .8s ease}
+.cr[data-live] .gcard.doc [data-z="2"]{scale:1.03}
+/* what swings turns about the top of its chain (--ox, --oy), its candles and crystals with it */
+.dswing,.fxsw{position:absolute;inset:0;transform-origin:var(--ox,50%) var(--oy,0)}
+.dswing{display:block;width:100%;height:100%;max-width:none}
+.cr[data-live] .swing{animation:swing 3s cubic-bezier(.45,0,.55,1)}
+@keyframes swing{13%{rotate:3deg}30%{rotate:-2.1deg}47%{rotate:1.35deg}64%{rotate:-.75deg}81%{rotate:.3deg}}
+.cr[data-live] .fxgl.sparkle{animation:fxglburst .9s ease-out var(--bd,0s) 2}
+@keyframes fxglburst{0%{opacity:0;transform:scale(.3) rotate(0deg)}22%{opacity:1;transform:scale(1.3) rotate(40deg)}
+  60%{opacity:.45;transform:scale(.75) rotate(70deg)}to{opacity:0;transform:scale(.3) rotate(90deg)}}
+/* a candle the guest touches flares up, then settles */
+.cr[data-live] .fxfl.flare{animation:fxflare 1.3s cubic-bezier(.2,.7,.3,1)}
+@keyframes fxflare{0%{opacity:.6;transform:scale(1)}16%{opacity:1;transform:scale(1.8,2.4)}45%{opacity:1;transform:scale(1.35,1.6)}
+  to{opacity:.6;transform:scale(1)}}
+/* petals flung up from a tap, then falling away and fading */
+.fxbp{position:absolute;width:var(--z);height:var(--z);margin:calc(var(--z) * -.5) 0 0 calc(var(--z) * -.5);opacity:0;
+  animation:fxburst var(--t) cubic-bezier(.12,.62,.3,1) forwards}
+.fxbp b{display:block;width:100%;height:78%;border-radius:80% 15% 70% 50% / 70% 20% 80% 45%;
+  background:radial-gradient(130% 100% at 28% 22%,color-mix(in srgb,var(--pc) 62%,#ffd6dc),var(--pc) 48%,color-mix(in srgb,var(--pc) 55%,#000));
+  box-shadow:inset 0 0 .25em rgba(0,0,0,.25);animation:fxturn calc(var(--t) * .32) ease-in-out infinite alternate}
+@keyframes fxburst{0%{opacity:0;transform:translate(0,0) scale(.35)}7%{opacity:1}
+  30%{transform:translate(var(--dx),var(--dy)) scale(1);animation-timing-function:cubic-bezier(.45,0,.85,.6)}
+  78%{opacity:.95}to{opacity:0;transform:translate(calc(var(--dx) * 1.4),calc(var(--dy) + 42cqw)) scale(.85)}}
+@media (prefers-reduced-motion: reduce){.fxbp{display:none}}
+
 
 /* ==========================================================================
    The guest's page (app/i/[slug]): the card on a warm desk, when and where, the reply card.

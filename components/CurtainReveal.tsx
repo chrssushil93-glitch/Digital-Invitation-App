@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { askMotion, useLiveScene } from "@/components/useLiveScene";
 
 /**
  * init: as the server draws it, the curtain closed over the card. closed: waiting for a tap. opening:
@@ -17,8 +18,9 @@ export type Curtain = { left: string; right: string; top: string };
  * A velvet stage curtain over the card, for templates that open in a theatre (Doc.intro "curtain").
  * A tap (or a short wait) draws both leaves aside and lifts the valance; the hall behind settles into
  * place, its candles start to flicker, the lettering comes in out of a blur, one line after another,
- * and petals begin to fall (invite.css). Without JavaScript, or when the visitor prefers reduced motion,
- * the card is shown straight away.
+ * and petals begin to fall (invite.css). Then the hall is a living scene (components/useLiveScene.ts):
+ * its layers follow the guest's tilt or mouse and answer their taps. Without JavaScript, or when the
+ * visitor prefers reduced motion, the card is shown straight away, still.
  */
 export default function CurtainReveal({
   children,
@@ -68,6 +70,9 @@ export default function CurtainReveal({
     return () => io.disconnect();
   }, []);
 
+  // the hall comes alive as the curtain starts to draw back (its layers settle in under the leaves)
+  useLiveScene(wrapRef, phase === "opening" || phase === "open");
+
   const shown = phase === "init" || phase === "closed" || phase === "opening";
   return (
     <>
@@ -79,7 +84,11 @@ export default function CurtainReveal({
             role="button"
             tabIndex={phase === "closed" ? 0 : -1}
             aria-label={hint}
-            onClick={() => openRef.current()}
+            onClick={() => {
+              // the guest's first tap is when an iPhone may ask to read its tilt
+              askMotion();
+              openRef.current();
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
