@@ -244,6 +244,8 @@
 .dfx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .dfx.front{z-index:3}
 .fxdim{position:absolute;inset:0}
+/* the lights of one depth of the artwork (data-z), moving with its layer on an opened card */
+.fxz{position:absolute;inset:0}
 .fxfl,.fxgl,.fxpt{display:none;position:absolute}
 .crcard :is(.fxfl,.fxgl,.fxpt),.cardplay :is(.fxfl,.fxgl,.fxpt){display:block}
 /* a flame's warm glow, breathing irregularly (--t its own pace, --dl where in it the flame starts) */

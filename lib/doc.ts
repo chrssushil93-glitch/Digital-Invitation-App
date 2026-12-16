@@ -120,7 +120,17 @@ export type OrnEl = {
   o?: number;
   /** Drawn over the text instead of behind it. */
   front?: boolean;
+  /**
+   * How far in front of the back wall it hangs: 0 (the default) is the wall. Each depth is a layer of
+   * its own, and on an opened card nearer layers move more as the guest tilts the phone.
+   */
+  depth?: Depth;
+  /** A tap on an opened card sets its layer swinging from the middle of its top edge (give it a depth of its own). */
+  swing?: boolean;
 };
+
+/** A layer of artwork in front of the back wall (OrnEl.depth), nearest last. */
+export type Depth = 1 | 2 | 3;
 
 export type ShapeEl = {
   t: "shape";
@@ -135,13 +145,17 @@ export type ShapeEl = {
   rx?: number;
   o?: number;
   front?: boolean;
+  depth?: Depth;
 };
 
 export type El = OrnEl | ShapeEl | Block;
 export type Page = { bg: Paint | Paint[]; els: El[] };
 
-/** A light on a live card: where it is on the artboard and how big (a flame's height, a glint's radius). */
-export type Spark = [x: number, y: number, size: number];
+/**
+ * A light on a live card: where it is on the artboard, how big (a flame's height, a glint's radius) and
+ * the depth of the artwork it belongs to (OrnEl.depth), so it moves with it.
+ */
+export type Spark = [x: number, y: number, size: number, depth?: Depth];
 
 /**
  * What moves on a card once it is opened (the guest's page, the preview): flames that flicker and
@@ -274,14 +288,16 @@ const svgOpen = (w: number, h: number, extra = "") =>
 
 /**
  * One layer of a page as a standalone SVG: the page colour and everything behind the text ("back"),
- * or the ornaments drawn over it ("front", empty when there are none). Being standalone, the layer is
+ * or the ornaments drawn over it ("front", empty when there are none). With a depth, the back layer holds
+ * only what stands that far in front of the back wall, on nothing (empty when nothing does), and
+ * without one only the wall itself (OrnEl.depth). Being standalone, the layer is
  * shown as an image: one element on the page however rich the artwork, and nothing in it can clash
  * with another card's on the same page.
  */
-export function layerSvg(doc: Doc, page: Page, which: "back" | "front"): string {
+export function layerSvg(doc: Doc, page: Page, which: "back" | "front", depth: 0 | Depth = 0): string {
   const t = doc.theme;
   const parts: string[] = [];
-  if (which === "back") {
+  if (which === "back" && !depth) {
     const fills = Array.isArray(page.bg) ? page.bg : [page.bg];
     fills.forEach((p, i) => {
       const { def, fill } = paintSvg(p, `bg${i}`, t);
@@ -290,9 +306,11 @@ export function layerSvg(doc: Doc, page: Page, which: "back" | "front"): string 
   }
   page.els.forEach((e, i) => {
     if (e.t === "block" || !!e.front !== (which === "front")) return;
+    // behind the text, each depth is a layer of its own (the front layer is one, whatever the depths)
+    if (which === "back" && (e.depth ?? 0) !== depth) return;
     parts.push(e.t === "orn" ? placedOrn(e, t, `o${i}`) : shapeSvg(e, t, `s${i}`));
   });
-  if (which === "front" && !parts.length) return "";
+  if ((which === "front" || depth) && !parts.length) return "";
   return `${svgOpen(AW, AH)}<defs>${foilDef(t, AW, AH)}</defs>${parts.join("")}</svg>`;
 }
 
@@ -366,13 +384,31 @@ export const tplId = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g,
 
 const hasFront = (page: Page) => page.els.some((e) => e.t !== "block" && e.front);
 
+/** The depths a page's artwork behind the text stands at in front of its back wall, nearest last. */
+export function depthsOf(page: Page): Depth[] {
+  const found = new Set<Depth>();
+  page.els.forEach((e) => {
+    if (e.t !== "block" && !e.front && e.depth) found.add(e.depth);
+  });
+  return [...found].sort((a, b) => a - b);
+}
+
+/** The artwork file of one depth in front of the back wall. */
+export const planeFile = (d: Depth) => `depth-${d}.svg`;
+
 /** The stage curtain a card opens behind (Doc.intro): its two leaves and the valance over them. */
 export const CURTAIN_FILES = { left: "curtain-left.svg", right: "curtain-right.svg", top: "curtain-top.svg" } as const;
 
-/** The artwork files of a template: the layers, each small ornament in its text (o-<element>-<item>.svg), its curtain. */
+/**
+ * The artwork files of a template: the layers (the back wall, each depth in front of it, the front),
+ * each small ornament in its text (o-<element>-<item>.svg), its curtain.
+ */
 export function artFiles(doc: Doc): string[] {
   const page = doc.pages[0];
-  const files = ["back.svg", ...(hasFront(page) ? ["front.svg"] : []), ...(doc.intro === "curtain" ? Object.values(CURTAIN_FILES) : [])];
+  const files = [
+    "back.svg", ...depthsOf(page).map(planeFile), ...(hasFront(page) ? ["front.svg"] : []),
+    ...(doc.intro === "curtain" ? Object.values(CURTAIN_FILES) : []),
+  ];
   page.els.forEach((e, i) => {
     if (e.t === "block") e.items.forEach((it, j) => it.k === "orn" && files.push(`o-${i}-${j}.svg`));
   });
@@ -384,6 +420,8 @@ export function artSvg(doc: Doc, file: string): string {
   const page = doc.pages[0];
   if (file === "back.svg") return layerSvg(doc, page, "back");
   if (file === "front.svg") return layerSvg(doc, page, "front");
+  const plane = depthsOf(page).find((d) => file === planeFile(d));
+  if (plane) return layerSvg(doc, page, "back", plane);
   if (doc.intro === "curtain") {
     const c = stageCurtain();
     if (file === CURTAIN_FILES.left) return c.left;
@@ -405,19 +443,24 @@ export function curtainUrls(doc: Doc | undefined, id: string): { left: string; r
   return { left: artUrl(id, CURTAIN_FILES.left), right: artUrl(id, CURTAIN_FILES.right), top: artUrl(id, CURTAIN_FILES.top) };
 }
 
+/** A layer of artwork in front of the back wall, as an image address. */
+export type Plane = { z: Depth; src: string };
+
 /** A page's artwork: the files of a built-in template, or (for a document of the host's own) data addresses. */
-export function artOf(doc: Doc, id?: string): { back: string; front: string; item: (el: number, it: number) => string } {
+export function artOf(doc: Doc, id?: string): { back: string; planes: Plane[]; front: string; item: (el: number, it: number) => string } {
   const page = doc.pages[0];
   if (id) {
     return {
       back: artUrl(id, "back.svg"),
+      planes: depthsOf(page).map((z) => ({ z, src: artUrl(id, planeFile(z)) })),
       front: hasFront(page) ? artUrl(id, "front.svg") : "",
       item: (el, it) => artUrl(id, `o-${el}-${it}.svg`),
     };
   }
-  const { back, front } = layersOf(doc, page);
+  const { back, planes, front } = layersOf(doc, page);
   return {
     back,
+    planes,
     front,
     item: (el, it) => {
       const b = page.els[el];
@@ -428,12 +471,16 @@ export function artOf(doc: Doc, id?: string): { back: string; front: string; ite
 }
 
 /** Layers are built once per document and kept: every card made from it shares them. */
-const LAYERS = new WeakMap<Page, { back: string; front: string }>();
-export function layersOf(doc: Doc, page: Page): { back: string; front: string } {
+const LAYERS = new WeakMap<Page, { back: string; planes: Plane[]; front: string }>();
+export function layersOf(doc: Doc, page: Page): { back: string; planes: Plane[]; front: string } {
   let v = LAYERS.get(page);
   if (!v) {
     const front = layerSvg(doc, page, "front");
-    v = { back: svgUrl(layerSvg(doc, page, "back")), front: front ? svgUrl(front) : "" };
+    v = {
+      back: svgUrl(layerSvg(doc, page, "back")),
+      planes: depthsOf(page).map((z) => ({ z, src: svgUrl(layerSvg(doc, page, "back", z)) })),
+      front: front ? svgUrl(front) : "",
+    };
     LAYERS.set(page, v);
   }
   return v;

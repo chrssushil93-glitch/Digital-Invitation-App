@@ -4,7 +4,10 @@ import { G } from "@/lib/i18n";
 import { fontFor, fontStack } from "@/lib/fonts";
 import { ELS, cleanLayout, isFree, type ElId } from "@/lib/layout";
 import { scaleOf } from "@/lib/docfonts";
-import { AH, AW, artOf, colorOf, fitFactor, foilCss, fontOf, linesOf, setStyle, tr, type Block, type Doc, type DocFx, type Item, type TStyle } from "@/lib/doc";
+import {
+  AH, AW, artOf, colorOf, fitFactor, foilCss, fontOf, linesOf, setStyle, tr,
+  type Block, type Depth, type Doc, type DocFx, type Item, type OrnEl, type TStyle,
+} from "@/lib/doc";
 import type { InviteData } from "@/components/InviteCard";
 import CardItems, { animDelay, cardColours, cssVars, langOf, textVars } from "@/components/CardItems";
 
@@ -239,6 +242,15 @@ export default function DocCard({
 
   // the living layer belongs to the template's own scene: on the host's paper or photo there is none
   const fx = !ownBg ? doc.fx : undefined;
+  // what a tap sets swinging on an opened card (OrnEl.swing): its layer turns about the middle of its top edge
+  const swingEl = !ownBg ? (page.els.find((e) => e.t === "orn" && e.swing && e.depth) as OrnEl | undefined) : undefined;
+  const swing = swingEl && {
+    z: swingEl.depth!,
+    style: { "--ox": pctX(swingEl.x + swingEl.w / 2), "--oy": pctY(swingEl.y) } as CSSProperties,
+  };
+  const swingBox = swingEl
+    ? [swingEl.x / AW, swingEl.y / AH, swingEl.w / AW, swingEl.h / AH].map((v) => Math.round(v * 10000) / 100).join(" ")
+    : undefined;
   const style = {
     background: colours.paper?.css ?? t.bg, color: t.ink, "--foil": foilCss(t), ...fontVars,
     ...(fx?.halo ? { "--halo": fx.halo } : {}),
@@ -249,7 +261,7 @@ export default function DocCard({
     doc.intro === "curtain" ? "blurin" : "",
   ].filter(Boolean).join(" ");
   return (
-    <article className={cls} data-font={f?.id} style={style}>
+    <article className={cls} data-font={f?.id} data-swing-box={swingBox} style={style}>
       {photoBg ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -257,11 +269,19 @@ export default function DocCard({
           <span className="bgdim" style={{ opacity: lay.dim / 100 }} />
         </>
       ) : !ownBg ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="dlayer" src={art.back} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="dlayer" src={art.back} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
+          {/* each depth in front of the back wall, nearest last (on an opened card they move against each other) */}
+          {art.planes.map((p) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={p.z} className="dlayer" data-z={p.z} {...(swing?.z === p.z ? { "data-swing": "", style: swing.style } : {})}
+              src={p.src} alt="" aria-hidden="true" draggable={false} loading={load} decoding="async" />
+          ))}
+        </>
       ) : null}
       {!photoBg && doc.grain ? <span className="dgrain" style={{ opacity: doc.grain }} aria-hidden="true" /> : null}
-      {fx && <FxBack fx={fx} />}
+      {fx && <FxBack fx={fx} swing={swing} />}
       <CardItems items={lay.items} theme={colours.items} lang={lang} lazy={lazy} />
       {!hideText && columns.map(block)}
       {!hideText && free && <div className="freelayer">{placed()}</div>}
@@ -284,23 +304,31 @@ const sec = (n: number) => `${Math.round(n * 100) / 100}s`;
 
 /**
  * Behind the lettering: the dim that falls over the scene, flames that flicker and crystals that glint on
- * the artwork's own candles and chandelier (invite.css shows them moving only on an opened card).
+ * the artwork's own candles and chandelier (invite.css shows them moving only on an opened card). The
+ * lights are gathered by the depth of the artwork they belong to (.fxz), so each group moves with its layer.
  */
-function FxBack({ fx }: { fx: DocFx }) {
+function FxBack({ fx, swing }: { fx: DocFx; swing?: { z: Depth; style: CSSProperties } }) {
   const dim = fx.dim;
+  const groups = new Map<number, ReactElement[]>();
+  const add = (z: number | undefined, node: ReactElement) => groups.set(z ?? 0, [...(groups.get(z ?? 0) ?? []), node]);
+  fx.flames?.forEach(([x, y, s, z], i) =>
+    add(z, <i key={`f${i}`} className="fxfl"
+      style={{ left: pctX(x), top: pctY(y), "--z": cqw(s), "--t": sec(0.9 + jit(i, 1) * 1.3), "--dl": sec(-jit(i, 2) * 2.2) } as CSSProperties} />),
+  );
+  fx.glints?.forEach(([x, y, s, z], i) =>
+    add(z, <i key={`g${i}`} className="fxgl"
+      style={{ left: pctX(x), top: pctY(y), "--z": cqw(s), "--t": sec(2.6 + jit(i, 3) * 2.8), "--dl": sec(jit(i, 4) * 4) } as CSSProperties} />),
+  );
   return (
     <div className="dfx" aria-hidden="true">
       {dim && (
         <span className="fxdim"
           style={{ background: `radial-gradient(ellipse 72% 48% at 50% 54%,${hexA(dim.c, dim.o)},${hexA(dim.c, dim.o * 0.55)} 62%,${hexA(dim.c, dim.o * 0.25)})` }} />
       )}
-      {fx.flames?.map(([x, y, s], i) => (
-        <i key={`f${i}`} className="fxfl"
-          style={{ left: pctX(x), top: pctY(y), "--z": cqw(s), "--t": sec(0.9 + jit(i, 1) * 1.3), "--dl": sec(-jit(i, 2) * 2.2) } as CSSProperties} />
-      ))}
-      {fx.glints?.map(([x, y, s], i) => (
-        <i key={`g${i}`} className="fxgl"
-          style={{ left: pctX(x), top: pctY(y), "--z": cqw(s), "--t": sec(2.6 + jit(i, 3) * 2.8), "--dl": sec(jit(i, 4) * 4) } as CSSProperties} />
+      {[...groups].sort(([a], [b]) => a - b).map(([z, nodes]) => (
+        <div key={z} className="fxz" data-z={z} {...(swing?.z === z ? { "data-swing": "", style: swing.style } : {})}>
+          {nodes}
+        </div>
       ))}
     </div>
   );

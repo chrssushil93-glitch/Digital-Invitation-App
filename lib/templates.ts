@@ -9,7 +9,7 @@
  * is given in all three.
  */
 import type { Design } from "./designs";
-import type { Block, ColorRef, Doc, El, Item, L10n, NamesOpt, OrnEl, Paint, ShapeEl, Spark, TStyle, Theme } from "./doc";
+import type { Block, ColorRef, Depth, Doc, El, Item, L10n, NamesOpt, OrnEl, Paint, ShapeEl, Spark, TStyle, Theme } from "./doc";
 import type { ElId } from "./layout";
 import type { OrnId } from "./ornaments";
 import { candelabraPlan, chandelierPlan, stairPlan, type Flame } from "./palace";
@@ -651,8 +651,12 @@ const CHANDELIER: Box = [250, 160, 400, 320];
 const CANDELABRA_L: Box = [92, 770, 150, 230];
 const CANDELABRA_R: Box = [658, 770, 150, 230];
 const STAIRS: Box = [110, 1010, 680, 470];
-/** The lights of a plan (lib/palace.ts), worked out in an ornament's box, moved onto the artboard with it. */
-const on = ([x, y]: Box, list: Flame[]): Spark[] => list.map(([fx, fy, s]): Spark => [x + fx, y + fy, s]);
+/**
+ * The lights of a plan (lib/palace.ts), worked out in an ornament's box, moved onto the artboard with it
+ * (and onto its depth, so they move with it on an opened card).
+ */
+const on = ([x, y]: Box, list: Flame[], depth?: Depth): Spark[] =>
+  list.map(([fx, fy, s]): Spark => (depth ? [x + fx, y + fy, s, depth] : [x + fx, y + fy, s]));
 
 const rangMahal: Doc = {
   ...doc(
@@ -668,14 +672,17 @@ const rangMahal: Doc = {
       orn("candelabra", ...CANDELABRA_L, CORD),
       orn("candelabra", ...CANDELABRA_R, CORD),
       orn("stairs", ...STAIRS),
-      orn("roses", -40, 1250, 230, 370, { ...ROSE, p: { lean: 1, seed: 5, min: 26, max: 42 } }),
-      orn("roses", 710, 1250, 230, 370, { ...ROSE, flip: "x", p: { lean: 1, seed: 8, min: 26, max: 42 } }),
-      orn("chandelier", ...CHANDELIER, CORD),
-      // the drapes held back on either side, swags across the top, roses along the foot
-      orn("drape", -10, 0, 470, 1090, { ...CORD, p: { tx: 0.18, ty: 0.68, flare: 0.5, hang: 0.08, n: 9, seed: 5 } }),
-      orn("drape", 440, 0, 470, 1090, { ...CORD, flip: "x", p: { tx: 0.18, ty: 0.68, flare: 0.5, hang: 0.08, n: 9, seed: 6 } }),
-      orn("festoon", -40, 0, 980, 300, { ...CORD, p: { n: 3, depth: 0.78, rolls: 4, fringe: 30, tassel: 120, rosette: 26, seed: 9 } }),
-      orn("roses", -40, 1462, 980, 170, { ...ROSE, p: { seed: 3, min: 30, max: 48 } }),
+      // nearer the guest, each a layer of its own (depth): the chandelier, free to swing when tapped...
+      orn("chandelier", ...CHANDELIER, { ...CORD, depth: 1, swing: true }),
+      // ...banks of roses in the corners, tucked under the drapes held back on either side, the swags
+      // across the top...
+      orn("roses", -40, 1250, 230, 370, { ...ROSE, depth: 2, p: { lean: 1, seed: 5, min: 26, max: 42 } }),
+      orn("roses", 710, 1250, 230, 370, { ...ROSE, depth: 2, flip: "x", p: { lean: 1, seed: 8, min: 26, max: 42 } }),
+      orn("drape", -10, 0, 470, 1090, { ...CORD, depth: 2, p: { tx: 0.18, ty: 0.68, flare: 0.5, hang: 0.08, n: 9, seed: 5 } }),
+      orn("drape", 440, 0, 470, 1090, { ...CORD, depth: 2, flip: "x", p: { tx: 0.18, ty: 0.68, flare: 0.5, hang: 0.08, n: 9, seed: 6 } }),
+      orn("festoon", -40, 0, 980, 300, { ...CORD, depth: 2, p: { n: 3, depth: 0.78, rolls: 4, fringe: 30, tassel: 120, rosette: 26, seed: 9 } }),
+      // ...and nearest of all, roses along the foot
+      orn("roses", -40, 1462, 980, 170, { ...ROSE, depth: 3, p: { seed: 3, min: 30, max: 48 } }),
       block(140, 440, 620, 140, [
         el("gk", { f: "display", s: 21, ls: 0.32, c: "soft", text: { en: "You are invited to", hi: "सादर आमंत्रण", mr: "सस्नेह निमंत्रण" } }),
         el("occ", { f: "body", s: 46, wt: 500, c: "foil", lines: 1, text: { en: "The {occ} of", hi: "शुभ {occ}", mr: "शुभ {occ}" } }),
@@ -697,11 +704,11 @@ const rangMahal: Doc = {
     halo: "rgba(34,2,8,.8)",
     flames: [
       ...on(STAIRS, stairPlan(STAIRS[2], STAIRS[3]).flames),
-      ...on(CHANDELIER, chandelierPlan(CHANDELIER[2], CHANDELIER[3]).flames),
+      ...on(CHANDELIER, chandelierPlan(CHANDELIER[2], CHANDELIER[3]).flames, 1),
       ...on(CANDELABRA_L, candelabraPlan(CANDELABRA_L[2], CANDELABRA_L[3]).flames),
       ...on(CANDELABRA_R, candelabraPlan(CANDELABRA_R[2], CANDELABRA_R[3]).flames),
     ],
-    glints: on(CHANDELIER, chandelierPlan(CHANDELIER[2], CHANDELIER[3]).drops),
+    glints: on(CHANDELIER, chandelierPlan(CHANDELIER[2], CHANDELIER[3]).drops, 1),
     petals: { n: 14, cs: ["#b3122a", "#d0283f", "#8f0c20", "#e04a5c"] },
   },
 };
