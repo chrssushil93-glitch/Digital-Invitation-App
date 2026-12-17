@@ -1,0 +1,192 @@
+# The Midnight Club Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** A New Year carnival invitation ("experience") inside Nimantran: gate, envelope, letter, reply with QR pass, four stalls on a midnight clock, a moderated wall, a midnight finale with a souvenir, and a host dashboard that edits all of it.
+
+**Architecture:** One new design entry routes the guest page and the studio page to new React trees under `components/club/`. Settings live in `invites.experience` (jsonb), cleaned by `lib/club.ts` on save and on read. Every guest write goes through a route handler that calls a security-definer database function with per-device and per-invitation limits; hosts read and moderate through row level security as owners.
+
+**Tech Stack:** Next.js 14 App Router, React 18, TypeScript, Supabase (Postgres functions, RLS, Storage), GSAP, canvas 2D, Web Audio, `qrcode`, Playwright (scratch suites), the local pgmock stand-in.
+
+**Spec:** `docs/superpowers/specs/2026-12-17-midnight-club-design.md`
+
+## Global Constraints
+
+- Design name `The Midnight Club`; default price 999; occasion `newyear` ("New Year", group `party`).
+- Game defaults: 12 balloons, 10 shots, at most 4 pops; 10 rings, at most 2 wins. Host-editable.
+- The clock starts at 11:00 PM; each finished stall adds 15 minutes; the fourth strikes twelve; a ten-second countdown opens the finale.
+- Fonts: Limelight (marquee), IM Fell English (letter, fortunes), Josefin Sans (everything else), self-hosted through `next/font`.
+- Palette tokens: midnight blue, burgundy velvet, antique gold, warm ivory, bulb glow.
+- Default copy never uses: chitthi, kholo, pakka, mohalla, deewar, kismat, tota, gubbara. Wall default title "The Midnight Wall".
+- The brief's lines are defaults, verbatim: "THE MIDNIGHT CLUB", "One night. Four games. A thousand possibilities.", "Welcome to the last night of the year.", "What's your name, dost?", "LET ME IN", "Arre {name}! Your midnight invitation has arrived.", "YES, I'M COMING!", "CAN'T MAKE IT", "FOUR STALLS. FOUR CHANCES. WHAT'S YOUR 2027 LOOKING LIKE?", "THE ORACLE OF 2027", "POP YOUR BAD LUCK", "RING IN YOUR LUCK", "YOUR 2027 MOOD MACHINE", "SHUFFLE AGAIN", "PIN TO MY WALL", "NEXT STALL", "YOUR MIDNIGHT CLUB HAUL", "2027 IS YOUR YEAR, {name}!", "Make it count. Make it unforgettable.", "SHARE MY RESULTS", "SHARE ON WHATSAPP", "PLAY AGAIN", and the brief's letter text.
+- Event date and time are Indian Standard Time (+05:30) wherever a countdown or calendar entry is computed.
+- Host text renders as text, never as HTML. Phone and email reach only the host and site admins.
+- Sound starts only after a tap; a mute button is always visible; `prefers-reduced-motion` gives still scenes with every game playable by buttons.
+- No Tailwind, no Framer Motion. The experience's code loads only on its own pages.
+- Nothing invented: the wall shows only real posts; host preview never writes and says "Preview: nothing is sent".
+
+## Review Focus
+
+1. Same guest on a second device (new secret, same phone) replies again: one reply row, the same pass code. Test in Task 2.
+2. Host shortens a prize list (e.g. 5 balloon prizes) or turns a stall off after guests started: games still lay 12 balloons (prizes repeat), saved results keep their text, the clock counts only enabled stalls. Tests in Task 3.
+3. Names in Devanagari, with emoji, or 32 characters long: no overflow on the ticket, envelope, wall card or souvenir image. Test in Task 1 (envelope, ticket) and Task 5 (souvenir).
+4. A reply or a pin fails on the network: a clear message, the typed values stay, retrying works. Tests in Tasks 2 and 4.
+5. A 320 px phone with reduced motion: the whole journey works by buttons with no sideways scrolling. Test in Task 8.
+
+## File map
+
+| File | Responsibility |
+|---|---|
+| `lib/club.ts` | `Exp` settings type, defaults (all copy and lists), `cleanExp`, `fillName`, palettes, `isClub`, `CLUB` |
+| `lib/clubgames.ts` | Pure game logic: seeded random, balloons, rings, oracle, mood, clock |
+| `lib/clubwords.ts` | Wish and name checks: length, links, word filter |
+| `lib/clubart.ts` | Gallery poster SVG string for the template |
+| `lib/souvenir.ts` | Draws the souvenir strip on a canvas; PNG blob |
+| `components/club/*` | Guest scenes, store, sound, effects, art, pass ticket |
+| `components/club/studio/*` | Host dashboard sections and live preview |
+| `app/styles/club.css`, `app/club-fonts.ts` | Experience styles and fonts |
+| `app/api/club/{rsvp,save,wall,photo}/route.ts` | Guest writes and wall reads |
+| `app/i/[slug]/pass/[code]/page.tsx` | The entry pass page |
+| `app/studio/club-actions.ts` | Start, save, moderate (host) |
+| `supabase/migrations/2026-12-17-club.sql` (+ `setup.sql`) | Columns, tables, functions, policies, buckets |
+| `$S/club/*` (scratch) | Unit, SQL and Playwright suites; `seed.sql` makes `mclub01`, a published club invite |
+
+---
+
+### Task 1: Foundation and the opening (gate, envelope)
+
+**Files:**
+- Create: `lib/club.ts`, `lib/clubart.ts`, `components/club/ClubGuest.tsx`, `components/club/store.ts`, `components/club/sound.ts`, `components/club/fx.ts`, `components/club/art.tsx`, `components/club/Gate.tsx`, `components/club/Envelope.tsx`, `components/club/MuteButton.tsx`, `app/styles/club.css`, `app/club-fonts.ts`, `$S/club/seed.sql`, `$S/club/unit.cjs`, `$S/club/e2e_open.cjs`
+- Modify: `lib/designs.ts` (`Design.x?: "club"`, `newyear` occasion, poster art), `lib/templates.ts` (entry `{ n: "The Midnight Club", c: "newyear", p: 999, …, x: "club" }`), `app/i/[slug]/page.tsx` (render `ClubGuest` when `isClub(inv.design)`), `package.json` (`gsap`)
+
+**Interfaces:**
+- Produces: `CLUB: string`; `isClub(design: string): boolean`; `type Exp` with groups `brand`, `letter`, `look`, `games` (`oracle`, `balloons`, `rings`, `mood`), `audio`, `wall`, `rsvp`, `finale`; `defaultExp(): Exp`; `cleanExp(raw: unknown): Exp`; `fillName(text: string, name: string): string`; `type Guest = { slug; title; hosts; date; time; venue; address; map; dress; contactName; contactPhone; rsvpBy }`.
+- Produces: `<ClubGuest slug exp guest preview? startScene? />`; `useClubStore(slug, preview)` → `{ state, set }` with `state = { secret, name, scene, done: StallId[], results, reply? }` in `localStorage["nm-club:" + slug]`; `sound.unlock()`, `sound.sfx(name)`, `sound.music(on)`.
+
+- [ ] **Step 1: Write the failing tests**
+  - `unit.cjs`: `cleanExp({})` deep-equals `defaultExp()`; `cleanExp({ brand: { name: "x".repeat(500) } }).brand.name.length === 60`; `fillName("Arre {name}!", "Sushil") === "Arre Sushil!"`; `cleanExp({ look: { backdrop: "https://evil.example/x.jpg" } }).look.backdrop === ""`; defaults contain none of the banned words (case-insensitive scan of `JSON.stringify(defaultExp())`).
+  - `e2e_open.cjs` on `/i/mclub01` (phone 390×844): marquee text "THE MIDNIGHT CLUB"; "LET ME IN" with an empty name shakes and stays; typing "Sushil" then "LET ME IN" shows "Arre Sushil! Your midnight invitation has arrived."; the envelope shows "Sushil"; holding the seal 1.2 s (or its button) reveals the letter; `/i/mclub01?name=Riya` fills the field; reload keeps the name; the mute button toggles `aria-pressed`; reduced motion skips animations and still reaches the letter; name "सुशील" and a 32-character name: envelope and ticket `scrollWidth <= clientWidth`; no page errors.
+- [ ] **Step 2: Run both; expect failures** (`node $S/club/unit.cjs`, `node $S/club/e2e_open.cjs`).
+- [ ] **Step 3: Implement** the library, art (poster style SVG: sky, ferris wheel, tents, marquee with bulbs, ticket booth, gates, envelope, wax seal), the scene machine, sound (Web Audio: music-box Auld Lang Syne, turnstile click, seal crack, paper), GSAP timelines for gates and envelope, and the guest page branch. Seed `mclub01` with `experience = '{}'` so defaults apply.
+- [ ] **Step 4: Run both; expect ALL PASS; `npx tsc --noEmit -p .` clean.**
+- [ ] **Step 5: Commit** "The Midnight Club: gate and envelope".
+
+### Task 2: Letter, programme, reply and the pass
+
+**Files:**
+- Create: `supabase/migrations/2026-12-17-club.sql`, `components/club/Letter.tsx`, `components/club/Reply.tsx`, `components/club/PassTicket.tsx`, `app/api/club/rsvp/route.ts`, `app/i/[slug]/pass/[code]/page.tsx`, `$S/club/sql_club.sql`, `$S/club/e2e_reply.cjs`
+- Modify: `supabase/setup.sql` (same changes), `app/i/[slug]/page.tsx` (read `experience`), `app/studio/[id]/page.tsx` and `app/studio/[id]/csv` (phone, email, pass), `package.json` (`qrcode`, `@types/qrcode`)
+
+**Interfaces:**
+- DB: `invites.experience jsonb not null default '{}'` (≤ 64 KB); `get_public_invite` also returns `experience`; `rsvps` gains `phone`, `email`, `pass` (unique), `visitor`.
+- DB: `submit_club_rsvp(p_slug text, p_secret text, p_name text, p_resp text, p_phone text, p_email text, p_guests int) returns jsonb` → `{"ok":true,"pass":"<10 chars>"}` for yes, `{"ok":true}` for no, or `{"ok":false,"error":"invalid"|"busy"|"closed"}`. Yes rows key on `'p:' || phone digits`, no rows on `'v:' || visitor`; a repeat keeps the pass. Limits: 6 per device per hour, 300 per invitation per hour.
+- DB: `get_club_pass(p_slug text, p_pass text) returns jsonb` → `{ name, guests, resp, title, hosts, date, time, venue, address, map, dress }` or null.
+- Route: `POST /api/club/rsvp` body `{ slug, secret, name, resp: "yes"|"no", phone?, email?, guests? }` → the function's JSON; same-origin check as `/api/media`.
+- Produces: `<PassTicket pass guest exp />` (QR of `${origin}/i/${slug}/pass/${pass}`), `icsFor(guest, exp): string`.
+
+- [ ] **Step 1: Write the failing tests**
+  - `sql_club.sql` (DO blocks with `assert`): yes with phone "98765 43210" returns a 10-char pass; the same phone from a second secret returns the same pass and leaves one row (Review Focus 1); a bad email, a 5-digit phone, guests 0 or 21 → `invalid`; a draft invitation → `closed`; the 7th reply from one secret in an hour → `busy`; `get_club_pass` returns the name and no email or phone.
+  - `e2e_reply.cjs`: after the letter, "YES, I'M COMING!" → the form; empty submit shows field messages; a valid submit shows the ticket with a QR `<canvas>` or `<svg>`, "Download", "Add to calendar" (an `.ics` download containing `DTSTART;TZID=Asia/Kolkata`); the pass link opens the pass page with the name; "CAN'T MAKE IT" plays the moon animation and offers the fair; changing the answer works; with the route forced to fail (`page.route` → 500) the message reads "Could not send your reply. Please try again." and the typed values remain (Review Focus 4); the countdown shows days and hours to the seeded date.
+- [ ] **Step 2: Run; expect failures.**
+- [ ] **Step 3: Implement** the migration (apply locally with `psql`), the letter with programme and countdown, the reply stub, the route, the pass ticket and page, and the studio list columns.
+- [ ] **Step 4: Run SQL, e2e, the existing `guest_e2e` and `app_e2e`, and tsc; expect all pass.**
+- [ ] **Step 5: Commit** "The Midnight Club: letter, reply and entry pass".
+
+### Task 3: The midway, the clock and the four stalls
+
+**Files:**
+- Create: `lib/clubgames.ts`, `components/club/Midway.tsx`, `components/club/stalls/Oracle.tsx`, `components/club/stalls/Balloons.tsx`, `components/club/stalls/Rings.tsx`, `components/club/stalls/MoodMachine.tsx`, `components/club/StallShell.tsx`, `app/api/club/save/route.ts`, `$S/club/e2e_games.cjs`
+- Modify: the migration (+ `club_visits`, `club_save`), `$S/club/unit.cjs`
+
+**Interfaces:**
+- Produces: `seeded(seed: number): () => number`; `clockAt(done: number, total: number): { h: number; m: number; label: string }` ("11:00 PM" … "12:00 AM"); `drawFortune(exp, r): Fortune`; `layBalloons(prizes: string[], r): Balloon[]` (always 12, prizes repeat when fewer); `hitBalloon(balloons, from: Pt, dir: Pt): Balloon | null`; `layBottles(prizes: string[], r): Bottle[]`; `ringLanding(flick: Pt, tray: number): Pt`; `ringer(bottles, land: Pt, tray: number): Bottle | null`; `drawMood(exp, r): Ticket` (`mood, colour, number 1–99, month, snack, resolution, no`).
+- Produces: `type Fortune = { cat: FortuneCat; text: string }`; `type Results = { oracle?: Fortune; balloons?: string[]; rings?: string[]; mood?: Ticket; wish?: string }`.
+- DB: `club_save(p_slug text, p_secret text, p_name text, p_results jsonb) returns boolean` (results ≤ 8 KB; 120 per device per hour); route `POST /api/club/save`.
+- A test hook: `window.__clubSeed` (number) seeds every game when present.
+
+- [ ] **Step 1: Write the failing tests**
+  - `unit.cjs`: `layBalloons(["a"], seeded(1)).length === 12` and all prizes "a" (Review Focus 2); `hitBalloon` hits a balloon on the ray and misses one 2 radii off; a centred flick of strength 1 lands within the tray and `ringer` returns the bottle within tolerance 0.035, null outside; `clockAt(0,4).label === "11:00 PM"`, `clockAt(1,4).label === "11:15 PM"`, `clockAt(4,4).label === "12:00 AM"`; with a stall off the clock still steps 15 minutes per finished stall and strikes twelve when every enabled stall is done: `clockAt(2,3).label === "11:30 PM"`, `clockAt(3,3).label === "12:00 AM"`; `drawMood` number in 1–99.
+  - `e2e_games.cjs` (`__clubSeed = 7`): the midway shows the clock at 11:00 PM and four stalls; Oracle: tap the deck → a card flips with a category and text, "SHUFFLE AGAIN" gives a new card, "PIN TO MY WALL" and "NEXT STALL" present; Balloons: shots counter 10, firing by drag and by the button, after 4 pops the stall ends with "4 popped" and four prize cards, a run of 10 misses ends with the no-pop message; Rings: 10 rings, a win lands on a bottle and shows its prize, two wins end the stall, ten misses show the try-again message; Mood Machine: crank by drag and by "TURN THE CRANK", six dials stop and a ticket prints with six fields, "DRAW AGAIN" works; every stall shows "PIN TO MY WALL", "SHARE", "NEXT STALL" and play again; after four stalls the clock reads 12:00 AM; a stall turned off in `experience` is absent from the map and the clock still reaches twelve; "Reply later" on the letter goes straight to the midway, whose reply booth reopens the stub.
+- [ ] **Step 2: Run; expect failures.**
+- [ ] **Step 3: Implement** logic, the four stalls (canvas for balloons and rings, SVG plus GSAP for the oracle and the machine), the clock, saving results.
+- [ ] **Step 4: Run unit, e2e, tsc; expect all pass.**
+- [ ] **Step 5: Commit** "The Midnight Club: the midway and four stalls".
+
+### Task 4: The Midnight Wall
+
+**Files:**
+- Create: `lib/clubwords.ts`, `components/club/Wall.tsx`, `components/club/PinSheet.tsx`, `app/api/club/wall/route.ts`, `app/api/club/photo/route.ts`, `$S/club/e2e_wall.cjs`
+- Modify: the migration (+ `wall_posts`, `club_uploads`, functions, RLS, bucket `wall-photos` and policies), `$S/club/sql_club.sql`, `$S/club/unit.cjs`
+
+**Interfaces:**
+- Produces: `cleanWish(text: string): { ok: true; text: string } | { ok: false; reason: "empty" | "long" | "link" | "words" }` (≤ 140 characters).
+- DB: `wall_posts(id, invite_id, visitor, name, kind, body jsonb, photo, status 'live'|'pending'|'hidden', created_at)`; `wall_list(p_slug, p_secret, p_before timestamptz) returns jsonb` (60 live posts newest first, plus the caller's own pending ones with `mine` and `status`); `wall_post(p_slug, p_secret, p_name, p_kind, p_body jsonb, p_photo text) returns jsonb` (`{ok, id, status}` or `{ok:false,error}`; 10 per device per hour, 400 per invitation per hour; pending when it has a photo or the host asks for approval of everything; `closed` when the wall is off; when visibility is "guests" the device must have a yes reply); `wall_remove(p_slug, p_secret, p_id) returns boolean`; `club_upload_ok(p_slug, p_secret) returns text` (5 per device per hour, 200 per invitation per day). Owners and admins select, update and delete through RLS.
+- Routes: `GET /api/club/wall?slug&secret&before`, `POST /api/club/wall`, `DELETE /api/club/wall`, `POST /api/club/photo` (JPEG/WebP ≤ 3 MB by magic bytes, path `<invite id>/<uuid>.<ext>`).
+
+- [ ] **Step 1: Write the failing tests**
+  - `unit.cjs`: `cleanWish("")` → empty; 141 characters → long; "see www.x.com" → link; a listed word → words; "नया साल मुबारक 🎉" → ok.
+  - `sql_club.sql`: post → live and listed without `visitor`; another secret cannot remove it, the owner secret can; the 11th post in an hour → busy; a photo post → pending, absent from others' lists, present in the poster's own list; owner RLS can set it live; wall off → closed.
+  - `e2e_wall.cjs`: an empty wall reads "Nothing pinned yet. Be the first."; pin the oracle result → edit sheet → post → the card appears with the name; write a wish with a listed word → the message names the problem; remove own card; "Share" on any card offers the card's text and link; a photo wish shows "Waiting for the host's approval"; with the POST forced to fail the sheet keeps the text and says "Could not pin it. Please try again." (Review Focus 4).
+- [ ] **Step 2: Run; expect failures.**
+- [ ] **Step 3: Implement** the words list, the functions and policies, the routes (photos shrunk in the browser to ≤ 1600 px JPEG first), the wall and the pin sheet, polling every 30 s while visible.
+- [ ] **Step 4: Run unit, SQL, e2e, tsc; expect all pass.**
+- [ ] **Step 5: Commit** "The Midnight Club: the wall".
+
+### Task 5: Midnight and the souvenir
+
+**Files:**
+- Create: `components/club/Midnight.tsx`, `lib/souvenir.ts`, `$S/club/e2e_midnight.cjs`
+- Modify: `components/club/fx.ts` (fireworks), `components/club/sound.ts` (bell, crackle)
+
+**Interfaces:**
+- Produces: `type SouvenirData = { name; title; date; results: Results; palette }`; `drawSouvenir(ctx: CanvasRenderingContext2D, d: SouvenirData): void` at 1080×1920; `souvenirBlob(d): Promise<Blob>`; `shareText(d, url): string`; `whatsappUrl(text): string` (`https://wa.me/?text=`).
+
+- [ ] **Step 1: Write the failing tests** (`e2e_midnight.cjs`): finishing the fourth stall starts the countdown 10…1 (the clock tower's "Skip to midnight" does the same at any time), then "2027 IS YOUR YEAR, SUSHIL!" and "Make it count. Make it unforgettable."; the strip lists the fortune, prizes, rings, ticket and wish; "SHARE ON WHATSAPP" has an `href` starting `https://wa.me/?text=` that contains the invitation link; "Download" saves a PNG of 1080×1920; a Devanagari name renders within the image bounds (pixel scan of the name row, Review Focus 3); "PLAY AGAIN" returns the clock to 11:00 PM and clears results but keeps the name and reply; reduced motion shows the finale without the countdown animation.
+- [ ] **Step 2: Run; expect failures.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run; expect all pass; tsc clean.**
+- [ ] **Step 5: Commit** "The Midnight Club: midnight and the souvenir".
+
+### Task 6: The host dashboard
+
+**Files:**
+- Create: `app/studio/club-actions.ts`, `components/club/studio/ClubStudio.tsx`, `components/club/studio/Section*.tsx` (General, Invitation, Look, Games, Sound, Wall, Publish), `components/club/studio/PhonePreview.tsx`, `$S/club/e2e_studio.cjs`
+- Modify: `app/studio/[id]/page.tsx` (render `ClubStudio` for the design), `app/create/page.tsx` (a start form for the design), `app/studio/actions.ts` (keep the card editor from saving over an experience)
+
+**Interfaces:**
+- Produces: `startClub(fd: FormData): Promise<void>` (title, date, time → new invite with `experience = defaultExp()`, redirect `/studio/<id>`); `saveClub(id: string, general: Guest, exp: Exp): Promise<{ ok: true; at: string } | { ok: false; error: string }>` (owner only, cleaned with `cleanExp` and `cleanDetails`); `moderate(id: string, postId: string, action: "live" | "hidden" | "delete"): Promise<{ ok: boolean }>`.
+- Preview: `<ClubGuest preview exp guest startScene />` in a phone frame; scene picker; preview writes nothing and shows "Preview: nothing is sent".
+
+- [ ] **Step 1: Write the failing tests** (`e2e_studio.cjs`, logged in as the seeded host): from the gallery, The Midnight Club → start form → dashboard; editing the heading in Invitation changes the preview's letter within 300 ms; Games: turning Balloons off removes it from the preview map; adding a fortune and removing one persist after reload; Look: a palette preset changes the preview's `--club-bg`; changes save by themselves ("Saved" status) and survive reload; Wall: a pending photo post approves to live and hides; another account cannot open the dashboard (404).
+- [ ] **Step 2: Run; expect failures.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run; expect all pass; run the existing `wizard_e2e`, `edit_e2e`, `tpl_e2e`, `gallery_e2e` too.**
+- [ ] **Step 5: Commit** "The Midnight Club: the host dashboard".
+
+### Task 7: Publishing, uploads and sharing
+
+**Files:**
+- Create: `app/i/[slug]/opengraph-image.tsx` (club invites: the poster with the title and date), `$S/club/e2e_publish.cjs`
+- Modify: `components/club/studio/SectionPublish.tsx` (publish through `PayButton` or `publishFree`, link, QR download), `app/api/media/route.ts` (audio kind: MP3, M4A, OGG, WAV by magic bytes, ≤ 10 MB, bucket `invite-audio`), the migration (bucket and owner policies), `components/club/sound.ts` (host music and sounds)
+
+**Interfaces:**
+- Route: `POST /api/media?kind=audio` → `{ url }` under `invite-audio/<user id>/<uuid>.<ext>`.
+- `cleanExp` accepts only own `invite-media` and `invite-audio` URLs for images and sounds.
+
+- [ ] **Step 1: Write the failing tests** (`e2e_publish.cjs`): in free mode Publish makes the link live and shows it with a QR that downloads as PNG; in paid mode the Pay button opens checkout against the local Razorpay stand-in and the webhook publishes; an uploaded MP3 replaces the built-in music (the guest page requests its URL after the first tap); a text file renamed `.mp3` is refused; the OG image route returns `image/png` for `mclub01`.
+- [ ] **Step 2: Run; expect failures.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run; expect all pass.**
+- [ ] **Step 5: Commit** "The Midnight Club: publishing, uploads and sharing".
+
+### Task 8: Full testing, performance and handover
+
+**Files:**
+- Create: `$S/club/e2e_small.cjs`
+- Modify: `docs/ROADMAP.md` (the template, what is not yet done), `$S/runall.sh` (the club suites)
+
+- [ ] **Step 1: Write `e2e_small.cjs`** (Review Focus 5): 320×568, reduced motion, the journey by buttons only from the gate to the souvenir; `document.documentElement.scrollWidth <= 320` in every scene.
+- [ ] **Step 2: Run every suite** (`$S/runall.sh` plus the club suites), `npx tsc --noEmit -p .`, `$S/gw/build.sh`; then the club suites against `next start`.
+- [ ] **Step 3: Measure** the guest page JavaScript (card invitations must not load the club chunk: check the network log of `/i/<a card slug>`), and first paint of the gate on an iPhone 13 profile with 4× CPU throttling (under 2 s).
+- [ ] **Step 4: Screenshots and a short screen recording for the owner; update the roadmap; commit and push the branch.**
+- [ ] **Step 5: Ask the owner** before applying the migration to the live database and before publishing to main.
