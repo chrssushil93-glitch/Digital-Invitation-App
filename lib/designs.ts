@@ -1,5 +1,6 @@
 import type { Doc } from "./doc";
 import { TEMPLATE_DESIGNS } from "./templates";
+import { clubPosterSvg } from "./clubart";
 
 export type Motif =
   | "lotus" | "arch" | "sun" | "moon"
@@ -7,9 +8,10 @@ export type Motif =
 export type Scene = "portico" | "garden" | "haldi" | "tropic";
 /**
  * n name (stored on each invitation, so it never changes), c occasion id, p standard price in rupees,
- * a background, b ink, m motif, s illustrated scene, doc the template's document (lib/templates.ts).
+ * a background, b ink, m motif, s illustrated scene, doc the template's document (lib/templates.ts),
+ * x an interactive experience instead of a card ("club": The Midnight Club, lib/club.ts).
  */
-export type Design = { n: string; c: string; p: number; a: string; b: string; m: Motif; s?: Scene; doc?: Doc };
+export type Design = { n: string; c: string; p: number; a: string; b: string; m: Motif; s?: Scene; doc?: Doc; x?: "club" };
 export type Lang = "en" | "hi" | "mr";
 
 export type CategoryId = "wedding" | "birthday" | "anniversary" | "party" | "festival";
@@ -52,6 +54,7 @@ export const cats: { id: string; g: CategoryId; en: string; hi: string; mr: stri
   { id: "party", g: "party", en: "Party", hi: "पार्टी", mr: "पार्टी" },
   { id: "baby", g: "party", en: "Baby shower", hi: "गोद भराई", mr: "डोहाळे जेवण" },
   { id: "home", g: "party", en: "Housewarming", hi: "गृह प्रवेश", mr: "गृहप्रवेश" },
+  { id: "newyear", g: "party", en: "New Year", hi: "नया साल", mr: "नववर्ष" },
   { id: "puja", g: "festival", en: "Pooja", hi: "पूजा", mr: "पूजा" },
   { id: "diwali", g: "festival", en: "Diwali", hi: "दीपावली", mr: "दिवाळी" },
   { id: "holi", g: "festival", en: "Holi", hi: "होली", mr: "होळी" },
@@ -132,6 +135,7 @@ const SAMPLES: Record<string, Sample> = {
   party: { n1: "Neha", n2: "", time_text: "8:00 PM onwards", venue: "Skyline Rooftop, Bandra, Mumbai", msg: "Good food, music and better company. Come celebrate with us!" },
   baby: { n1: "Priya", n2: "Rohan", time_text: "11:00 AM onwards", venue: "Our home, Thane", msg: "A little one is on the way! Please join us for the godh bharai and bless the mother-to-be." },
   home: { n1: "The Kulkarni family", n2: "", time_text: "Pooja at 10:00 AM, lunch to follow", venue: "Flat 402, Shanti Heights, Nashik", msg: "We are moving into our new home. Please join us for the griha pravesh pooja and lunch." },
+  newyear: { n1: "New Year's Eve at the Club", n2: "", time_text: "9:00 PM till late", venue: "The Grand Pavilion, Pune", msg: "One night. Four games. A thousand possibilities." },
   festival: { n1: "The Sharma family", n2: "", time_text: "10:00 AM onwards", venue: "Our home, Indore", msg: "Please join us for the Satyanarayan Katha, followed by prasad and lunch." },
   diwali: { n1: "The Joshi family", n2: "", time_text: "7:00 PM onwards", venue: "Our home, Ahmedabad", msg: "Lights, sweets and good company. Please join us for a Diwali evening." },
   holi: { n1: "The Mehta family", n2: "", time_text: "10:00 AM onwards", venue: "Green Lawns Society, Jaipur", msg: "Colours, thandai and music. Come and play Holi with us!" },
@@ -351,6 +355,7 @@ function motifSvg(m: Motif, a: string, b: string): string {
 
 /** SVG artwork for a design. Only constants from this file reach the markup. */
 export function artSvg(d: Design, opts: { noName?: boolean; crop?: boolean } = {}): string {
+  if (d.x === "club") return clubPosterSvg(d.n);
   if (d.s) {
     return `<svg viewBox="0 0 300 400" role="img" aria-label="${d.n}" xmlns="http://www.w3.org/2000/svg"><image href="/scenes/${d.s}/thumb.webp" width="300" height="400" preserveAspectRatio="xMidYMid slice"/></svg>`;
   }

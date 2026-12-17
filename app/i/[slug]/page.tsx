@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import lazy from "next/dynamic";
 import { notFound } from "next/navigation";
 import { CalendarClock, ExternalLink, MapPin, Phone, Shirt } from "lucide-react";
 import { serverClient } from "@/lib/supabase/server";
@@ -14,6 +15,11 @@ import { fontCssUrl, fontFor } from "@/lib/fonts";
 import Icon from "@/components/Icon";
 import { ICONS, type IconName } from "@/lib/icons";
 import { cleanDetails, cleanEvents, eventWhen, formatDate, formatTime, kindOf, mapsSearch } from "@/lib/details";
+import { cleanExp, cleanName, guestFrom, isClub } from "@/lib/club";
+import { clubFontVars } from "@/app/club-fonts";
+
+// The Midnight Club's code and styles load only for its own invitations.
+const ClubGuest = lazy(() => import("@/components/club/ClubGuest"));
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +34,8 @@ async function load(slug: string) {
     date_text: string; time_text: string; venue: string; msg: string; design: string; font?: string; layout?: unknown;
     /** Not there until the Phase 3 database update is in (supabase/migrations/2026-12-08-phase3.sql). */
     details?: unknown; events?: unknown;
+    /** The Midnight Club's settings (supabase/migrations/2026-12-17-club.sql). */
+    experience?: unknown;
   };
 }
 
@@ -52,9 +60,19 @@ const iconOf = (kind: string): IconName => {
  * while the guest reads and replies on the right. The details are checked again before they are shown
  * (lib/details.ts), so only real maps links and phone numbers become links.
  */
-export default async function GuestPage({ params }: { params: { slug: string } }) {
+export default async function GuestPage({ params, searchParams }: { params: { slug: string }; searchParams?: { name?: string | string[] } }) {
   const inv = await load(params.slug);
   if (!inv) notFound();
+
+  // The Midnight Club is an experience, not a card: the gate, the envelope, the stalls (components/club).
+  if (isClub(inv.design)) {
+    const name = Array.isArray(searchParams?.name) ? searchParams?.name[0] : searchParams?.name;
+    return (
+      <main id="main" className={`clubpage ${clubFontVars}`}>
+        <ClubGuest slug={inv.slug} exp={cleanExp(inv.experience)} guest={guestFrom(inv)} initialName={cleanName(name)} />
+      </main>
+    );
+  }
 
   const lang = asLang(inv.lang);
   const g = G[lang];

@@ -720,6 +720,8 @@ const rangMahal: Doc = {
 export const TEMPLATE_DESIGNS: Design[] = [
   { n: "Shubh Vivah", c: "wedding", p: 499, a: "#5c0f1e", b: "#e8c992", m: "arch", doc: shubhVivah },
   { n: "Rang Mahal", c: "wedding", p: 499, a: "#3d050c", b: "#e6bd63", m: "arch", doc: rangMahal },
+  // An interactive New Year experience rather than a card: components/club, lib/club.ts.
+  { n: "The Midnight Club", c: "newyear", p: 999, a: "#0c1533", b: "#d4b06a", m: "confetti", x: "club" },
   { n: "Ivory Edition", c: "wedding", p: 399, a: "#f6f0e5", b: "#1f1b16", m: "arch", doc: ivoryEdition },
   { n: "Party Pop", c: "birthday", p: 199, a: "#fff4e0", b: "#23205a", m: "balloons", doc: partyPop },
   { n: "Sheesh Mahal", c: "wedding", p: 499, a: "#0e3b2e", b: "#d4af61", m: "arch", doc: sheeshMahal },

@@ -29,6 +29,7 @@ export const ICONS = {
   navratri: `<path d="M6.2 20.4 16.6 6.1M17.8 20.4 7.4 6.1"/><circle cx="17.6" cy="4.7" r="1.6"/><circle cx="6.4" cy="4.7" r="1.6"/><path d="M8.4 17.4l1.6 1.1M15.6 17.4 14 18.5"/>`,
   eid: `<path d="M14.6 3.6a8.6 8.6 0 1 0 5.3 13.5 7 7 0 0 1-5.3-13.5z"/><path d="M18.2 5.4l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" ${SOLID}/>`,
   christmas: `<path d="M12 4.2 7.2 10.6h2.6L5.9 15.8h3.2l-3.6 4.6h13l-3.6-4.6h3.2l-3.9-5.2h2.6z"/><path d="M12 20.4v1.8"/><path d="M12 1.6l.5 1.1 1.1.5-1.1.5-.5 1.1-.5-1.1-1.1-.5 1.1-.5z" ${SOLID}/>`,
+  newyear: `<circle cx="12" cy="13.6" r="7.2"/><path d="M12 13.6V8.4"/><path d="m12 13.6 1.9-3.4"/><path d="M12 4.4V2.6M5.3 6.6 4 5.3M18.7 6.6 20 5.3"/><circle cx="12" cy="13.6" r=".9" ${SOLID}/>`,
 
   // ---- interface
   home: `<path d="M3.5 11 12 4l8.5 7"/><path d="M5.8 9.4V20h12.4V9.4"/><path d="M10 20v-5.2h4V20"/>`,
@@ -61,6 +62,7 @@ const OCCASION_ICON: Record<string, IconName> = {
   wedding: "wedding", engagement: "engagement", haldi: "haldi", mehendi: "mehendi", sangeet: "sangeet", reception: "reception",
   birthday: "birthday", anniversary: "anniversary", party: "party", baby: "baby", home: "housewarming",
   puja: "puja", diwali: "diwali", holi: "holi", ganesh: "ganesh", navratri: "navratri", eid: "eid", christmas: "christmas",
+  newyear: "newyear",
 };
 
 export function occasionIcon(occ: string): IconName {
