@@ -3,9 +3,11 @@
  * fringe and tassels. The palace template's artwork (lib/ornaments.ts) and the curtain that opens a
  * card for its guests (components/CurtainReveal.tsx) both use it, so they are the same cloth.
  *
- * The cloth is one colour shaped by soft shadow in its creases and sheen along its ridges: blurred
- * strokes that follow each fold, clipped to the cloth's outline. That reads as velvet at any size, and
- * the folds can curve (a curtain gathered into a tie-back, a swag sagging between two pins).
+ * The cloth is one colour shaped by soft shadow in its creases and light along its ridges: blurred
+ * strokes that follow each fold, clipped to the cloth's outline. Velvet's own sheen sits where a fold
+ * turns away from the eye, so a pale glow runs either side of each crease while the ridges facing the
+ * eye stay deep and rich. That reads as velvet at any size, and the folds can curve (a curtain gathered
+ * into a tie-back, a swag sagging between two pins).
  */
 
 const f = (n: number) => Math.round(n * 10) / 10;
@@ -45,9 +47,11 @@ function cloth(uid: string, outline: string, v: Velvet, creases: Stroke[], ridge
     `<filter id="${uid}h" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f(blur * 0.55)}"/></filter></defs>` +
     `<path d="${outline}" fill="${v.mid}"/>` +
     `<g clip-path="url(#${uid}c)" fill="none" stroke-linecap="round">` +
+    // the pile catching the light where each fold turns away: a pale glow wider than the crease's shadow
+    `<g filter="url(#${uid}s)" stroke="${v.sheen}" opacity=".24">${strokes(creases, 1.9)}</g>` +
     `<g filter="url(#${uid}s)" stroke="${v.dark}" opacity=".92">${strokes(creases)}</g>` +
-    `<g filter="url(#${uid}h)" stroke="${v.light}" opacity=".78">${strokes(ridges)}</g>` +
-    `<g filter="url(#${uid}h)" stroke="${v.sheen}" opacity=".4">${strokes(ridges, 0.3)}</g>` +
+    `<g filter="url(#${uid}h)" stroke="${v.light}" opacity=".72">${strokes(ridges)}</g>` +
+    `<g filter="url(#${uid}h)" stroke="${v.sheen}" opacity=".24">${strokes(ridges, 0.22)}</g>` +
     extra +
     `</g>`
   );
@@ -207,25 +211,73 @@ function tieback(uid: string, tx: number, ty: number, fw: number, g: Gold): stri
   );
 }
 
-/** A tassel hanging from (x, y), len long: a knot, a waisted head, and a skirt of threads. */
+/**
+ * A tassel hanging from (x, y), len long: a twisted cord, a ball, a waisted head wound with thread, a
+ * collar of beads and a full skirt of threads whose ends are cut a little unevenly. Drawn about its own
+ * hanging point, so two tassels of the same length are the same markup and cost almost nothing twice.
+ */
 export function tassel(x: number, y: number, len: number, g: Gold, uid: string): string {
+  const r = rng(Math.round(len * 13));
   const hw = len * 0.2;
-  const headY = y + len * 0.14;
-  const skirtTop = y + len * 0.36;
-  let threads = "";
-  for (let i = 0; i <= 12; i++) {
-    const k = i / 12;
-    const xt = x - hw * 0.55 + hw * 1.1 * k;
-    const xb = x - hw * 1.05 + hw * 2.1 * k;
-    threads += `<path d="M${f(xt)} ${f(skirtTop)}Q${f(xt + (xb - xt) * 0.3)} ${f(y + len * 0.7)} ${f(xb)} ${f(y + len * (0.97 + (i % 3) * 0.015))}" stroke="${i % 2 ? g.mid : g.light}" stroke-width="${f(Math.max(1.2, len * 0.022))}" fill="none"/>`;
+  const y1 = len * 0.12; // the head starts under the ball
+  const y2 = len * 0.34; // and gives way to the skirt here
+  const yb = len * 0.9; // the skirt's body ends here; its threads run on a little past it
+  const yB = y1 + (y2 - y1) * 0.55; // the head's widest point
+  const [wN, wB, wW, wT, wF] = [hw * 0.2, hw * 0.62, hw * 0.5, hw * 0.56, hw * 1.1];
+  const head =
+    `M${f(-wN)} ${f(y1)}C${f(-wN * 1.6)} ${f(y1 + (yB - y1) * 0.45)} ${f(-wB)} ${f(yB - (yB - y1) * 0.5)} ${f(-wB)} ${f(yB)}` +
+    `C${f(-wB)} ${f(yB + (y2 - yB) * 0.55)} ${f(-wW * 1.08)} ${f(y2 - (y2 - yB) * 0.2)} ${f(-wW)} ${f(y2)}H${f(wW)}` +
+    `C${f(wW * 1.08)} ${f(y2 - (y2 - yB) * 0.2)} ${f(wB)} ${f(yB + (y2 - yB) * 0.55)} ${f(wB)} ${f(yB)}` +
+    `C${f(wB)} ${f(yB - (yB - y1) * 0.5)} ${f(wN * 1.6)} ${f(y1 + (yB - y1) * 0.45)} ${f(wN)} ${f(y1)}Z`;
+  // the skirt swells a little below the collar and is cut raggedly at the foot
+  let cut = "";
+  for (let i = 1; i < 18; i++) cut += `L${f(-wF + (2 * wF * i) / 18)} ${f(yb + len * (0.005 + r() * 0.04))}`;
+  const skirt =
+    `M${f(-wT)} ${f(y2)}C${f(-wT * 1.3)} ${f(y2 + (yb - y2) * 0.35)} ${f(-wF)} ${f(yb - (yb - y2) * 0.35)} ${f(-wF)} ${f(yb)}` +
+    `${cut}L${f(wF)} ${f(yb)}C${f(wF)} ${f(yb - (yb - y2) * 0.35)} ${f(wT * 1.3)} ${f(y2 + (yb - y2) * 0.35)} ${f(wT)} ${f(y2)}Z`;
+  // threads down the skirt, following its swell: light ones, and dark grooves between them
+  const thread = (t: number) => `M${f(t * wT * 0.92)} ${f(y2 + len * 0.03)}Q${f(t * hw)} ${f((y2 + yb) / 2)} ${f(t * wF * 0.95)} ${f(yb)}`;
+  const N = 16;
+  let lights = "";
+  let grooves = "";
+  for (let i = 0; i <= N; i++) lights += thread(-1 + (2 * i) / N);
+  for (let i = 0; i < N; i++) grooves += thread(-1 + (2 * i + 1) / N);
+  // the loose ends below the skirt, each cut to its own length
+  let ends = "";
+  for (let i = 0; i <= 16; i++) {
+    const t = -0.96 + (1.92 * i) / 16 + (r() - 0.5) * 0.05;
+    ends += `M${f(t * wF * 0.92)} ${f(yb - len * 0.06)}L${f(t * wF * (0.98 + r() * 0.1))} ${f(yb + len * (0.02 + r() * 0.08))}`;
   }
+  // rings round the head and the collar of beads bow upwards: the tassel hangs above the eye
+  const bow = (yy: number, w: number) => `M${f(-w)} ${f(yy)}Q0 ${f(yy - w * 0.25)} ${f(w)} ${f(yy)}`;
+  const rings = [y1 + (yB - y1) * 0.3, yB, y2 - (y2 - yB) * 0.35].map((yy) => bow(yy, hw)).join("");
+  const collar = bow(y2, wT * 1.02);
+  const bead = f(hw * 0.21);
   return (
-    `<defs><radialGradient id="${uid}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${g.light}"/><stop offset=".6" stop-color="${g.mid}"/><stop offset="1" stop-color="${g.dark}"/></radialGradient></defs>` +
-    `<path d="M${f(x)} ${f(y - len * 0.06)}V${f(y + len * 0.06)}" stroke="${g.mid}" stroke-width="${f(len * 0.04)}"/>` +
-    `<circle cx="${f(x)}" cy="${f(y + len * 0.06)}" r="${f(hw * 0.42)}" fill="url(#${uid})"/>` +
-    `<path d="M${f(x - hw * 0.5)} ${f(headY)}Q${f(x)} ${f(headY - hw * 0.45)} ${f(x + hw * 0.5)} ${f(headY)}L${f(x + hw * 0.62)} ${f(skirtTop)}H${f(x - hw * 0.62)}Z" fill="url(#${uid})"/>` +
-    `<path d="M${f(x - hw * 0.66)} ${f(skirtTop)}H${f(x + hw * 0.66)}" stroke="${g.dark}" stroke-width="${f(len * 0.03)}"/>` +
-    threads
+    `<g transform="translate(${f(x)} ${f(y)})">` +
+    `<defs><radialGradient id="${uid}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${g.light}"/><stop offset=".6" stop-color="${g.mid}"/><stop offset="1" stop-color="${g.dark}"/></radialGradient>` +
+    `<linearGradient id="${uid}h"><stop offset="0" stop-color="${g.dark}"/><stop offset=".14" stop-color="${g.mid}"/><stop offset=".33" stop-color="${g.light}"/><stop offset=".45" stop-color="${g.light}"/>` +
+    `<stop offset=".72" stop-color="${g.mid}"/><stop offset="1" stop-color="${g.dark}"/></linearGradient>` +
+    `<clipPath id="${uid}c"><path d="${head}"/></clipPath><clipPath id="${uid}k"><path d="${skirt}"/></clipPath></defs>` +
+    // a soft shadow on whatever it hangs in front of
+    `<g transform="translate(${f(len * 0.03)} ${f(len * 0.035)})" opacity=".22"><path d="${head}"/><path d="${skirt}"/></g>` +
+    `<path d="M0 ${f(-len * 0.07)}V${f(len * 0.05)}" stroke="${g.mid}" stroke-width="${f(len * 0.034)}"/>` +
+    `<path d="M0 ${f(-len * 0.07)}V${f(len * 0.05)}" stroke="${g.dark}" stroke-width="${f(len * 0.034)}" stroke-dasharray="${f(len * 0.008)} ${f(len * 0.012)}" opacity=".55"/>` +
+    `<path d="${ends}" stroke="${g.mid}" stroke-width="${f(Math.max(1, len * 0.011))}" stroke-linecap="round" fill="none"/>` +
+    `<path d="${ends}" stroke="${g.light}" stroke-width="${f(Math.max(0.4, len * 0.004))}" fill="none" opacity=".7"/>` +
+    `<path d="${skirt}" fill="url(#${uid}h)"/>` +
+    `<g clip-path="url(#${uid}k)" fill="none">` +
+    `<path d="${grooves}" stroke="${g.dark}" stroke-width="${f(Math.max(0.6, len * 0.008))}" opacity=".36"/>` +
+    `<path d="${lights}" stroke="${g.light}" stroke-width="${f(Math.max(0.5, len * 0.008))}" opacity=".8"/>` +
+    `<path d="M${f(-wF)} ${f(y2 + len * 0.035)}H${f(wF)}" stroke="#000" stroke-width="${f(len * 0.06)}" opacity=".24"/></g>` +
+    `<path d="${head}" fill="url(#${uid}h)"/>` +
+    `<g clip-path="url(#${uid}c)" fill="none"><path d="${rings}" stroke="${g.dark}" stroke-width="${f(Math.max(0.6, len * 0.009))}" opacity=".6"/>` +
+    `<path d="${rings}" stroke="${g.light}" stroke-width="${f(Math.max(0.4, len * 0.005))}" opacity=".55" transform="translate(0 ${f(len * 0.008)})"/></g>` +
+    `<path d="${collar}" stroke="${g.dark}" stroke-width="${f(hw * 0.27)}" stroke-linecap="round" fill="none"/>` +
+    `<path d="${collar}" stroke="${g.mid}" stroke-width="${f(hw * 0.2)}" stroke-linecap="round" stroke-dasharray="0 ${bead}" fill="none"/>` +
+    `<path d="${collar}" stroke="${g.light}" stroke-width="${f(hw * 0.07)}" stroke-linecap="round" stroke-dasharray="0 ${bead}" fill="none" transform="translate(${f(-hw * 0.03)} ${f(-hw * 0.035)})"/>` +
+    `<circle cy="${f(len * 0.065)}" r="${f(hw * 0.33)}" fill="url(#${uid})"/>` +
+    `</g>`
   );
 }
 
@@ -235,24 +287,59 @@ const quad = (p0: number[], c: number[], p1: number[], t: number) => [
   (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1],
 ];
 
-/** Gold fringe hanging from a quadratic curve: a braid along it and threads below. */
-function fringe(p0: number[], c: number[], p1: number[], len: number, g: Gold, step = 4.2): string {
+/**
+ * Gold fringe hanging from a quadratic curve: a twisted braid along it, a dense skirt of threads below
+ * (drawn as a pattern, so it can be thick with threads for a few bytes), its ends cut a little unevenly,
+ * and a small tassel every so often.
+ */
+function fringe(p0: number[], c: number[], p1: number[], len: number, g: Gold, uid: string): string {
+  const r = rng(Math.round(p0[0] * 7 + p1[0] * 3 + len));
   const span = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
-  const count = Math.max(8, Math.round(span / step));
-  let threads = "";
-  for (let i = 0; i <= count; i++) {
-    const [x, y] = quad(p0, c, p1, i / count);
-    const l = len * (0.86 + ((i * 7) % 5) * 0.035);
-    threads += `M${f(x)} ${f(y)}v${f(l)}`;
+  const along = (dy: number) => `M${f(p0[0])} ${f(p0[1] + dy)}Q${f(c[0])} ${f(c[1] + dy)} ${f(p1[0])} ${f(p1[1] + dy)}`;
+  // the threads hang straight down from every point of the curve
+  const n = Math.max(12, Math.round(span / 6));
+  let hem = "";
+  for (let i = n; i >= 0; i--) {
+    const [x, y] = quad(p0, c, p1, i / n);
+    hem += `L${f(x)} ${f(y + len * (0.9 + r() * 0.12))}`;
   }
-  const curve = `M${f(p0[0])} ${f(p0[1])}Q${f(c[0])} ${f(c[1])} ${f(p1[0])} ${f(p1[1])}`;
+  const skirt = along(0) + hem + "Z";
+  // small tassels hanging through the fringe, a little longer than it
+  const L = len * 1.25;
+  const m = Math.max(2, Math.round(span / (len * 1.6)));
+  let minis = "";
+  for (let j = 0; j < m; j++) {
+    const [x, y] = quad(p0, c, p1, (j + 0.5) / m);
+    minis += `<use href="#${uid}m" x="${f(x)}" y="${f(y)}"/>`;
+  }
+  const mw = L * 0.075;
+  const mini =
+    `<g id="${uid}m"><path d="M${f(-mw * 0.55)} ${f(L * 0.2)}L${f(-mw)} ${f(L * 0.33)}C${f(-mw * 1.5)} ${f(L * 0.6)} ${f(-mw * 1.7)} ${f(L * 0.85)} ${f(-mw * 1.6)} ${f(L)}` +
+    `Q0 ${f(L * 1.05)} ${f(mw * 1.6)} ${f(L)}C${f(mw * 1.7)} ${f(L * 0.85)} ${f(mw * 1.5)} ${f(L * 0.6)} ${f(mw)} ${f(L * 0.33)}L${f(mw * 0.55)} ${f(L * 0.2)}Z" fill="url(#${uid}h)"/>` +
+    `<path d="M${f(-mw * 0.5)} ${f(L * 0.36)}L${f(-mw * 0.9)} ${f(L)}M0 ${f(L * 0.36)}V${f(L * 1.02)}M${f(mw * 0.5)} ${f(L * 0.36)}L${f(mw * 0.9)} ${f(L)}" stroke="${g.dark}" stroke-width=".6" opacity=".5"/>` +
+    `<path d="M${f(-mw * 1.1)} ${f(L * 0.33)}H${f(mw * 1.1)}" stroke="${g.dark}" stroke-width="${f(L * 0.035)}" opacity=".6"/>` +
+    `<circle cy="${f(L * 0.11)}" r="${f(L * 0.085)}" fill="url(#${uid}b)"/></g>`;
+  const P = 3;
   const bw = Math.max(3, len * 0.2);
+  const twist = `stroke-dasharray="${f(bw * 0.5)} ${f(bw * 0.5)}"`;
   return (
-    `<path d="${threads}" stroke="${g.mid}" stroke-width="${f(Math.max(1.3, step * 0.42))}" fill="none"/>` +
-    `<path d="${threads}" stroke="${g.light}" stroke-width="${f(Math.max(0.6, step * 0.16))}" fill="none" opacity=".8" transform="translate(${f(step * 0.12)} 0)"/>` +
-    `<path d="${curve}" stroke="${g.dark}" stroke-width="${f(bw + 2)}" fill="none" opacity=".7"/>` +
-    `<path d="${curve}" stroke="${g.mid}" stroke-width="${f(bw)}" fill="none"/>` +
-    `<path d="${curve}" stroke="${g.light}" stroke-width="${f(bw * 0.35)}" fill="none" stroke-dasharray="${f(bw * 0.9)} ${f(bw * 0.6)}"/>`
+    `<defs><pattern id="${uid}p" width="${P}" height="40" patternUnits="userSpaceOnUse">` +
+    `<path d="M.75 0v40M2.25 0v40" stroke="${g.mid}" stroke-width="1.25"/><path d="M.5 0v40M2 0v40" stroke="${g.light}" stroke-width=".5" opacity=".9"/></pattern>` +
+    `<pattern id="${uid}q" width="5.3" height="40" patternUnits="userSpaceOnUse"><path d="M1.6 0v40" stroke="${g.light}" stroke-width=".9" opacity=".6"/></pattern>` +
+    `<linearGradient id="${uid}h"><stop offset="0" stop-color="${g.dark}"/><stop offset=".38" stop-color="${g.light}"/><stop offset="1" stop-color="${g.dark}"/></linearGradient>` +
+    `<radialGradient id="${uid}b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${g.light}"/><stop offset=".6" stop-color="${g.mid}"/><stop offset="1" stop-color="${g.dark}"/></radialGradient>` +
+    `<clipPath id="${uid}k"><path d="${skirt}"/></clipPath>${mini}</defs>` +
+    // the depth of the fringe between its threads, the threads, and their shading: in the braid's shadow at the top, darker at the cut ends
+    `<path d="${skirt}" fill="${g.dark}" opacity=".45"/>` +
+    `<path d="${skirt}" fill="url(#${uid}p)"/><path d="${skirt}" fill="url(#${uid}q)"/>` +
+    `<g clip-path="url(#${uid}k)" fill="none" stroke="#000"><path d="${along(len * 0.08)}" stroke-width="${f(len * 0.26)}" opacity=".3"/>` +
+    `<path d="${along(len * 0.98)}" stroke-width="${f(len * 0.2)}" opacity=".16"/></g>` +
+    minis +
+    // the braid: two plies twisted together
+    `<path d="${along(0)}" stroke="${g.dark}" stroke-width="${f(bw + 2.4)}" fill="none" opacity=".75"/>` +
+    `<path d="${along(0)}" stroke="${g.mid}" stroke-width="${f(bw)}" fill="none"/>` +
+    `<path d="${along(-bw * 0.2)}" stroke="${g.light}" stroke-width="${f(bw * 0.3)}" fill="none" ${twist}/>` +
+    `<path d="${along(bw * 0.2)}" stroke="${g.light}" stroke-width="${f(bw * 0.3)}" fill="none" ${twist} stroke-dashoffset="${f(bw * 0.5)}" opacity=".6"/>`
   );
 }
 
@@ -321,7 +408,7 @@ export function swags(o: SwagOpts): string {
     }
     creases.push({ d: path(1), w: thick * 0.6 });
     out += `<g>${cloth(`${uid}${k}`, outline, v, creases, ridges, thick * 0.2, shade(`${uid}${k}`, outline, 0.35, 0.2))}`;
-    if (fl) out += fringe(bottom.p0, bottom.c, bottom.p1, fl, g);
+    if (fl) out += fringe(bottom.p0, bottom.c, bottom.p1, fl, g, `${uid}${k}f`);
     out += `</g>`;
   }
   return out;
