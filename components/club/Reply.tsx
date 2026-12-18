@@ -49,13 +49,16 @@ function Moon() {
 /**
  * The reply stub under the letter. "YES, I’M COMING!" asks the full name, mobile, email (optional) and
  * how many are coming, then gives the guest their entry pass; "CAN’T MAKE IT" sends at once and the moon
- * tips its hat. The answer can be changed. In the host's preview nothing is sent: a sample pass shows.
+ * tips its hat. The answer can be changed. Replying is not needed to play: "Reply later" goes to the
+ * stalls (onFair), and so does "To the stalls" under either answer. In the host's preview nothing is
+ * sent: a sample pass shows.
  */
 export default function Reply({
-  exp, guest, slug, state, set, preview,
+  exp, guest, slug, state, set, preview, onFair,
 }: {
   exp: Exp; guest: Guest; slug: string; state: ClubState;
   set: (patch: Partial<ClubState> | ((s: ClubState) => Partial<ClubState>)) => void; preview: boolean;
+  onFair?: () => void;
 }) {
   const r = exp.rsvp;
   const max = Math.max(1, r.maxGuests);
@@ -176,6 +179,9 @@ export default function Reply({
   const changeBtn = (
     <button type="button" className="club-btn ghost rp-change" onClick={() => go("ask")}>Change my answer</button>
   );
+  const fairBtn = onFair && (
+    <button type="button" className="club-btn rp-fair" onClick={onFair}>To the stalls</button>
+  );
 
   let body;
   if (view === "yes" && saved?.pass) {
@@ -191,6 +197,7 @@ export default function Reply({
             {changeBtn}
           </PassActions>
         )}
+        {fairBtn}
       </>
     );
   } else if (view === "no") {
@@ -199,6 +206,7 @@ export default function Reply({
         <Moon />
         <h3 id="rp-h" className="rp-h" ref={head} tabIndex={-1}>{r.noTitle}</h3>
         <p className="rp-sub">{r.noLine}</p>
+        {fairBtn}
         {changeBtn}
       </div>
     );
@@ -261,6 +269,9 @@ export default function Reply({
         {msg && <p className="rp-msg" role="alert">{msg}</p>}
         {saved && (
           <button type="button" className="rp-keep" onClick={() => go(null)} disabled={sending}>Keep my answer</button>
+        )}
+        {!saved && onFair && (
+          <button type="button" className="rp-later" onClick={onFair} disabled={sending}>{r.later}</button>
         )}
       </div>
     );

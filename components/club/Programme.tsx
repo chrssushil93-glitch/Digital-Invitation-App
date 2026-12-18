@@ -24,7 +24,24 @@ function Countdown({ guest }: { guest: Guest }) {
     return () => clearInterval(t);
   }, [at]);
 
-  if (at === null || now === null) return null;
+  if (at === null) return null;
+  if (now === null) {
+    // Until the phone's clock is read (just after the letter appears), blank tiles hold the countdown's
+    // place, so nothing below it moves when the numbers come in.
+    return (
+      <div className="cp-count" aria-hidden="true">
+        <div className="cp-cells">
+          {["days", "hours", "minutes"].map((unit) => (
+            <span key={unit} className="cp-cell">
+              <b>{"\u00a0"}</b>
+              <small>{unit}</small>
+            </span>
+          ))}
+        </div>
+        <p className="cp-togo">to go</p>
+      </div>
+    );
+  }
   const left = timeLeft(new Date(at), new Date(now));
   if (!left) {
     // On the night itself, say so; afterwards there is nothing to count.

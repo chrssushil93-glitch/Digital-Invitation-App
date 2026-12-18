@@ -187,11 +187,72 @@ returns jsonb language sql stable security definer set search_path = public as $
     and i.slug = p_slug and r.pass = p_pass and i.status = 'published';
 $$;
 
+-- ================================================================ what each guest has won
+-- One row per browser per invitation: the stalls' results (lib/clubgames.ts cleanResults gives their
+-- shape), so a guest's haul is kept with the invitation and not only on their phone. Only the function
+-- below writes it; nobody reads it directly.
+create table if not exists public.club_visits (
+  invite_id uuid not null references public.invites (id) on delete cascade,
+  visitor text not null check (visitor ~ '^[0-9a-f]{64}$'),
+  name text not null default '' check (char_length(name) <= 80),
+  results jsonb not null default '{}'::jsonb
+    check (jsonb_typeof(results) = 'object' and pg_column_size(results) <= 8192),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (invite_id, visitor)
+);
+alter table public.club_visits enable row level security;
+revoke all on public.club_visits from anon, authenticated;
+grant all on public.club_visits to service_role;
+
+-- A guest's results after a stall: true when kept, false when refused (not a live club invitation, not
+-- results, or too many saves).
+create or replace function public.club_save(p_slug text, p_secret text, p_name text, p_results jsonb)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare
+  v_id uuid;
+  v_visitor text;
+  v_name text := btrim(left(btrim(regexp_replace(coalesce(p_name, ''), '[[:cntrl:][:space:]]+', ' ', 'g')), 80));
+begin
+  if p_slug is null or p_slug !~ '^[a-z0-9]{4,32}$' then return false; end if;
+  select id into v_id from public.invites
+  where slug = p_slug and status = 'published' and design = 'The Midnight Club';
+  if v_id is null then return false; end if;
+  if p_secret is null or p_secret !~ '^[0-9a-f]{32}$' then return false; end if;
+  -- The stalls' results: an object holding only what the stalls produce, and small.
+  if p_results is null or jsonb_typeof(p_results) <> 'object' or pg_column_size(p_results) > 8192
+     or (p_results - array['oracle', 'balloons', 'rings', 'mood', 'wish']) <> '{}'::jsonb then
+    return false;
+  end if;
+  v_visitor := encode(sha256(convert_to(p_secret, 'UTF8')), 'hex');
+
+  -- Flood guard: 120 saves an hour from one browser, 3000 an hour for one invitation, 5000 browsers in all.
+  delete from public.club_hits where invite_id = v_id and created_at < now() - interval '2 hours';
+  if (select count(*) from public.club_hits
+      where invite_id = v_id and visitor = v_visitor and kind = 'save' and created_at > now() - interval '1 hour') >= 120
+     or (select count(*) from public.club_hits
+      where invite_id = v_id and kind = 'save' and created_at > now() - interval '1 hour') >= 3000
+     or (not exists (select 1 from public.club_visits where invite_id = v_id and visitor = v_visitor)
+         and (select count(*) from public.club_visits where invite_id = v_id) >= 5000) then
+    return false;
+  end if;
+  insert into public.club_hits (invite_id, visitor, kind) values (v_id, v_visitor, 'save');
+
+  insert into public.club_visits (invite_id, visitor, name, results)
+  values (v_id, v_visitor, v_name, p_results)
+  on conflict (invite_id, visitor) do update
+    set name = excluded.name, results = excluded.results, updated_at = now();
+  return true;
+end;
+$$;
+
 -- Who may call these.
 revoke all on function public.submit_club_rsvp(text, text, text, text, text, text, int) from public, anon, authenticated;
 revoke all on function public.get_club_pass(text, text) from public, anon, authenticated;
 grant execute on function public.submit_club_rsvp(text, text, text, text, text, text, int) to anon, authenticated;
 grant execute on function public.get_club_pass(text, text) to anon, authenticated;
+revoke all on function public.club_save(text, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.club_save(text, text, text, jsonb) to anon, authenticated;
 
 -- Make the API notice the changes straight away.
 notify pgrst, 'reload schema';
