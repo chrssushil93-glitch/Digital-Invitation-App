@@ -1695,12 +1695,43 @@ html:has(.clubpage) {
   width: min(100%, 520px);
   margin-top: 34px;
 }
-.club .mw-tower {
+/* the tower and, under it, the way to midnight */
+.club .mw-hub {
   grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.club .mw-tower {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   padding: 2px 0;
+}
+.club .mw-midnight {
+  max-width: 100%;
+  padding-inline: 18px;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+}
+.club .mw-midnight svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: -3px;
+}
+/* every stall played, or midnight already struck: the way on is the main button, gold like a ticket */
+.club .mw-midnight.main {
+  --bh: 50px;
+  background: linear-gradient(135deg, var(--c-gold-lt), var(--c-gold));
+  color: var(--c-deep);
+  box-shadow:
+    inset 0 0 0 2px var(--c-deep),
+    inset 0 0 0 4px var(--c-gold-lt),
+    inset 0 0 0 5px color-mix(in srgb, var(--c-deep) 45%, transparent),
+    0 0 26px color-mix(in srgb, var(--c-bulb) 35%, transparent);
 }
 .club .mw-svg {
   width: 104px;
@@ -1900,7 +1931,7 @@ html:has(.clubpage) {
     padding-top: 72px;
   }
   .club .mw-map {
-    grid-template-columns: minmax(0, 1fr) 240px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 280px minmax(0, 1fr);
     gap: 30px 34px;
     width: min(100%, 980px);
   }
@@ -1909,7 +1940,7 @@ html:has(.clubpage) {
     grid-row: var(--row);
     min-height: 172px;
   }
-  .club .mw-tower {
+  .club .mw-hub {
     grid-column: 2;
     grid-row: 1 / span var(--rows);
     align-self: center;
@@ -3667,4 +3698,530 @@ html:has(.clubpage) {
 }
 .club .ps-actions .club-btn.ghost {
   min-height: var(--bh, 54px);
+}
+
+/* ---------------------------------------------------------------- midnight: the countdown and the haul */
+
+.club .mn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100svh;
+  padding: max(12px, env(safe-area-inset-top)) 16px 64px;
+}
+/* fireworks fill the sky behind everything else in the scene */
+.club .mn > :not(.mn-fireworks) {
+  position: relative;
+  z-index: 1;
+}
+.club .mn-fireworks {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.club .mn-bar {
+  width: min(100%, 1060px);
+}
+
+/* the countdown: the tower's face close up */
+.club .mn-ch {
+  max-width: 24ch;
+  margin: clamp(18px, 5svh, 48px) 0 0;
+  font: italic 400 clamp(20px, 5.4vw, 28px) / 1.3 var(--f-fell);
+  color: var(--c-gold-lt);
+  text-align: center;
+  text-wrap: balance;
+}
+.club .mn-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(16px, 3svh, 28px);
+}
+.club .mn-dial {
+  width: min(66vw, 300px, 38svh);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
+}
+.club .mn-rim {
+  fill: var(--c-gold);
+}
+.club .mn-face {
+  fill: #fbf1d8;
+}
+.club .mn-tick {
+  stroke: var(--c-ink);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.club .mn-tick.major {
+  stroke-width: 2.4;
+}
+.club .mn-bulb {
+  fill: color-mix(in srgb, var(--c-gold-dk), #000 30%);
+  transition: fill 0.25s ease;
+}
+.club .mn-bulb.lit {
+  fill: var(--c-bulb);
+  filter: drop-shadow(0 0 4px var(--c-bulb));
+}
+.club .mn-numeral {
+  fill: var(--c-ink);
+  font-family: var(--f-marquee);
+  font-size: 15px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.club .mn-hand {
+  stroke: var(--c-ink);
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+  transform: rotate(var(--a));
+}
+.club .mn-hand.hour {
+  stroke-width: 6;
+}
+.club .mn-hand.minute {
+  stroke-width: 4;
+}
+/* the second hand ticks, with a little overshoot, like the real thing */
+.club .mn-hand.second {
+  stroke: var(--c-velvet);
+  stroke-width: 1.8;
+  fill: var(--c-velvet);
+  transition: transform 0.32s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.club .mn-pin {
+  fill: var(--c-gold);
+}
+.club .mn-num {
+  margin: 6px 0 0;
+  font: 400 clamp(76px, 24vw, 132px) / 1 var(--f-marquee);
+  color: var(--c-bulb);
+  text-shadow: 0 0 34px var(--c-glow), 0 4px 0 var(--c-velvet);
+  font-variant-numeric: tabular-nums;
+  animation: mn-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes mn-pop {
+  from { transform: scale(1.45); opacity: 0.25; }
+}
+.club .mn-skip {
+  margin-top: clamp(18px, 3svh, 30px);
+}
+
+/* the haul: the headline, the strip, what to do with it */
+.club .mn-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "haul" "act";
+  gap: 30px;
+  width: min(100%, 520px);
+  margin-top: clamp(20px, 5svh, 44px);
+}
+.club .mn-head {
+  grid-area: head;
+  text-align: center;
+}
+.club .mn-title {
+  margin: 0;
+  font: 400 clamp(36px, 10.5vw, 76px) / 1.04 var(--f-marquee);
+  color: var(--c-ivory);
+  text-shadow: 0 0 28px var(--c-glow), 0 3px 0 color-mix(in srgb, var(--c-velvet), #000 25%);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* it takes the focus when midnight strikes, for screen readers; no ring needed round a headline */
+.club .mn-title:focus-visible {
+  outline: none;
+}
+.club .mn-line {
+  max-width: 30ch;
+  margin: 14px auto 0;
+  font: italic 400 clamp(19px, 4.8vw, 25px) / 1.35 var(--f-fell);
+  color: var(--c-gold-lt);
+  text-wrap: balance;
+}
+/* as midnight strikes the headline switches on like a marquee sign */
+.club .mn-finale[data-strike] .mn-title {
+  animation: mn-neon 1.3s steps(1, end) 0.1s both;
+}
+@keyframes mn-neon {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  12% { opacity: 0.15; }
+  20% { opacity: 1; }
+  26% { opacity: 0.35; }
+  34%, 100% { opacity: 1; }
+}
+.club .mn-finale[data-strike] .mn-line {
+  animation: mn-in 0.8s ease-out 0.9s both;
+}
+@keyframes mn-in {
+  from { opacity: 0; }
+}
+
+.club .mn-haul {
+  grid-area: haul;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+/* the brass slot the strip prints out of */
+.club .mn-slot {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 22px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--c-gold-lt), var(--c-gold) 55%, var(--c-gold-dk));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.club .mn-slot::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -6px;
+  height: 7px;
+  border-radius: 0 0 6px 6px;
+  background: var(--c-deep);
+}
+.club .mn-printer {
+  width: calc(100% - 28px);
+  margin-top: -1px;
+  /* cut off at the slot, shadow free below */
+  clip-path: inset(0 -40px -80px -40px);
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.45));
+}
+/* ivory paper, a fine gold rule inside, torn off in a zigzag */
+.club .mn-strip {
+  --tooth: 9px;
+  position: relative;
+  padding: 26px 0 calc(22px + var(--tooth));
+  background: var(--c-ivory);
+  color: var(--c-ink);
+  box-shadow:
+    inset 0 0 0 9px var(--c-ivory),
+    inset 0 0 0 10.5px color-mix(in srgb, var(--c-gold) 70%, var(--c-ivory));
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+}
+.club .mn-finale[data-strike] .mn-strip {
+  animation: mn-print 2.1s cubic-bezier(0.25, 0.8, 0.25, 1) 0.4s both;
+}
+@keyframes mn-print {
+  from { transform: translateY(-101%); }
+}
+.club .mn-strip :focus-visible {
+  outline-color: var(--c-velvet);
+}
+.club .mn-haul-h {
+  margin: 0 24px;
+  font: 400 clamp(21px, 6vw, 27px) / 1.15 var(--f-marquee);
+  color: color-mix(in srgb, var(--c-ink), var(--c-velvet) 50%);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.club .mn-haul-h::after {
+  content: "";
+  display: block;
+  width: 84px;
+  height: 3px;
+  margin: 12px auto 0;
+  border-radius: 2px;
+  background: var(--c-gold);
+}
+.club .mn-frames {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.club .mn-frame {
+  position: relative;
+  margin: 0 12px;
+  padding: 16px 18px 16px 38px;
+}
+/* perforations between frames */
+.club .mn-frame + .mn-frame {
+  border-top: 2px dashed color-mix(in srgb, var(--c-ink) 20%, transparent);
+}
+/* the stall's colour down the side; dotted while the frame waits */
+.club .mn-frame::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 18px;
+  bottom: 18px;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--stall);
+}
+.club .mn-frame[data-todo]::before {
+  background: repeating-linear-gradient(180deg, var(--stall) 0 6px, transparent 6px 11px);
+  opacity: 0.75;
+}
+.club .mn-frame:focus-visible {
+  outline-offset: -3px;
+}
+.club .mn-ft {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font: 700 12.5px / 1.35 var(--f-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c-ink) 72%, #fff);
+  overflow-wrap: anywhere;
+}
+.club .mn-no {
+  flex: none;
+  color: var(--c-ink);
+  letter-spacing: 0.06em;
+}
+.club .mn-cat {
+  margin: 8px 0 0;
+  font: 400 21px / 1.15 var(--f-marquee);
+  color: color-mix(in srgb, var(--c-ink), var(--c-velvet) 55%);
+}
+.club .mn-fortune {
+  margin: 6px 0 0;
+  font: italic 400 18px / 1.42 var(--f-fell);
+  overflow-wrap: anywhere;
+}
+.club .mn-items {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.club .mn-items li {
+  position: relative;
+  padding-left: 20px;
+  font: 600 15.5px / 1.35 var(--f-sans);
+  overflow-wrap: anywhere;
+}
+.club .mn-items li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.36em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--stall);
+}
+.club .mn-none,
+.club .mn-todo p {
+  margin: 8px 0 0;
+  font: italic 400 17px / 1.4 var(--f-fell);
+  color: color-mix(in srgb, var(--c-ink) 78%, #fff);
+}
+.club .mn-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 10px 0 0;
+}
+.club .mn-rows dt {
+  font: 700 10.5px / 1.3 var(--f-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c-ink) 60%, #fff);
+}
+.club .mn-rows dd {
+  margin: 3px 0 0;
+  font: 700 15.5px / 1.3 var(--f-sans);
+  overflow-wrap: anywhere;
+}
+.club .mn-wish {
+  margin: 8px 0 0;
+  font: italic 400 19px / 1.4 var(--f-fell);
+  overflow-wrap: anywhere;
+}
+.club .mn-todo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.club .mn-play {
+  min-width: 88px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 3px 20px 0;
+  border: 1.5px solid color-mix(in srgb, var(--c-ink) 55%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-ink);
+  font: 700 13px / 1 var(--f-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.club .mn-play:hover {
+  background: color-mix(in srgb, var(--stall) 18%, transparent);
+}
+.club .mn-wishform {
+  margin-top: 8px;
+}
+.club .mn-wishform label {
+  display: block;
+  font: italic 400 16.5px / 1.35 var(--f-fell);
+  color: color-mix(in srgb, var(--c-ink) 80%, #fff);
+}
+.club .mn-wishrow {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.club .mn-wishrow input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid color-mix(in srgb, var(--c-ink) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, #fff 55%, var(--c-ivory));
+  color: var(--c-ink);
+  font: 500 16px var(--f-sans);
+}
+.club .mn-wishrow input::placeholder {
+  color: color-mix(in srgb, var(--c-ink) 45%, transparent);
+}
+.club .mn-wishrow input[aria-invalid="true"] {
+  border-color: #9c2424;
+}
+.club .mn-wishrow button {
+  flex: none;
+  min-height: 46px;
+  padding: 3px 20px 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-velvet);
+  color: var(--c-ivory);
+  font: 700 13.5px / 1 var(--f-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.club .mn-err {
+  margin: 6px 0 0;
+  font: 600 14px / 1.4 var(--f-sans);
+  color: #9c2424;
+}
+.club .mn-err:empty {
+  margin: 0;
+}
+.club .mn-foot {
+  margin: 8px 24px 0;
+  padding-top: 16px;
+  border-top: 1.5px solid color-mix(in srgb, var(--c-ink) 18%, transparent);
+  text-align: center;
+}
+.club .mn-foot-t {
+  margin: 0;
+  font: italic 400 19px / 1.3 var(--f-fell);
+  overflow-wrap: anywhere;
+}
+.club .mn-foot-d {
+  margin: 4px 0 0;
+  font: 600 13px / 1.3 var(--f-sans);
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--c-ink) 65%, #fff);
+}
+
+.club .mn-act {
+  grid-area: act;
+}
+.club .mn-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.club .mn-actions .club-btn {
+  width: 100%;
+  min-height: 50px;
+  padding-inline: 12px;
+  font-size: 13.5px;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+.club .mn-actions .club-btn svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -3px;
+}
+.club .mn-share,
+.club .mn-wa {
+  grid-column: 1 / -1;
+}
+.club .mn-actions .club-btn.ghost {
+  gap: 8px;
+  padding-inline: 10px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+/* sharing is the main thing to do: gold, like the tickets */
+.club .mn-actions .mn-share {
+  min-height: 56px;
+  background: linear-gradient(135deg, var(--c-gold-lt), var(--c-gold));
+  color: var(--c-deep);
+  box-shadow:
+    inset 0 0 0 2px var(--c-deep),
+    inset 0 0 0 4px var(--c-gold-lt),
+    inset 0 0 0 5px color-mix(in srgb, var(--c-deep) 45%, transparent);
+}
+.club .mn-note {
+  min-height: 1.4em;
+  margin: 12px 0 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--c-gold-lt);
+}
+
+/* a wide screen: the headline and buttons on the left, the strip on the right */
+@media (min-width: 900px) {
+  .club .mn-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "head haul" "act haul";
+    column-gap: clamp(40px, 6vw, 84px);
+    row-gap: 34px;
+    width: min(100%, 1060px);
+    margin-top: clamp(32px, 8svh, 80px);
+  }
+  .club .mn-head {
+    align-self: end;
+    text-align: left;
+  }
+  .club .mn-title {
+    font-size: clamp(52px, 5.6vw, 84px);
+  }
+  .club .mn-line {
+    margin-inline: 0;
+  }
+  /* the buttons stay in reach while the guest reads down the strip */
+  .club .mn-act {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    max-width: 460px;
+  }
+  .club .mn-note {
+    text-align: left;
+  }
 }

@@ -136,11 +136,15 @@
 ### Task 5: Midnight and the souvenir
 
 **Files:**
-- Create: `components/club/Midnight.tsx`, `lib/souvenir.ts`, `$S/club/e2e_midnight.cjs`
-- Modify: `components/club/fx.ts` (fireworks), `components/club/sound.ts` (bell, crackle)
+- Create: `components/club/Midnight.tsx`, `lib/souvenir.ts`, `$S/club/e2e_midnight.cjs`, `$S/club/unit_souvenir.cjs`
+- Modify: `components/club/fx.ts` (fireworks), `components/club/sound.ts` (crackle; the bell and tick were there), `components/club/store.ts` (`struck`), `components/club/play.ts` (`saveFile`, shared with the pass), `components/club/ClubGuest.tsx` (the midnight scene; the last stall's button), `components/club/Midway.tsx` (the way to midnight under the tower), `app/styles/club.css`
 
-**Interfaces:**
-- Produces: `type SouvenirData = { name; title; date; results: Results; palette }`; `drawSouvenir(ctx: CanvasRenderingContext2D, d: SouvenirData): void` at 1080×1920; `souvenirBlob(d): Promise<Blob>`; `shareText(d, url): string`; `whatsappUrl(text): string` (`https://wa.me/?text=`).
+**Interfaces (as built):**
+- `souvenirFrom(exp: Exp, guest: Pick<Guest, "title" | "date" | "when">, results: Results, name: string): SouvenirData`, where `SouvenirData = { brand; sub; year; headline; line; haul; title; date; frames: Frame[]; said: string[]; palette }` and a `Frame` is an oracle card, a prize list (balloons or rings, with the line for nothing won), a mood ticket, or the wish. Only stalls that are on and played make frames; the page adds frames for the rest with a Play button.
+- `headlineFor(exp, name)`: the name in capitals when the host's title is in capitals; `NO_NAME` when there is no name.
+- `drawSouvenir(g, d, fonts: SouvenirFonts)` at 1080×1920 (`SOUVENIR`, with the headline kept between rows 250 and 480 and inside a 72 px margin); `souvenirBlob(d, fonts): Promise<Blob | null>` waits for the page's fonts first. `SouvenirFonts = { marquee; fell; sans }`, read from `.club`'s `--f-*` properties.
+- `haulText(d, url?)` (each played stall's `resultLine`, the wish, the line, the link) replaces the planned `shareText(d, url)`; `whatsappUrl(text)` (`https://wa.me/?text=`); `souvenirFile(name, year)` (`midnight-club-2027-sushil.png`); `WISH_ERROR` for a wish written on the finale (checked with `cleanWish`).
+- `ClubState.struck`: set when the haul first shows; after that the tower's button reads "See your haul" and the haul opens without the countdown, fireworks or bell. PLAY AGAIN clears `done`, the results (the wish stays) and `struck`.
 
 - [ ] **Step 1: Write the failing tests** (`e2e_midnight.cjs`): finishing the fourth stall starts the countdown 10…1 (the clock tower's "Skip to midnight" does the same at any time), then "2027 IS YOUR YEAR, SUSHIL!" and "Make it count. Make it unforgettable."; the strip lists the fortune, prizes, rings, ticket and wish; "SHARE ON WHATSAPP" has an `href` starting `https://wa.me/?text=` that contains the invitation link; "Download" saves a PNG of 1080×1920; a Devanagari name renders within the image bounds (pixel scan of the name row, Review Focus 3); "PLAY AGAIN" returns the clock to 11:00 PM and clears results but keeps the name and reply; reduced motion shows the finale without the countdown animation.
 - [ ] **Step 2: Run; expect failures.**

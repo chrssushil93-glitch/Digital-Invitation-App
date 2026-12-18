@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Exp, Guest } from "@/lib/club";
 import { googleCalendarUrl, icsFor } from "@/lib/clubreply";
+import { saveFile } from "./play";
 
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
   "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
@@ -71,18 +72,6 @@ export function PassTicket({ pass, name, guests, guest, exp, url, preview = fals
 }
 
 // ---------------------------------------------------------------- downloads
-
-function save(blob: Blob, file: string) {
-  const href = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = href;
-  a.download = file;
-  a.rel = "noopener";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(href), 30_000);
-}
 
 /** The font a CSS variable names (next/font's generated family), with a fallback while it is missing. */
 function family(el: Element, v: string, fallback: string) {
@@ -230,7 +219,7 @@ export function PassActions({ p, openHref, children }: { p: PassProps; openHref?
     try {
       const blob = await passImage(box.current, p);
       if (!blob) throw new Error("no image");
-      save(blob, `midnight-club-pass-${p.pass}.png`);
+      saveFile(blob, `midnight-club-pass-${p.pass}.png`);
     } catch {
       setNote("Could not make the picture. Take a screenshot of the pass instead.");
     } finally {
@@ -245,7 +234,7 @@ export function PassActions({ p, openHref, children }: { p: PassProps; openHref?
           {saving ? "Making the picture…" : "Download"}
         </button>
         {ics && (
-          <button type="button" className="club-btn ghost" onClick={() => save(new Blob([ics], { type: "text/calendar;charset=utf-8" }), "midnight-club.ics")}>
+          <button type="button" className="club-btn ghost" onClick={() => saveFile(new Blob([ics], { type: "text/calendar;charset=utf-8" }), "midnight-club.ics")}>
             Add to calendar
           </button>
         )}

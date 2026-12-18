@@ -69,3 +69,16 @@ export const SHARED_MSG: Record<Shared, string> = {
 
 /** The invitation's own address, without the guest's name in it. */
 export const inviteUrl = (slug: string) => `${window.location.origin}/i/${slug}`;
+
+/** Saves a file the page made (a picture, a calendar entry) to the guest's device. */
+export function saveFile(blob: Blob, name: string) {
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 30_000);
+}

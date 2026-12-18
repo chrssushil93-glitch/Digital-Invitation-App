@@ -24,17 +24,19 @@ const loadBalloons = () => import("./stalls/Balloons");
 const loadRings = () => import("./stalls/Rings");
 const loadMood = () => import("./stalls/MoodMachine");
 const loadWall = () => import("./Wall");
+const loadMidnight = () => import("./Midnight");
 const Oracle = dynamic(loadOracle, { ssr: false, loading: opening });
 const Balloons = dynamic(loadBalloons, { ssr: false, loading: opening });
 const Rings = dynamic(loadRings, { ssr: false, loading: opening });
 const MoodMachine = dynamic(loadMood, { ssr: false, loading: opening });
 const Wall = dynamic(loadWall, { ssr: false, loading: () => <p className="st-loading">Opening the wall…</p> });
+const Midnight = dynamic(loadMidnight, { ssr: false, loading: () => <p className="st-loading">Winding the clock…</p> });
 
 /**
  * The Midnight Club as a guest meets it: the gate, the envelope, the letter with the programme and the
- * reply, the midway with its clock tower, four stalls and the wall (and, as it is built, midnight). The
- * host's dashboard shows the same component as a live preview (preview: nothing is saved or sent, and it
- * can start at any scene).
+ * reply, the midway with its clock tower, four stalls and the wall, and midnight with the guest's haul.
+ * The host's dashboard shows the same component as a live preview (preview: nothing is saved or sent,
+ * and it can start at any scene).
  */
 export default function ClubGuest({
   slug, exp, guest, preview = false, startScene, initialName = "",
@@ -85,6 +87,7 @@ export default function ClubGuest({
       void loadBalloons();
       void loadRings();
       void loadMood();
+      void loadMidnight();
       if (exp.wall.on) void loadWall();
     }
   }, [state.scene, exp.wall.on]);
@@ -117,10 +120,11 @@ export default function ClubGuest({
   useEffect(() => {
     if (state.scene === "midway") seenDone.current = doneNow;
   }, [state.scene, doneNow]);
+  // The last stall's way on is midnight: the countdown, or the haul once midnight has struck.
   const navFor = (id: StallId): Nav => ({
     back: () => go("midway"),
-    next: () => go(nextStall(on, latest.current.done, id) ?? "midway"),
-    nextLabel: nextStall(on, state.done, id) ? "Next stall" : "Back to the midway",
+    next: () => go(nextStall(on, latest.current.done, id) ?? "midnight"),
+    nextLabel: nextStall(on, state.done, id) ? "Next stall" : state.struck ? "See your haul" : "Count down to midnight",
     pin: exp.wall.on
       ? () => {
           setPinFrom({ mode: "result", stall: id });
@@ -134,6 +138,7 @@ export default function ClubGuest({
     "--c-night": c.night, "--c-velvet": c.velvet, "--c-gold": c.gold, "--c-ivory": c.ivory, "--c-bulb": c.bulb,
   } as CSSProperties;
 
+  const midway = <Midway exp={exp} state={state} seen={seenDone.current} onGo={onPlace} onMidnight={() => go("midnight")} />;
   let body;
   switch (state.scene) {
     case "gate":
@@ -186,11 +191,32 @@ export default function ClubGuest({
           onReply={() => go("letter", "cl-reply")}
         />
       ) : (
-        <Midway exp={exp} state={state} seen={seenDone.current} onGo={onPlace} />
+        midway
+      );
+      break;
+    case "midnight":
+      body = (
+        <Midnight
+          exp={exp}
+          guest={guest}
+          slug={slug}
+          state={state}
+          set={set}
+          preview={preview}
+          reduced={reduced}
+          onPlay={(id) => go(id)}
+          onBack={() => go("midway")}
+          onAgain={() => {
+            // A new night: the stalls and the clock start over; the name, the reply and the wish stay.
+            set((s) => ({ done: [], results: s.results.wish ? { wish: s.results.wish } : {}, struck: false }));
+            seenDone.current = 0;
+            go("midway");
+          }}
+        />
       );
       break;
     default:
-      body = <Midway exp={exp} state={state} seen={seenDone.current} onGo={onPlace} />;
+      body = midway;
   }
 
   return (

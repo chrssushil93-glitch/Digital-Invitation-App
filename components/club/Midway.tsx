@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Clock12 } from "lucide-react";
 import { FORTUNE_LABEL, type Exp, type StallId } from "@/lib/club";
 import { clockAt, doneCount, stallsOn } from "@/lib/clubgames";
 import { Fair } from "./art";
@@ -131,12 +132,14 @@ function Tower({ c, from }: { c: { h: number; m: number; midnight: boolean }; fr
  * PM, a quarter of an hour more for each finished stall, twelve when all are played); around it the
  * stalls the host left on, the wall (when it is on) and the reply booth. Places can be visited in any
  * order and as often as the guest likes. `seen` is how many stalls were done when the guest last saw
- * the tower: when more are done now, its hands sweep forward to the new time.
+ * the tower: when more are done now, its hands sweep forward to the new time. Under the tower is the way
+ * to midnight: skipping ahead while stalls are left, the countdown once all are played, and the guest's
+ * haul once midnight has struck.
  */
 export default function Midway({
-  exp, state, seen, onGo,
+  exp, state, seen, onGo, onMidnight,
 }: {
-  exp: Exp; state: ClubState; seen: number | null; onGo: (p: Place) => void;
+  exp: Exp; state: ClubState; seen: number | null; onGo: (p: Place) => void; onMidnight: () => void;
 }) {
   const on = stallsOn(exp);
   const done = doneCount(exp, state.done);
@@ -168,18 +171,20 @@ export default function Midway({
   // On a wide screen the places stand either side of the tower, half on the left and half on the right.
   const half = Math.ceil(places.length / 2);
 
+  const toMidnight = state.struck ? "See your haul" : left <= 0 ? "Count down to midnight" : "Skip to midnight";
   const tower = (
-    <div
-      className="mw-tower"
-      role="img"
-      aria-label={`The clock tower reads ${clock.label}`}
-      style={{ "--rows": half } as CSSProperties}
-    >
-      <Tower c={clock} from={was} />
-      <p className="mw-time" aria-hidden="true">{clock.label}</p>
-      <p className="mw-left" aria-hidden="true">
-        {clock.midnight ? "Midnight! Every stall is played." : `${WORDS[left] ?? left} ${left === 1 ? "stall" : "stalls"} to midnight`}
-      </p>
+    <div className="mw-hub" style={{ "--rows": half } as CSSProperties}>
+      <div className="mw-tower" role="img" aria-label={`The clock tower reads ${clock.label}`}>
+        <Tower c={clock} from={was} />
+        <p className="mw-time" aria-hidden="true">{clock.label}</p>
+        <p className="mw-left" aria-hidden="true">
+          {clock.midnight ? "Midnight! Every stall is played." : `${WORDS[left] ?? left} ${left === 1 ? "stall" : "stalls"} to midnight`}
+        </p>
+      </div>
+      <button type="button" className={`club-btn mw-midnight${state.struck || left <= 0 ? " main" : " ghost"}`} onClick={onMidnight}>
+        <Clock12 aria-hidden="true" />
+        {toMidnight}
+      </button>
     </div>
   );
 

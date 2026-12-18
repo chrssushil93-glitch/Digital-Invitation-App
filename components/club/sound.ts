@@ -10,7 +10,7 @@ import type { Exp, SoundId } from "@/lib/club";
 
 export type Sfx =
   | "click" | "turnstile" | "creak" | "crack" | "paper" | "chime" | "pop" | "whoosh" | "clink"
-  | "crank" | "ding" | "bell" | "miss" | "win" | "tick" | "firework" | "shuffle";
+  | "crank" | "ding" | "bell" | "miss" | "win" | "tick" | "firework" | "crackle" | "shuffle";
 
 /** Which host sound (if any) stands in for a built-in effect. */
 const MOMENT: Partial<Record<Sfx, SoundId>> = { turnstile: "gate", crack: "seal", win: "win", miss: "miss", bell: "midnight" };
@@ -244,6 +244,13 @@ function synth(name: Sfx) {
     case "firework":
       noise(t, 0.5, 0.5, "lowpass", 700);
       for (let i = 0; i < 9; i++) noise(t + 0.2 + Math.random() * 0.5, 0.03, 0.25, "highpass", 3500);
+      break;
+    case "crackle":
+      // A willow's sparks dying out: dry little snaps, thinning over a second and a half.
+      for (let i = 0; i < 22; i++) {
+        const d = Math.pow(Math.random(), 1.6) * 1.5;
+        noise(t + 0.15 + d, 0.012 + Math.random() * 0.012, 0.2 * (1 - d / 1.8), "highpass", 3800 + Math.random() * 2500);
+      }
       break;
     case "shuffle":
       for (let i = 0; i < 10; i++) noise(t + i * 0.035, 0.03, 0.25, "bandpass", 2600, 3);

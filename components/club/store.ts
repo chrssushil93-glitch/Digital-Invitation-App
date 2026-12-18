@@ -5,8 +5,8 @@ import { STALL_IDS, cleanName, type Results, type StallId } from "@/lib/club";
 /**
  * What a guest's device remembers about one invitation: a random secret (the database keeps only its
  * hash, and it is how the guest owns their reply and their pins), their name, how far they have got,
- * the stalls they have finished, what they won, and their reply. Kept under "nm-club:<slug>". The host's
- * preview keeps it in memory only and never writes anything.
+ * the stalls they have finished, what they won, whether midnight has struck for them, and their reply.
+ * Kept under "nm-club:<slug>". The host's preview keeps it in memory only and never writes anything.
  */
 export type Scene = "gate" | "envelope" | "letter" | "midway" | StallId | "wall" | "midnight";
 export const SCENES: readonly Scene[] = ["gate", "envelope", "letter", "midway", ...STALL_IDS, "wall", "midnight"];
@@ -22,6 +22,8 @@ export type ClubState = {
   far: 0 | 1 | 2;
   done: StallId[];
   results: Results;
+  /** Midnight has struck (the countdown ran or was skipped): the haul opens straight away from now on. */
+  struck?: boolean;
   reply?: Reply;
 };
 
@@ -47,6 +49,7 @@ function read(slug: string): ClubState | null {
       far: o.far === 1 || o.far === 2 ? o.far : 0,
       done: Array.isArray(o.done) ? STALL_IDS.filter((s) => o.done!.includes(s)) : [],
       results: o.results && typeof o.results === "object" ? o.results : {},
+      struck: o.struck === true,
       reply: o.reply && (o.reply.resp === "yes" || o.reply.resp === "no") ? o.reply : undefined,
     };
   } catch {
