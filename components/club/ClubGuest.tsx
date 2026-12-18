@@ -1,6 +1,6 @@
 "use client";
 import "@/app/styles/club.css";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import type { Exp, Guest, Results, StallId } from "@/lib/club";
 import { clockAt, doneCount, nextStall, stallsOn } from "@/lib/clubgames";
@@ -9,6 +9,7 @@ import Gate from "./Gate";
 import Letter from "./Letter";
 import Midway, { type Place } from "./Midway";
 import MuteButton, { useReducedMotion } from "./MuteButton";
+import type { PinStart } from "./PinSheet";
 import Reply from "./Reply";
 import type { Nav } from "./StallShell";
 import { startSky } from "./fx";
@@ -22,16 +23,18 @@ const loadOracle = () => import("./stalls/Oracle");
 const loadBalloons = () => import("./stalls/Balloons");
 const loadRings = () => import("./stalls/Rings");
 const loadMood = () => import("./stalls/MoodMachine");
+const loadWall = () => import("./Wall");
 const Oracle = dynamic(loadOracle, { ssr: false, loading: opening });
 const Balloons = dynamic(loadBalloons, { ssr: false, loading: opening });
 const Rings = dynamic(loadRings, { ssr: false, loading: opening });
 const MoodMachine = dynamic(loadMood, { ssr: false, loading: opening });
+const Wall = dynamic(loadWall, { ssr: false, loading: () => <p className="st-loading">Opening the wall…</p> });
 
 /**
  * The Midnight Club as a guest meets it: the gate, the envelope, the letter with the programme and the
- * reply, the midway with its clock tower and four stalls (and, as they are built, the wall and
- * midnight). The host's dashboard shows the same component as a live preview (preview: nothing is saved
- * or sent, and it can start at any scene).
+ * reply, the midway with its clock tower, four stalls and the wall (and, as it is built, midnight). The
+ * host's dashboard shows the same component as a live preview (preview: nothing is saved or sent, and it
+ * can start at any scene).
  */
 export default function ClubGuest({
   slug, exp, guest, preview = false, startScene, initialName = "",
@@ -46,6 +49,8 @@ export default function ClubGuest({
   const scrollTo = useRef<string | null>(null);
   // How many stalls were done when the guest last saw the midway's clock (so it can move on from there).
   const seenDone = useRef<number | null>(null);
+  // A stall's "Pin to my wall": the wall opens its pin sheet with that result.
+  const [pinFrom, setPinFrom] = useState<PinStart | null>(null);
   const c = exp.look.colors;
 
   useEffect(() => {
@@ -80,8 +85,9 @@ export default function ClubGuest({
       void loadBalloons();
       void loadRings();
       void loadMood();
+      if (exp.wall.on) void loadWall();
     }
-  }, [state.scene]);
+  }, [state.scene, exp.wall.on]);
 
   const go = (scene: Scene, part?: string) => {
     set((s) => ({ scene, far: scene === "letter" ? (Math.max(s.far, 1) as 1 | 2) : 2 }));
@@ -115,7 +121,12 @@ export default function ClubGuest({
     back: () => go("midway"),
     next: () => go(nextStall(on, latest.current.done, id) ?? "midway"),
     nextLabel: nextStall(on, state.done, id) ? "Next stall" : "Back to the midway",
-    pin: exp.wall.on ? () => go("wall") : undefined,
+    pin: exp.wall.on
+      ? () => {
+          setPinFrom({ mode: "result", stall: id });
+          go("wall");
+        }
+      : undefined,
   });
   const stall = (id: StallId) => ({ exp, slug, reduced, clock, nav: navFor(id) });
 
@@ -161,13 +172,21 @@ export default function ClubGuest({
       body = <MoodMachine {...stall("mood")} saved={state.results.mood} onResult={(r) => finish("mood", r)} />;
       break;
     case "wall":
-      // The wall itself arrives in the next stage of this template; until then it says so.
-      body = (
-        <section className="mw wl-soon" aria-labelledby="wl-h">
-          <h2 id="wl-h" className="mw-h">{exp.wall.title}</h2>
-          <p className="mw-sub">Coming soon: the wall opens in the next update. Your results are kept on this phone, ready to pin.</p>
-          <button type="button" className="club-btn" onClick={() => go("midway")}>Back to the midway</button>
-        </section>
+      body = exp.wall.on ? (
+        <Wall
+          exp={exp}
+          slug={slug}
+          state={state}
+          set={set}
+          clock={clock}
+          preview={preview}
+          openWith={pinFrom}
+          onOpened={() => setPinFrom(null)}
+          onBack={() => go("midway")}
+          onReply={() => go("letter", "cl-reply")}
+        />
+      ) : (
+        <Midway exp={exp} state={state} seen={seenDone.current} onGo={onPlace} />
       );
       break;
     default:

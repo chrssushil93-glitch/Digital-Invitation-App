@@ -10,6 +10,21 @@ export const PASS_RE = /^[A-HJKMNP-Z2-9]{10}$/;
 /** The random key a guest's browser keeps for an invitation (components/club/store.ts). */
 export const SECRET_RE = /^[0-9a-f]{32}$/;
 export const SLUG_RE = /^[a-z0-9]{4,32}$/;
+/**
+ * True unless the request plainly comes from another site: what guests send comes from the invitation's
+ * own page (a browser always says where a POST comes from; tools that say nothing are let through, the
+ * database's own checks and limits still apply).
+ */
+export function fromOwnPage(req: Request): boolean {
+  const origin = req.headers.get("origin");
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  if (!origin || !host) return true;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
 /** As long as the database allows for a reply's name. */
 export const REPLY_NAME_MAX = 80;
 

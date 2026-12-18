@@ -2,9 +2,10 @@
 import { redirect } from "next/navigation";
 import { revalidateTag } from "next/cache";
 import { serverClient } from "@/lib/supabase/server";
-import { adminCall, requireAdmin, type InviteDetail } from "@/lib/admin";
+import { adminCall, requireAdmin, type CustomerDetail, type InviteDetail } from "@/lib/admin";
+import { CLUB } from "@/lib/club";
 import { BUCKET, cleanLayout, photoPaths } from "@/lib/layout";
-import { dropFolder } from "@/lib/media";
+import { dropFolder, dropWallPhotos, wallPhotos } from "@/lib/media";
 import { cats, designs } from "@/lib/designs";
 import { fontFor } from "@/lib/fonts";
 import { checkKeys, orderPayments } from "@/lib/razorpay";
@@ -101,7 +102,9 @@ export async function deleteInviteAdmin(fd: FormData): Promise<void> {
   const id = str(fd, "id", 40);
   if (!UUID.test(id)) redirect("/admin/invitations");
   const paths = await cardPhotos(id);
-  await run(backOf(fd), "admin_delete_invite", { p_id: id }, "deleted", "/admin/invitations", () => removeFiles(paths));
+  const wall = await wallPhotos(serverClient(), id);
+  await run(backOf(fd), "admin_delete_invite", { p_id: id }, "deleted", "/admin/invitations",
+    async () => { await Promise.all([removeFiles(paths), dropWallPhotos(serverClient(), wall)]); });
 }
 
 // ---------------------------------------------------------------- customers
@@ -133,8 +136,12 @@ export async function addAdminByEmail(fd: FormData): Promise<void> {
 export async function deleteCustomer(fd: FormData): Promise<void> {
   const id = str(fd, "id", 40);
   if (!UUID.test(id)) redirect("/admin/customers");
+  // The photos guests pinned to the customer's Midnight Club walls, listed while the walls still exist.
+  const c = await adminCall<CustomerDetail | null>("admin_customer", { p_user: id }).catch(() => null);
+  const clubs = (c?.invites ?? []).filter((i) => i.design === CLUB).map((i) => i.id);
+  const wall = (await Promise.all(clubs.map((i) => wallPhotos(serverClient(), i)))).flat();
   await run(backOf(fd), "admin_delete_customer", { p_user: id, p_confirm: str(fd, "confirm", 254) }, "deleted", "/admin/customers",
-    () => dropFolder(serverClient(), id));
+    async () => { await Promise.all([dropFolder(serverClient(), id), dropWallPhotos(serverClient(), wall)]); });
 }
 
 // ---------------------------------------------------------------- orders

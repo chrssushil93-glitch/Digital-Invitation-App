@@ -9,7 +9,7 @@ import { cats, designs } from "@/lib/designs";
 import { getSettings, isFree, priceOf, visibleDesigns, type SiteSettings } from "@/lib/settings";
 import { fontFor } from "@/lib/fonts";
 import { cleanLayout, packLayout, photoPaths, type Layout } from "@/lib/layout";
-import { dropUnused } from "@/lib/media";
+import { dropUnused, dropWallPhotos, wallPhotos } from "@/lib/media";
 import { cleanDetails, cleanEvents, detailProblems, packDetails, type Details } from "@/lib/details";
 import { isStep } from "@/lib/steps";
 
@@ -216,11 +216,13 @@ export async function deleteInvite(fd: FormData): Promise<void> {
       sb.from("invites").select("layout").eq("id", id).maybeSingle(),
       sb.from("invite_versions").select("data").eq("invite_id", id).limit(30),
     ]);
+    // Photos guests pinned to its wall go too; they are listed while it is still there to show them.
+    const wall = row ? await wallPhotos(sb, id) : [];
     const { error } = await sb.from("invites").delete().eq("id", id);
     if (!error && row) {
       const copies = (kept ?? []).map((v: { data?: { layout?: unknown } | null }) => v.data?.layout);
       const paths = [row.layout, ...copies].flatMap((l) => photoPaths(cleanLayout(l)));
-      await dropUnused(sb, user.id, Array.from(new Set(paths)));
+      await Promise.all([dropUnused(sb, user.id, Array.from(new Set(paths))), dropWallPhotos(sb, wall)]);
     }
   }
   redirect("/studio/invitations?deleted=1");

@@ -11,8 +11,11 @@ export type Place = StallId | "wall" | "booth";
 
 const WORDS = ["No", "One", "Two", "Three", "Four"];
 
+/** The wall's colour on the midway and on its cards. */
+export const WALL_COLOR = "#e9719b";
+
 /** The little drawings on each stall's counter (stroked in the stall's colour, like the rest of the art). */
-const ICON: Record<Place, ReactNode> = {
+export const ICON: Record<Place, ReactNode> = {
   oracle: (
     <>
       <circle cx="12" cy="10" r="6.5" />
@@ -153,7 +156,7 @@ export default function Midway({
       const played = state.done.includes(id);
       return { id, title: exp.games[id].title, line: played ? playedLine(id, state) : "Not played yet", color: exp.games[id].color, played };
     }),
-    ...(exp.wall.on ? [{ id: "wall" as const, title: exp.wall.title, line: exp.wall.sub, color: "#e9719b" }] : []),
+    ...(exp.wall.on ? [{ id: "wall" as const, title: exp.wall.title, line: exp.wall.sub, color: WALL_COLOR }] : []),
     {
       id: "booth",
       title: "Your reply",

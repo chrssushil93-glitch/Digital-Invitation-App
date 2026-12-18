@@ -1,4 +1,5 @@
 import type { serverClient } from "@/lib/supabase/server";
+import { WALL_BUCKET } from "@/lib/clubwall";
 import { BUCKET, cleanLayout, photoPaths } from "@/lib/layout";
 import { isSetupError } from "@/lib/studio";
 
@@ -76,4 +77,38 @@ export async function filesKept(sb: Db, owner: string, sweep: boolean, hours = 2
     return files.length;
   }
   return files.length - stale.length;
+}
+
+/**
+ * The photos guests pinned to an invitation's Midnight Wall (bucket "wall-photos", a folder per
+ * invitation). Read before the invitation is deleted: the host's or an admin's session sees them while it
+ * exists. Empty when there are none or the folder cannot be read.
+ */
+export async function wallPhotos(sb: Db, inviteId: string): Promise<string[]> {
+  const paths: string[] = [];
+  for (let page = 0; page < 20; page++) {
+    const { data, error } = await sb.storage.from(WALL_BUCKET).list(inviteId, { limit: 1000, offset: page * 1000 });
+    if (error) {
+      console.error("media: listing wall photos failed", error.message);
+      break;
+    }
+    const files = data ?? [];
+    paths.push(...files.filter((f) => f.id).map((f) => `${inviteId}/${f.name}`));
+    if (files.length < 1000) break;
+  }
+  return paths;
+}
+
+/**
+ * Deletes the wall photos of an invitation that has just been deleted: once it is gone the database lets
+ * any session clear them away. Anything missed here goes with the next photo pinned on any wall.
+ */
+export async function dropWallPhotos(sb: Db, paths: string[]): Promise<void> {
+  for (let i = 0; i < paths.length; i += 500) {
+    const { error } = await sb.storage.from(WALL_BUCKET).remove(paths.slice(i, i + 500));
+    if (error) {
+      console.error("media: removing wall photos failed", error.message);
+      return;
+    }
+  }
 }
