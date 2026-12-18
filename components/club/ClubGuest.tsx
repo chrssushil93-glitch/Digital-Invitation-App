@@ -6,14 +6,16 @@ import Envelope from "./Envelope";
 import Gate from "./Gate";
 import Letter from "./Letter";
 import MuteButton, { useReducedMotion } from "./MuteButton";
+import Reply from "./Reply";
 import { startSky } from "./fx";
 import { sound } from "./sound";
 import { useClubStore, type Scene } from "./store";
 
 /**
- * The Midnight Club as a guest meets it: the gate, the envelope, the letter (and, as they are built,
- * the reply, the midway with its four stalls, the wall and midnight). The host's dashboard shows the same
- * component as a live preview (preview: nothing is saved or sent, and it can start at any scene).
+ * The Midnight Club as a guest meets it: the gate, the envelope, the letter with the programme and the
+ * reply (and, as they are built, the midway with its four stalls, the wall and midnight). The host's
+ * dashboard shows the same component as a live preview (preview: nothing is saved or sent, and it can
+ * start at any scene).
  */
 export default function ClubGuest({
   slug, exp, guest, preview = false, startScene, initialName = "",
@@ -75,7 +77,11 @@ export default function ClubGuest({
       body = <Envelope exp={exp} name={state.name} reduced={reduced} onOpen={() => go("letter")} />;
       break;
     default:
-      body = <Letter exp={exp} guest={guest} name={state.name} />;
+      body = (
+        <Letter exp={exp} guest={guest} name={state.name} reduced={reduced}>
+          <Reply exp={exp} guest={guest} slug={slug} state={state} set={set} preview={preview} />
+        </Letter>
+      );
   }
 
   return (

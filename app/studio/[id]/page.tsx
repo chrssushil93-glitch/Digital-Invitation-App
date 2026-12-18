@@ -18,13 +18,19 @@ import { getSettings, visibleDesigns } from "@/lib/settings";
 import { inviteTitle, isSetupError, siteOrigin, type Invite } from "@/lib/studio";
 import { layoutJson } from "@/lib/layout";
 import { cleanDetails, cleanEvents, type EventItem } from "@/lib/details";
+import { isClub } from "@/lib/club";
+import { showPhone } from "@/lib/clubreply";
 import VersionHistory from "@/components/VersionHistory";
 import { deleteInvite, restoreVersion, versionHistory } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Invitation" };
 
-type Rsvp = { id: string; name: string; resp: "yes" | "maybe" | "no"; guests: number; note: string; updated_at: string };
+type Rsvp = {
+  id: string; name: string; resp: "yes" | "maybe" | "no"; guests: number; note: string; updated_at: string;
+  /** The Midnight Club's replies only (supabase/migrations/2026-12-17-club.sql). */
+  phone?: string; email?: string; pass?: string | null;
+};
 type Search = { saved?: string; error?: string; d?: string; dbcode?: string; pay?: string; published?: string; view?: string; step?: string; restored?: string };
 
 function statusLine(s: Search, published: boolean) {
@@ -182,11 +188,18 @@ export default async function InvitePage({ params, searchParams }: { params: { i
 
 async function Responses({ invite }: { invite: Invite }) {
   const sb = serverClient();
-  const [{ data: rs }, { data: vs }] = await Promise.all([
-    sb.from("rsvps").select("id,name,resp,guests,note,updated_at").eq("invite_id", invite.id).order("updated_at", { ascending: false }).limit(2000),
+  // The Midnight Club's replies carry a mobile number, an email and an entry pass.
+  const club = isClub(invite.design);
+  const base = "id,name,resp,guests,note,updated_at";
+  const replies = (cols: string) =>
+    sb.from("rsvps").select(cols).eq("invite_id", invite.id).order("updated_at", { ascending: false }).limit(2000);
+  const [first, { data: vs }] = await Promise.all([
+    replies(club ? `${base},phone,email,pass` : base),
     sb.from("views").select("visitor,created_at").eq("invite_id", invite.id).order("created_at", { ascending: false }).limit(5000),
   ]);
-  const rsvps = (rs ?? []) as Rsvp[];
+  // Before the club's database update those columns are missing: still list the replies.
+  const rs = first.error && club ? (await replies(base)).data : first.data;
+  const rsvps = (rs ?? []) as unknown as Rsvp[];
   const views = (vs ?? []) as { visitor: string; created_at: string }[];
 
   const uniq = new Set(views.map((v) => v.visitor)).size;
@@ -233,14 +246,33 @@ async function Responses({ invite }: { invite: Invite }) {
         <p className="empty-inline">No replies yet. Share the link above to start collecting them.</p>
       ) : (
         <table className="rtable">
-          <thead><tr><th>Guest</th><th>Reply</th><th>People</th><th>Note</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Guest</th><th>Reply</th><th>People</th>
+              {club ? <><th>Mobile</th><th>Email</th><th>Pass</th></> : <th>Note</th>}
+            </tr>
+          </thead>
           <tbody>
             {rsvps.map((r) => (
               <tr key={r.id}>
                 <td data-label="Guest"><b>{r.name}</b></td>
                 <td data-label="Reply"><span className={`tag ${r.resp}`}>{label[r.resp]}</span></td>
                 <td data-label="People">{r.resp === "no" ? "–" : r.guests}</td>
-                <td data-label="Note">{r.note || <span className="note">–</span>}</td>
+                {club ? (
+                  <>
+                    <td data-label="Mobile">
+                      {r.phone ? <a href={`tel:+${r.phone.length === 10 ? `91${r.phone}` : r.phone}`}>{showPhone(r.phone)}</a> : <span className="note">–</span>}
+                    </td>
+                    <td data-label="Email">{r.email ? <a href={`mailto:${r.email}`}>{r.email}</a> : <span className="note">–</span>}</td>
+                    <td data-label="Pass">
+                      {r.pass && r.resp === "yes" ? (
+                        <a href={`/i/${invite.slug}/pass/${r.pass}`} target="_blank" rel="noopener noreferrer">{r.pass}</a>
+                      ) : <span className="note">–</span>}
+                    </td>
+                  </>
+                ) : (
+                  <td data-label="Note">{r.note || <span className="note">–</span>}</td>
+                )}
               </tr>
             ))}
           </tbody>

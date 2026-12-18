@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import lazy from "next/dynamic";
 import { notFound } from "next/navigation";
 import { CalendarClock, ExternalLink, MapPin, Phone, Shirt } from "lucide-react";
 import { serverClient } from "@/lib/supabase/server";
@@ -17,9 +16,8 @@ import { ICONS, type IconName } from "@/lib/icons";
 import { cleanDetails, cleanEvents, eventWhen, formatDate, formatTime, kindOf, mapsSearch } from "@/lib/details";
 import { cleanExp, cleanName, guestFrom, isClub } from "@/lib/club";
 import { clubFontVars } from "@/app/club-fonts";
-
-// The Midnight Club's code and styles load only for its own invitations.
-const ClubGuest = lazy(() => import("@/components/club/ClubGuest"));
+// The Midnight Club's code and styles load only for its own invitations (see ClubEntry).
+import ClubEntry from "@/components/club/ClubEntry";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +67,7 @@ export default async function GuestPage({ params, searchParams }: { params: { sl
     const name = Array.isArray(searchParams?.name) ? searchParams?.name[0] : searchParams?.name;
     return (
       <main id="main" className={`clubpage ${clubFontVars}`}>
-        <ClubGuest slug={inv.slug} exp={cleanExp(inv.experience)} guest={guestFrom(inv)} initialName={cleanName(name)} />
+        <ClubEntry slug={inv.slug} exp={cleanExp(inv.experience)} guest={guestFrom(inv)} initialName={cleanName(name)} />
       </main>
     );
   }
