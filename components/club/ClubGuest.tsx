@@ -35,13 +35,18 @@ const Midnight = dynamic(loadMidnight, { ssr: false, loading: () => <p className
 /**
  * The Midnight Club as a guest meets it: the gate, the envelope, the letter with the programme and the
  * reply, the midway with its clock tower, four stalls and the wall, and midnight with the guest's haul.
- * The host's dashboard shows the same component as a live preview (preview: nothing is saved or sent,
- * and it can start at any scene).
+ * The host's dashboard shows the same component as a live preview, in a phone-sized frame of its own
+ * (preview: nothing is saved or sent; `jump` moves it to a scene the host is working on, and `onScene`
+ * tells the dashboard where the host has gone inside it). Opened on its own, the preview says for a
+ * moment that nothing is sent (`notice`); inside the dashboard the frame around it says so.
  */
+export type PreviewJump = { scene: Scene; part?: string; struck?: boolean; n: number };
+
 export default function ClubGuest({
-  slug, exp, guest, preview = false, startScene, initialName = "",
+  slug, exp, guest, preview = false, notice = false, startScene, initialName = "", jump, onScene,
 }: {
-  slug: string; exp: Exp; guest: Guest; preview?: boolean; startScene?: Scene; initialName?: string;
+  slug: string; exp: Exp; guest: Guest; preview?: boolean; notice?: boolean; startScene?: Scene; initialName?: string;
+  jump?: PreviewJump; onScene?: (scene: Scene) => void;
 }) {
   const reduced = useReducedMotion();
   const { state, set } = useClubStore(slug, preview, initialName, startScene);
@@ -53,6 +58,8 @@ export default function ClubGuest({
   const seenDone = useRef<number | null>(null);
   // A stall's "Pin to my wall": the wall opens its pin sheet with that result.
   const [pinFrom, setPinFrom] = useState<PinStart | null>(null);
+  // Counts the preview's jumps that start a scene over (midnight with or without the haul).
+  const [visit, setVisit] = useState(0);
   const c = exp.look.colors;
 
   useEffect(() => {
@@ -62,13 +69,12 @@ export default function ClubGuest({
 
   // Past the ends of the page (a phone's bounce) the night carries on, not the site's paper colour.
   useEffect(() => {
-    if (preview) return;
     const was = document.body.style.backgroundColor;
     document.body.style.backgroundColor = c.night;
     return () => {
       document.body.style.backgroundColor = was;
     };
-  }, [preview, c.night]);
+  }, [c.night]);
 
   useEffect(() => {
     if (!sky.current) return;
@@ -92,9 +98,28 @@ export default function ClubGuest({
     }
   }, [state.scene, exp.wall.on]);
 
+  useEffect(() => {
+    onScene?.(state.scene);
+  }, [state.scene, onScene]);
+
+  // The dashboard moves the preview to what the host is working on.
+  useEffect(() => {
+    if (!jump) return;
+    const s = latest.current;
+    const same = s.scene === jump.scene;
+    const restart = same && jump.struck !== undefined && jump.struck !== !!s.struck;
+    set({ scene: jump.scene, far: 2, ...(jump.struck !== undefined ? { struck: jump.struck } : {}) });
+    if (restart) setVisit((v) => v + 1);
+    if (same && !restart) {
+      if (jump.part) document.getElementById(jump.part)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    } else if (jump.part) scrollTo.current = jump.part;
+    else window.scrollTo({ top: 0, behavior: "instant" });
+    // Only a new jump moves it (its number changes), not a change of what it holds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jump?.n]);
+
   const go = (scene: Scene, part?: string) => {
     set((s) => ({ scene, far: scene === "letter" ? (Math.max(s.far, 1) as 1 | 2) : 2 }));
-    if (preview) return;
     // A new scene replaces the last one, so the page jumps (the site's smooth scrolling would glide over it).
     if (part) scrollTo.current = part;
     else window.scrollTo({ top: 0, behavior: "instant" });
@@ -149,7 +174,7 @@ export default function ClubGuest({
           reduced={reduced}
           onEnter={(name) => {
             set((s) => ({ name, scene: s.far >= 2 ? "midway" : s.far >= 1 ? "letter" : "envelope" }));
-            if (!preview) window.scrollTo({ top: 0, behavior: "instant" });
+            window.scrollTo({ top: 0, behavior: "instant" });
           }}
         />
       );
@@ -223,9 +248,9 @@ export default function ClubGuest({
     <div className={`club btn-${exp.look.buttons}`} style={style} data-scene={state.scene}>
       {exp.look.backdrop && <div className="club-backdrop" style={{ backgroundImage: `url("${exp.look.backdrop}")` }} aria-hidden="true" />}
       <canvas ref={sky} className="club-sky" aria-hidden="true" />
-      <div className="club-scene" key={state.scene}>{body}</div>
+      <div className="club-scene" key={`${state.scene}:${visit}`}>{body}</div>
       <MuteButton />
-      {preview && <p className="club-preview">Preview: nothing is sent</p>}
+      {preview && notice && <p className="club-preview" role="status">Preview: nothing is sent</p>}
     </div>
   );
 }

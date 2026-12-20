@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { noStoreFetch } from "@/lib/supabase/fetch";
 import { draftReturn } from "@/lib/steps";
 
-// Keeps the host's Supabase session fresh on studio and auth routes.
+// Keeps the host's Supabase session fresh on studio, creation, preview and auth routes.
 export async function middleware(request: NextRequest) {
   const q = request.nextUrl.searchParams;
   const p = request.nextUrl.pathname;
@@ -47,4 +47,4 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/", "/create", "/studio/:path*", "/login", "/auth/:path*"] };
+export const config = { matcher: ["/", "/create", "/create/:path*", "/studio/:path*", "/preview/:path*", "/login", "/auth/:path*"] };

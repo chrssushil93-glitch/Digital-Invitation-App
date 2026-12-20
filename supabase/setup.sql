@@ -332,7 +332,9 @@ set search_path = public
 as $$
   select (to_jsonb(t) - 'id') || jsonb_build_object('events', public.invite_events_json(t.id))
   from (
-    select id, slug, n1, n2, occ, lang, date_text, time_text, venue, msg, design, font, layout, details, experience
+    -- A Midnight Club invitation keeps the host's own project name in n2 (the studio's name for it): not for guests.
+    select id, slug, n1, case when design = 'The Midnight Club' then '' else n2 end as n2, occ, lang, date_text, time_text, venue, msg,
+           design, font, layout, details, experience
     from public.invites
     where slug = p_slug and p_slug ~ '^[a-z0-9]{4,32}$' and status = 'published'
   ) t;

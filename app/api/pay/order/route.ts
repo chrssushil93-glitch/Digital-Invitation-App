@@ -4,6 +4,7 @@ import { paymentsDbConfigured, recordOrder } from "@/lib/paymentsDb";
 import { createOrder } from "@/lib/razorpay";
 import { paymentGateway } from "@/lib/gateway";
 import { designBy } from "@/lib/designs";
+import { isClub } from "@/lib/club";
 import { currentAccount } from "@/lib/auth";
 import { getSettings, isFree, priceOf } from "@/lib/settings";
 
@@ -41,7 +42,8 @@ export async function POST(req: Request) {
   if (isFree(settings, inv.design)) return fail("This template is free right now. Refresh the page to publish it without paying.", 409);
   const design = designBy(inv.design);
   const amount = priceOf(settings, design.n) * 100;
-  const title = `${inv.n1}${inv.n2 ? ` & ${inv.n2}` : ""}`;
+  // What the checkout calls it: the names, or a Midnight Club party's title (its n2 is the host's own note).
+  const title = isClub(inv.design) ? inv.n1 : `${inv.n1}${inv.n2 ? ` & ${inv.n2}` : ""}`;
 
   try {
     const order = await createOrder(gw, amount, inv.id, { invite_id: inv.id, design: design.n });

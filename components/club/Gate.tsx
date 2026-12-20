@@ -107,6 +107,8 @@ export default function Gate({
               <i key={i} style={{ left: `${b.x}%`, top: `${b.y}%`, "--i": i } as CSSProperties} />
             ))}
           </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {exp.look.logo && <img className="cg-logo" src={exp.look.logo} alt="" />}
           <h1 id="cg-title" className="cg-title">
             {the && <span className="cg-the">{the}</span>}
             {the && " "}

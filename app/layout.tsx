@@ -63,10 +63,10 @@ document.addEventListener("DOMContentLoaded",window.__nmTc);
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__nmBip=e;window.dispatchEvent(new Event("nm-bip"))});`;
 
 // The logo intro (components/AppIntro.tsx): once per visit (each launch of the installed app is a new
-// visit), not on guests' invitations (they open with their own doors), the admin pages or signing in,
+// visit), not on guests' invitations (they open with their own doors) or their previews, the admin pages or signing in,
 // not for people who ask for less motion, and not in automated browsers. A tap or a key skips it.
 const INTRO_SCRIPT = `(function(){try{var d=document.documentElement;
-if(/^\\/(i|admin|auth|api|demo|login)(\\/|$)/.test(location.pathname)||navigator.webdriver||matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("nm-intro"))return;
+if(/^\\/(i|admin|auth|api|demo|login|preview)(\\/|$)/.test(location.pathname)||navigator.webdriver||matchMedia("(prefers-reduced-motion: reduce)").matches||sessionStorage.getItem("nm-intro"))return;
 sessionStorage.setItem("nm-intro","1");d.dataset.intro="on";
 var done=function(){if(!d.dataset.intro)return;delete d.dataset.intro;window.__nmTc();removeEventListener("pointerdown",skip,true);removeEventListener("keydown",skip,true)};
 var skip=function(){if(d.dataset.intro!=="on")return;d.dataset.intro="out";setTimeout(done,350)};

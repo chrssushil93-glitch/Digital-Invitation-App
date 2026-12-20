@@ -12,6 +12,7 @@ import { cleanLayout, packLayout, photoPaths, type Layout } from "@/lib/layout";
 import { dropUnused, dropWallPhotos, wallPhotos } from "@/lib/media";
 import { cleanDetails, cleanEvents, detailProblems, packDetails, type Details } from "@/lib/details";
 import { isStep } from "@/lib/steps";
+import { expPaths, isClub } from "@/lib/club";
 
 function str(fd: FormData, key: string, max: number): string {
   return String(fd.get(key) ?? "").trim().slice(0, max);
@@ -147,6 +148,9 @@ async function save(fd: FormData, intent: "draft" | "pay"): Promise<void> {
     const { data: cur, error: readErr } = await sb.from("invites").select("status,paid_amount,design,layout").eq("id", id).maybeSingle();
     if (readErr) redirect(`${back}${dbFail("saveInvite read failed", readErr)}`);
     if (!cur) redirect("/studio/invitations");
+    // The Midnight Club is edited in its own dashboard: the card editor neither saves over one nor makes one.
+    if (isClub(cur.design)) redirect(`/studio/${id}`);
+    if (isClub(fields.design)) redirect(`${back}error=design`);
     if (!visibleDesigns(s, cur.design).some((d) => d.n === fields.design)) redirect(`${back}error=design`);
     const live = cur.status === "published";
     // After paying, the host can switch to any template that costs the same or less.
@@ -168,6 +172,7 @@ async function save(fd: FormData, intent: "draft" | "pay"): Promise<void> {
   }
 
   if (!s.acceptingNew && !acct.admin) redirect("/studio/new?error=closed");
+  if (isClub(fields.design)) redirect("/create/club");
   if (!visibleDesigns(s).some((d) => d.n === fields.design)) redirect(`/studio/new?step=template&error=design`);
   for (let i = 0; i < 4; i++) {
     let { data, error } = await sb.from("invites").insert({ ...fields, owner: acct.userId, slug: newSlug() }).select("id").single();
@@ -212,8 +217,14 @@ export async function deleteInvite(fd: FormData): Promise<void> {
   if (id) {
     // Its photos go with it: those on the card and those only the copies in its history still use
     // (the copies are deleted with it), unless another of the host's invitations uses them.
+    // A Midnight Club's own pictures (backdrop, logo, photos) go the same way. Before the club's database
+    // update there is no experience column to read.
+    const readRow = async () => {
+      const r = await sb.from("invites").select("layout,experience").eq("id", id).maybeSingle();
+      return r.error && isSetupError(r.error) ? sb.from("invites").select("layout").eq("id", id).maybeSingle() : r;
+    };
     const [{ data: row }, { data: kept }] = await Promise.all([
-      sb.from("invites").select("layout").eq("id", id).maybeSingle(),
+      readRow() as Promise<{ data: { layout: unknown; experience?: unknown } | null }>,
       sb.from("invite_versions").select("data").eq("invite_id", id).limit(30),
     ]);
     // Photos guests pinned to its wall go too; they are listed while it is still there to show them.
@@ -221,7 +232,7 @@ export async function deleteInvite(fd: FormData): Promise<void> {
     const { error } = await sb.from("invites").delete().eq("id", id);
     if (!error && row) {
       const copies = (kept ?? []).map((v: { data?: { layout?: unknown } | null }) => v.data?.layout);
-      const paths = [row.layout, ...copies].flatMap((l) => photoPaths(cleanLayout(l)));
+      const paths = [...[row.layout, ...copies].flatMap((l) => photoPaths(cleanLayout(l))), ...expPaths(row.experience)];
       await Promise.all([dropUnused(sb, user.id, Array.from(new Set(paths))), dropWallPhotos(sb, wall)]);
     }
   }
@@ -260,6 +271,7 @@ export async function autosaveDraft(fd: FormData): Promise<AutoSaveResult> {
   }
   if (!cur) return { ok: false, reason: "gone" };
   if (cur.status !== "draft") return { ok: false, reason: "live" };
+  if (isClub(cur.design) || isClub(read.fields.design)) return { ok: false, reason: "design" };
   if (!visibleDesigns(s, cur.design).some((d) => d.n === read.fields.design)) return { ok: false, reason: "design" };
   // Only while it is still a draft: paid for in the meantime, it waits for the host to save it.
   const { written, error } = await writeInvite(sb, id, read.fields, true);
@@ -320,6 +332,8 @@ export async function restoreVersion(fd: FormData): Promise<void> {
   if (curErr || verErr) redirect(`${back}${dbFail("restoreVersion read failed", (curErr ?? verErr)!)}`);
   if (!cur) redirect("/studio/invitations");
   if (!ver) redirect(`${back}error=version`);
+  // A Midnight Club keeps no copies in this history; nothing is restored over its dashboard's settings.
+  if (isClub(cur.design)) redirect(`/studio/${id}`);
   const s = await getSettings();
   const d = (ver.data && typeof ver.data === "object" ? ver.data : {}) as Record<string, unknown>;
   // The copy goes through the same checks as the editor's form.
@@ -332,7 +346,7 @@ export async function restoreVersion(fd: FormData): Promise<void> {
   const read = readFields(fd2, acct.userId, s);
   if ("problem" in read) redirect(`${back}error=version`);
   const { fields } = read;
-  if (!visibleDesigns(s, cur.design).some((x) => x.n === fields.design)) redirect(`${back}error=design`);
+  if (isClub(fields.design) || !visibleDesigns(s, cur.design).some((x) => x.n === fields.design)) redirect(`${back}error=design`);
   if (cur.status === "published" && cur.paid_amount != null && priceOf(s, fields.design) > cur.paid_amount) redirect(`${back}error=design`);
 
   await snapshot(sb, id, "Before restoring");

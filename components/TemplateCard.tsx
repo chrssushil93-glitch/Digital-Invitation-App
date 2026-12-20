@@ -28,7 +28,7 @@ export default function TemplateCard({
   const label = priceLabel(price, freeAll);
   return (
     <article className="tpl" style={{ "--wa": d.a } as CSSProperties}>
-      <a className="tplopen" href={`/create?d=${encodeURIComponent(d.n)}`} onClick={open} aria-haspopup="dialog" aria-label={`Preview ${d.n}`}>
+      <a className="tplopen" href={d.x === "club" ? "/create/club" : `/create?d=${encodeURIComponent(d.n)}`} onClick={open} aria-haspopup="dialog" aria-label={`Preview ${d.n}`}>
         <span className="tplwell">
           <DesignArt d={d} className="paper" full />
           <span className="tplhint" aria-hidden="true"><Eye />Preview</span>

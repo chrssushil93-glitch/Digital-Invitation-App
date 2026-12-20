@@ -467,6 +467,8 @@
 .tpprice.free{color:var(--ok)}
 .tpprice .lucide{width:13px;height:13px}
 .tpcard:disabled{cursor:not-allowed}
+.tpcard.tplink{text-decoration:none}
+.tpcard.tplink:hover .tpname{text-decoration:underline;text-underline-offset:3px}
 .tpcard:disabled .tplwell{opacity:.45}
 .tpnote{display:flex;align-items:center;gap:.5rem;margin:0}
 .tpnote .lucide{width:15px;height:15px;flex:none}

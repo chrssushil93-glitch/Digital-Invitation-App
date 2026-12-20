@@ -1,5 +1,6 @@
 import type { serverClient } from "@/lib/supabase/server";
 import { WALL_BUCKET } from "@/lib/clubwall";
+import { expPaths } from "@/lib/club";
 import { BUCKET, cleanLayout, photoPaths } from "@/lib/layout";
 import { isSetupError } from "@/lib/studio";
 
@@ -12,14 +13,16 @@ type Db = ReturnType<typeof serverClient>;
  */
 
 /**
- * Bucket paths of the photos used by any of a host's invitations, or by a copy kept in their history (a
- * restore must find its photos), or null when that cannot be read. Called with the host's own session.
+ * Bucket paths of the photos used by any of a host's invitations (a card's, or a Midnight Club's settings),
+ * or by a copy kept in their history (a restore must find its photos), or null when that cannot be read.
+ * Called with the host's own session.
  */
 async function usedPaths(sb: Db, owner: string): Promise<Set<string> | null> {
-  const [{ data, error }, kept] = await Promise.all([
-    sb.from("invites").select("layout").eq("owner", owner).limit(2000),
-    sb.rpc("version_layouts"),
-  ]);
+  const rows = (cols: string) => sb.from("invites").select(cols).eq("owner", owner).limit(2000);
+  const [first, kept] = await Promise.all([rows("layout,experience"), sb.rpc("version_layouts")]);
+  let { data, error } = first;
+  // Before The Midnight Club's database update there is no experience column (and nothing in one).
+  if (error && isSetupError(error)) ({ data, error } = await rows("layout"));
   if (error) {
     console.error("media: reading layouts failed", error.code, error.message);
     return null;
@@ -29,8 +32,10 @@ async function usedPaths(sb: Db, owner: string): Promise<Set<string> | null> {
     console.error("media: reading the history failed", kept.error.code, kept.error.message);
     return null;
   }
-  const layouts = [...(data ?? []).map((r: { layout: unknown }) => r.layout), ...(Array.isArray(kept.data) ? kept.data : [])];
-  return new Set(layouts.flatMap((l) => photoPaths(cleanLayout(l))));
+  const own = (data ?? []) as unknown as { layout: unknown; experience?: unknown }[];
+  const layouts = [...own.map((r) => r.layout), ...(Array.isArray(kept.data) ? kept.data : [])];
+  // A card's photos, and a Midnight Club's pictures (its backdrop, logo, photos and stall backgrounds).
+  return new Set([...layouts.flatMap((l) => photoPaths(cleanLayout(l))), ...own.flatMap((r) => expPaths(r.experience))]);
 }
 
 /** Deletes those of `paths` (in the host's own folder) that none of the host's invitations uses any more. */

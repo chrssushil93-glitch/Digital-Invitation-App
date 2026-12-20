@@ -65,6 +65,9 @@ export default function InviteEditor({
     .map((d, i) => ({ d, i, k: categoryOf(d.c) === mine ? 0 : 1 }))
     .sort((x, y) => x.k - y.k || x.i - y.i)
     .map((x) => x.d);
+  // The Midnight Club is not a card: a new invitation may start one from its own form (the template step
+  // links there), but the card editor never picks it, and an existing card cannot become one.
+  const cards = offered.filter((d) => d.x !== "club");
   const freeAll = settings.paymentsMode === "free";
   const fid = "invform";
 
@@ -80,7 +83,7 @@ export default function InviteEditor({
             initialLang={lang}
             initial={{ n1: v.n1, n2: v.n2, occ: v.occ, date_text: v.date_text, time_text: v.time_text, venue: v.venue, msg: v.msg, design: v.design, font: v.font }}
             initialLayout={v.layout ?? ""}
-            offered={offered.map((d) => ({ n: d.n, c: d.c }))}
+            offered={cards.map((d) => ({ n: d.n, c: d.c }))}
             canUpload={canUpload}
             loginHref={loginHref}
           >
@@ -96,7 +99,7 @@ export default function InviteEditor({
               <Step id="template">
                 <StepHead id="template" title="Pick a template" lead="Shown with your own words where they fit. Colours, wording and everything on the card can be changed afterwards." />
                 <WhenStep id="template">
-                  <TemplateStep offered={offered} prices={prices} freeAll={freeAll} paidAmount={paidAmount} published={live} />
+                  <TemplateStep offered={v.id ? cards : offered} prices={prices} freeAll={freeAll} paidAmount={paidAmount} published={live} />
                 </WhenStep>
               </Step>
 

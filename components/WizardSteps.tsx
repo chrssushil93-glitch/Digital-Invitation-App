@@ -127,6 +127,23 @@ export function TemplateStep({
           const on = d.n === ed.inv.design;
           const locked = published && paidAmount != null && (prices[d.n] ?? 0) > paidAmount;
           const same = categoryOf(d.c) === cat;
+          // The Midnight Club is an experience with its own dashboard: it starts from its own form.
+          if (d.x === "club") {
+            return (
+              <li key={d.n}>
+                <a className="tpcard tplink" href="/create/club" style={{ "--wa": d.a } as CSSProperties}>
+                  <span className="tplwell"><DesignArt d={d} full lang={ed.lang} /></span>
+                  <span className="tpinfo">
+                    <span className="tpname">{d.n}</span>
+                    <span className="tpmeta">
+                      <span>Interactive experience</span>
+                      <span className={label(d.n) === "Free" ? "tpprice free" : "tpprice"}>{label(d.n)}</span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            );
+          }
           return (
             <li key={d.n}>
               <button

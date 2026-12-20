@@ -1,7 +1,7 @@
 import { designBy, sampleDates, sampleFor } from "@/lib/designs";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Pencil, Share2 } from "lucide-react";
 import StudioShell from "@/components/StudioShell";
 import InviteEditor from "@/components/InviteEditor";
@@ -18,7 +18,9 @@ import { getSettings, visibleDesigns } from "@/lib/settings";
 import { inviteTitle, isSetupError, siteOrigin, type Invite } from "@/lib/studio";
 import { layoutJson } from "@/lib/layout";
 import { cleanDetails, cleanEvents, type EventItem } from "@/lib/details";
-import { isClub } from "@/lib/club";
+import { cleanExp, generalFrom, isClub } from "@/lib/club";
+import { clubFontVars } from "@/app/club-fonts";
+import ClubStudio from "@/components/club/studio/ClubStudio";
 import { showPhone } from "@/lib/clubreply";
 import VersionHistory from "@/components/VersionHistory";
 import { deleteInvite, restoreVersion, versionHistory } from "../actions";
@@ -31,7 +33,7 @@ type Rsvp = {
   /** The Midnight Club's replies only (supabase/migrations/2026-12-17-club.sql). */
   phone?: string; email?: string; pass?: string | null;
 };
-type Search = { saved?: string; error?: string; d?: string; dbcode?: string; pay?: string; published?: string; view?: string; step?: string; restored?: string };
+type Search = { saved?: string; error?: string; d?: string; dbcode?: string; pay?: string; published?: string; view?: string; step?: string; restored?: string; s?: string };
 
 function statusLine(s: Search, published: boolean) {
   if (s.error === "name") return <span className="note err" role="alert">Please enter at least one name.</span>;
@@ -50,6 +52,8 @@ function statusLine(s: Search, published: boolean) {
 
 export default async function InvitePage({ params, searchParams }: { params: { id: string }; searchParams: Search }) {
   const isNew = params.id === "new";
+  // The Midnight Club starts from its own form (a name, a date and a time), not the card wizard.
+  if (isNew && isClub(searchParams.d)) redirect("/create/club");
   let invite: Invite | null = null;
   const [settings, acct] = await Promise.all([getSettings(), currentAccount()]);
 
@@ -67,6 +71,8 @@ export default async function InvitePage({ params, searchParams }: { params: { i
     if (!data) notFound();
     invite = data as Invite;
   }
+  // The Midnight Club has its own dashboard, whatever the address asks for (?view=edit included).
+  if (invite && isClub(invite.design)) return <ClubPage invite={invite} acctOk={Boolean(acct && !acct.blocked)} section={searchParams.s} fresh={searchParams.published === "1"} />;
   // The invitation's functions, in order. Before the Phase 3 database update there are none to read.
   let events: EventItem[] = [];
   if (invite) {
@@ -182,6 +188,50 @@ export default async function InvitePage({ params, searchParams }: { params: { i
           </form>
         </section>
       )}
+    </StudioShell>
+  );
+}
+
+/** A Midnight Club invitation: its dashboard, with the share card, replies and delete panel drawn here. */
+function ClubPage({ invite, acctOk, section, fresh }: { invite: Invite; acctOk: boolean; section?: string; fresh: boolean }) {
+  const published = invite.status === "published";
+  const offline = invite.status === "suspended";
+  const row = invite as Invite & { experience?: unknown };
+  return (
+    <StudioShell back>
+      <div className={clubFontVars}>
+        <ClubStudio
+          id={invite.id}
+          status={invite.status}
+          general={generalFrom(invite)}
+          exp={cleanExp(row.experience)}
+          section={section}
+          canUpload={acctOk}
+          notice={offline ? (
+            <div className="panel notice" role="alert">
+              <h2 className="h3">This invitation is offline</h2>
+              <p>The site team took it offline, so guests cannot open the link right now.{invite.offline_reason ? ` Reason: ${invite.offline_reason}.` : ""}</p>
+              <SupportLine prefix="To ask about it:" />
+            </div>
+          ) : undefined}
+          share={published ? <ShareCard url={`${siteOrigin()}/i/${invite.slug}`} title={invite.n1} fresh={fresh} /> : undefined}
+          replies={published ? <Responses invite={invite} /> : undefined}
+          danger={(
+            <section className="panel danger" aria-labelledby="del-h">
+              <h2 className="h3" id="del-h">Delete invitation</h2>
+              <p className="note">
+                {published ? "The guest link stops working, and all replies and wall pins are deleted. Payments are not refunded." : "This invitation will be removed."}
+              </p>
+              <form action={deleteInvite}>
+                <input type="hidden" name="id" value={invite.id} />
+                <ConfirmSubmit className="btn ghost small dangerbtn" question={`Delete “${inviteTitle(invite)}”? This cannot be undone.`}>
+                  Delete invitation
+                </ConfirmSubmit>
+              </form>
+            </section>
+          )}
+        />
+      </div>
     </StudioShell>
   );
 }

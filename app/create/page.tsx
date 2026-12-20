@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import InviteEditor from "@/components/InviteEditor";
 import { isStep } from "@/lib/steps";
@@ -8,12 +9,15 @@ import { currentAccount, hasSessionCookie } from "@/lib/auth";
 import { getSettings, visibleDesigns } from "@/lib/settings";
 import { designBy, sampleDates, sampleFor } from "@/lib/designs";
 import { asLang } from "@/lib/i18n";
+import { isClub } from "@/lib/club";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Create an invitation" };
 
 /** Public editor: anyone can pick a template and fill it in; saving asks for a login. */
 export default async function Create({ searchParams }: { searchParams: { d?: string; restore?: string; lang?: string; step?: string } }) {
+  // The Midnight Club is not a card: it starts with its own short form and has its own dashboard.
+  if (isClub(searchParams.d)) redirect("/create/club");
   const settings = await getSettings();
   const acct = hasSessionCookie() ? await currentAccount() : null;
   const offered = visibleDesigns(settings);

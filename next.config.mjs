@@ -5,5 +5,17 @@ const nextConfig = {
   experimental: { serverActions: { bodySizeLimit: "2mb" } },
   // Template artwork (app/art) is cached for good by browsers; each deploy gets new addresses for it.
   env: { NEXT_PUBLIC_ART_V: (process.env.VERCEL_GIT_COMMIT_SHA || Date.now().toString(36)).slice(0, 8) },
+  // A Midnight Club preview is shown in a frame by the host's dashboard on this site, and by no other site.
+  async headers() {
+    return [
+      {
+        source: "/preview/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
+  },
 };
 export default nextConfig;

@@ -84,7 +84,8 @@ export default function TemplatePreview({
   const sample = d ? sampleFor(d.c, lang) : null;
   const isSaved = d ? saved.includes(d.n) : false;
   const label = entry ? priceLabel(entry.price, freeAll) : "";
-  const useHref = d ? `/create?d=${encodeURIComponent(d.n)}${lang === "en" ? "" : `&lang=${lang}`}` : "/create";
+  // An interactive experience starts from its own form, not the card editor.
+  const useHref = !d ? "/create" : d.x === "club" ? "/create/club" : `/create?d=${encodeURIComponent(d.n)}${lang === "en" ? "" : `&lang=${lang}`}`;
   // Up to four others from the same list and the same kind of occasion, to keep browsing.
   const kind = d ? categoryOf(d.c) : null;
   const similar = d ? list.map((e, i) => ({ e, i })).filter((x) => x.i !== index && categoryOf(x.e.d.c) === kind).slice(0, 4) : [];

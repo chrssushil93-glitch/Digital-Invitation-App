@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { isClub } from "./club";
 
 export type Invite = {
   id: string; slug: string; n1: string; n2: string; occ: string; lang: string;
@@ -24,6 +25,11 @@ export function siteOrigin(): string {
   return `${proto}://${host}`;
 }
 
-export function inviteTitle(i: { n1: string; n2: string }): string {
+/**
+ * How the studio names an invitation: by its names ("Asha & Rohan"). A Midnight Club invitation keeps the
+ * host's own project name in n2 (guests never get it): by that, or by the party's title without one.
+ */
+export function inviteTitle(i: { n1: string; n2: string; design?: string | null }): string {
+  if (isClub(i.design)) return i.n2 || i.n1;
   return i.n2 ? `${i.n1} & ${i.n2}` : i.n1;
 }

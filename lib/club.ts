@@ -550,3 +550,88 @@ export function startsAt(g: Pick<Guest, "date" | "time">): Date | null {
   const t = new Date(`${g.date}T${g.time || "20:00"}:00+05:30`);
   return Number.isNaN(t.getTime()) ? null : t;
 }
+
+// ---------------------------------------------------------------- the host's dashboard
+
+/**
+ * The dashboard's General section: the invitation's own columns and details, as the host edits them
+ * (they stay in those columns, so the studio's lists, the admin pages and the exports keep working).
+ */
+export type General = {
+  /** The host's own name for the party in the studio (kept in invites.n2); guests never get it. */
+  project: string;
+  /** The party's title (invites.n1). */
+  title: string;
+  hosts: string;
+  date: string;
+  time: string;
+  venue: string;
+  address: string;
+  map: string;
+  dress: string;
+  contactName: string;
+  contactPhone: string;
+  rsvpBy: string;
+};
+
+/** Lengths the columns take (the details' own are in lib/details.ts). */
+export const GENERAL_MAX = { project: 80, title: 80, venue: 160 } as const;
+
+/** The General section from an invitation's row. */
+export function generalFrom(inv: { n1: string; n2: string; venue: string; details?: unknown }): General {
+  const d = cleanDetails(inv.details);
+  return {
+    project: inv.n2 ?? "", title: inv.n1 ?? "", hosts: d.hosts, date: d.date, time: d.time, venue: inv.venue ?? "",
+    address: d.address, map: d.map, dress: d.dress, contactName: d.contact_name, contactPhone: d.contact_phone, rsvpBy: d.rsvp_by,
+  };
+}
+
+/** The General section's details, named as the details column names them (for detailProblems and cleanDetails). */
+export function detailsOf(g: General): Record<string, string> {
+  return {
+    hosts: g.hosts, date: g.date, time: g.time, address: g.address, map: g.map, dress: g.dress,
+    rsvp_by: g.rsvpBy, contact_name: g.contactName, contact_phone: g.contactPhone,
+  };
+}
+
+/** What a guest would see of the General section (the dashboard's preview, before it is saved). */
+export function guestOf(slug: string, g: General): Guest {
+  return guestFrom({ slug, n1: g.title, venue: g.venue, details: detailsOf(g) });
+}
+
+/**
+ * The host's own pictures the settings use (backdrop, logo, photos, the stalls' backgrounds), as paths in
+ * the invite-media bucket ("<user id>/<file>"): the studio's housekeeping keeps these files.
+ */
+export function expPaths(raw: unknown): string[] {
+  const o = obj(raw);
+  const look = obj(o.look);
+  const games = obj(o.games);
+  const urls = [look.backdrop, look.logo, ...(Array.isArray(look.photos) ? look.photos : []), ...STALL_IDS.map((id) => obj(games[id]).bg)];
+  const prefix = bucketPrefix("invite-media");
+  const out = new Set<string>();
+  for (const u of urls) {
+    if (typeof u === "string" && /^https?:\/\//.test(prefix) && u.startsWith(prefix)) {
+      const p = u.slice(prefix.length);
+      if (/^[0-9a-f-]{36}\/[\w-]+\.\w{2,5}$/i.test(p)) out.add(p);
+    }
+  }
+  return Array.from(out);
+}
+
+const GENERAL_KEYS = ["project", "title", "hosts", "date", "time", "venue", "address", "map", "dress", "contactName", "contactPhone", "rsvpBy"] as const;
+
+/**
+ * A General section as the dashboard sends it to its preview: every field text, none longer than the
+ * columns take (guestFrom cleans the details further, so only real maps links become links).
+ */
+export function asGeneral(raw: unknown): General {
+  const o = obj(raw);
+  const max = (k: (typeof GENERAL_KEYS)[number]) => (k === "project" || k === "title" || k === "venue" ? GENERAL_MAX[k] : 2000);
+  const out = {} as General;
+  for (const k of GENERAL_KEYS) {
+    const v = o[k];
+    out[k] = typeof v === "string" ? Array.from(v).slice(0, max(k)).join("") : "";
+  }
+  return out;
+}

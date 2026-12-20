@@ -10,8 +10,8 @@ export async function GET() {
   const sb = serverClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return new NextResponse("Sign in required", { status: 401 });
-  const { data: invs } = await sb.from("invites").select("id,n1,n2");
-  const titles = new Map(((invs ?? []) as { id: string; n1: string; n2: string }[]).map((i) => [i.id, inviteTitle(i)]));
+  const { data: invs } = await sb.from("invites").select("id,n1,n2,design");
+  const titles = new Map(((invs ?? []) as { id: string; n1: string; n2: string; design: string }[]).map((i) => [i.id, inviteTitle(i)]));
   const ids = [...titles.keys()];
   const { data } = ids.length
     ? await sb.from("rsvps").select("invite_id,name,resp,guests,note,updated_at").in("invite_id", ids).order("updated_at", { ascending: false }).limit(20000)

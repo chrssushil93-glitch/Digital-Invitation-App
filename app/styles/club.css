@@ -105,10 +105,11 @@ html:has(.clubpage) {
   color: color-mix(in srgb, var(--c-ivory) 60%, transparent);
 }
 
+/* The stand-alone preview's note: at the top for a few seconds, then gone, so it covers nothing for long */
 .club .club-preview {
   position: fixed;
+  top: max(18px, env(safe-area-inset-top));
   left: 50%;
-  bottom: 10px;
   z-index: 60;
   transform: translateX(-50%);
   margin: 0;
@@ -119,6 +120,13 @@ html:has(.clubpage) {
   font: 600 12px/1.2 var(--f-sans);
   white-space: nowrap;
   pointer-events: none;
+  animation: club-preview-out 0.4s ease 4s forwards;
+}
+@keyframes club-preview-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 /* ---------------------------------------------------------------- buttons */
@@ -1002,6 +1010,63 @@ html:has(.clubpage) {
   border-style: dotted;
   border-width: 4px;
   border-color: color-mix(in srgb, var(--c-bulb), #b07000 25%);
+}
+
+/* The host's logo: over the name on the gate's sign, and at the head of the letter */
+.club .cg-logo {
+  position: relative;
+  display: block;
+  width: auto;
+  max-width: min(140px, 40%);
+  height: 60px;
+  margin: 0 auto 12px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+.club .cl-logo {
+  position: relative;
+  display: block;
+  width: auto;
+  max-width: 150px;
+  height: 56px;
+  margin: 0 0 18px;
+  object-fit: contain;
+}
+.club .align-center .cl-logo {
+  margin-inline: auto;
+}
+
+/* The host's photos, pinned under the letter as polaroids */
+.club .cl-photos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 12px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  scroll-margin-top: 24px;
+}
+.club .cl-polaroid {
+  width: calc(50% - 12px);
+  max-width: 190px;
+  padding: 7px 7px 24px;
+  background: #fffdf7;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  transform: rotate(var(--tilt, -2deg));
+}
+.club .cl-polaroid:nth-child(2n) {
+  --tilt: 2.4deg;
+}
+.club .cl-polaroid:nth-child(3n) {
+  --tilt: -0.8deg;
+}
+.club .cl-polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #e8e0cf;
 }
 
 /* "See the details": the way down from the letter to the programme */
