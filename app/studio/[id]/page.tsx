@@ -20,7 +20,7 @@ import { layoutJson } from "@/lib/layout";
 import { cleanDetails, cleanEvents, type EventItem } from "@/lib/details";
 import { CLUB, cleanExp, generalFrom, isClub } from "@/lib/club";
 import { clubFontVars } from "@/app/club-fonts";
-import ClubStudio from "@/components/club/studio/ClubStudio";
+import ClubStudio from "@/components/club/studio/ClubStudioLazy";
 import { showPhone } from "@/lib/clubreply";
 import VersionHistory from "@/components/VersionHistory";
 import { deleteInvite, restoreVersion, versionHistory } from "../actions";

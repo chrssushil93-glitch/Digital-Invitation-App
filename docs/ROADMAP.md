@@ -17,6 +17,7 @@ the status of each phase. It is updated as phases land.
 | Template gallery | `/templates`: search (English and Devanagari), occasion filters, sort, saved and recently opened on this device, a preview with the sample in each language, shareable filtered addresses |
 | Card editing | Canva-style editor on the template: select, move, resize, rotate, snap, lock, hide and animate every piece; add text, ornaments, dividers, icons, stickers, shapes and photos; backgrounds, layers, zoom, undo/redo; bottom sheets on phones. Saved drafts save themselves, and every save keeps a copy in a version history (latest 30) that can be restored |
 | Guest page | `/i/<slug>`: 3D pooja-door opening, the card, music, who is hosting, when and where with the address, the host's own map pin and dress code, the programme of functions, RSVP (name, yes/maybe/no, head count, note) with the reply-by date, who to call, view count |
+| Interactive invitation | The Midnight Club (New Year 2027): a lit marquee gate, a wax-sealed envelope, the letter and programme, YES with a QR entry pass or CAN'T MAKE IT, four games on a clock that strikes midnight (the Oracle of 2027, POP YOUR BAD LUCK, RING IN YOUR LUCK, the mood machine), a wall with the host's approval, the countdown and a souvenir picture. Its own host dashboard with a live phone preview: brand and look, invitation text, details, games, wall, music and sounds, publishing with the link, a QR code and a preview poster |
 | Host studio | List of invitations with opened / replied / coming counts, share panel, RSVP list, CSV export |
 | Payments | Razorpay order, server-side signature check, signed webhook, refunds by admin, "free publishing" switch |
 | Admin | Overview charts, orders, customers, invitations (edit, take offline), messages, reviews, settings, activity log |
@@ -149,6 +150,25 @@ drawn in SVG and CSS, with no photos or video. A tap, Enter or Space opens it, a
 about three seconds. With reduced motion the curtain is skipped and the card shows straight away; without
 JavaScript the card shows with no curtain. The candles and petals pause while the card is off screen.
 `curtain_e2e` covers it on phone and desktop sizes, in Hindi, with reduced motion and with JavaScript off.
+
+**The Midnight Club.** An interactive New Year's Eve invitation, built to
+`docs/superpowers/specs/2026-12-17-midnight-club-design.md` and its plan in `docs/superpowers/plans/`.
+A guest types their name at the gate, opens the envelope, reads the letter and replies; YES gives an entry
+pass with a QR code that opens the pass anywhere. Each game moves a clock a quarter of an hour; at midnight
+come the countdown, fireworks and the guest's haul as a photo strip that saves as a picture, and results or
+wishes can be pinned to the wall (shown at once, or after the host approves). The host edits everything
+from a dashboard with a live phone preview, can upload music and moment sounds (MP3, M4A, Ogg or WAV, up
+to 4 MB each), and publishes like a card: free, or through Razorpay with the payment checked on the
+server. Shared links show a poster of the invitation. The database part is
+`supabase/migrations/2026-12-17-club.sql` (also folded into `supabase/setup.sql`); until it is applied,
+starting a Midnight Club says it needs a database update and everything else works as before. Browser
+tests cover the guest journey, replies, the four games, the wall and its moderation, midnight and the
+souvenir, the dashboard, uploads and publishing, and the whole journey by buttons alone on 320 and 360 px
+phones with reduced motion (nothing wider than the screen, no word split across lines, the sound button
+in reach); `sql_club.sql` checks the database rules. They pass on the development server and on a
+production build. On an iPhone 13 profile with the processor slowed four times, the gate paints in about
+a quarter of a second, and in 1.7 s on a slow 4G network. Card invitations load none of the club's code,
+and the studio loads the club dashboard only for a club.
 
 **Phase 3 notes.** The wizard, the details and functions, the guest page's programme, autosave and the
 version history are covered by browser tests on phone and desktop sizes (`wizard_e2e`, `history_e2e`,
