@@ -2,7 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   // Room for a logo upload from the admin settings (the file itself is capped at 1 MB).
-  experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  // The Midnight Club's link poster reads its two fonts from lib/og at run time.
+  experimental: { serverActions: { bodySizeLimit: "2mb" }, outputFileTracingIncludes: { "/i/[slug]/poster": ["./lib/og/*.woff"] } },
   // Template artwork (app/art) is cached for good by browsers; each deploy gets new addresses for it.
   env: { NEXT_PUBLIC_ART_V: (process.env.VERCEL_GIT_COMMIT_SHA || Date.now().toString(36)).slice(0, 8) },
   // A Midnight Club preview is shown in a frame by the host's dashboard on this site, and by no other site.

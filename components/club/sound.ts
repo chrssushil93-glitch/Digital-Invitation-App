@@ -12,8 +12,10 @@ export type Sfx =
   | "click" | "turnstile" | "creak" | "crack" | "paper" | "chime" | "pop" | "whoosh" | "clink"
   | "crank" | "ding" | "bell" | "miss" | "win" | "tick" | "firework" | "crackle" | "shuffle";
 
+/** The built-in effect of each moment a host can give their own sound. */
+export const BUILT_IN: Record<SoundId, Sfx> = { gate: "turnstile", seal: "crack", win: "win", miss: "miss", midnight: "bell" };
 /** Which host sound (if any) stands in for a built-in effect. */
-const MOMENT: Partial<Record<Sfx, SoundId>> = { turnstile: "gate", crack: "seal", win: "win", miss: "miss", bell: "midnight" };
+const MOMENT = Object.fromEntries(Object.entries(BUILT_IN).map(([id, sfx]) => [sfx, id])) as Partial<Record<Sfx, SoundId>>;
 
 const PREF = "nm-club-sound";
 
@@ -26,6 +28,13 @@ let chosen = false;
 let wantMusic = false;
 let custom: { music: string; sounds: Partial<Record<SoundId, string>> } = { music: "", sounds: {} };
 let track: HTMLAudioElement | null = null;
+/** Host music files that would not play here (gone, or a format this browser lacks): the tune stands in. */
+const brokenMusic = new Set<string>();
+/**
+ * The host's moment sounds, fetched and decoded once the guest has tapped, so they play straight away and
+ * also from a timer or an animation (a phone's browser lets a started AudioContext play at any time).
+ */
+const decoded = new Map<string, AudioBuffer | "loading" | "failed">();
 let timer: ReturnType<typeof setInterval> | null = null;
 let nextAt = 0;
 let step = 0;
@@ -77,6 +86,57 @@ function ensure(): AudioContext | null {
     });
   }
   return ctx;
+}
+
+// ---------------------------------------------------------------- the host's own files
+
+function decode(c: AudioContext, data: ArrayBuffer): Promise<AudioBuffer> {
+  // The callback form: older Safari has no promise form. Newer browsers return a promise as well.
+  return new Promise((ok, fail) => {
+    const p = c.decodeAudioData(data, ok, fail) as Promise<AudioBuffer> | undefined;
+    p?.catch?.(() => {});
+  });
+}
+
+/** Starts fetching the host's moment sounds this guest has not got yet (only once sound can play). */
+function preload() {
+  const c = ctx;
+  if (!c || !on) return;
+  for (const url of Object.values(custom.sounds)) {
+    if (!url || decoded.has(url)) continue;
+    decoded.set(url, "loading");
+    fetch(url, { mode: "cors", credentials: "omit" })
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`status ${r.status}`))))
+      .then((data) => decode(c, data))
+      .then((b) => decoded.set(url, b))
+      .catch(() => decoded.set(url, "failed"));
+  }
+}
+
+/** A host's moment sound; the built-in `fallback` plays instead when the file cannot (gone, or a format this browser lacks). */
+function playFile(url: string, fallback: Sfx) {
+  const b = decoded.get(url);
+  if (ctx && master && b instanceof AudioBuffer) {
+    const s = ctx.createBufferSource();
+    s.buffer = b;
+    const g = ctx.createGain();
+    g.gain.value = 0.9;
+    s.connect(g).connect(master);
+    s.start(ctx.currentTime + 0.01);
+    return;
+  }
+  // Not decoded yet, or it could not be: the browser's own player, which can start inside a tap.
+  let fell = false;
+  const instead = () => {
+    if (fell) return;
+    fell = true;
+    synth(fallback);
+  };
+  const a = new Audio(url);
+  a.volume = 0.8;
+  a.addEventListener("error", instead, { once: true });
+  void a.play().catch(instead);
+  if (!b) preload();
 }
 
 // ---------------------------------------------------------------- building blocks
@@ -158,15 +218,28 @@ function schedule() {
 
 function startMusic() {
   if (!on || !wantMusic) return;
-  if (custom.music) {
+  const url = custom.music;
+  if (url && !brokenMusic.has(url)) {
     if (!track) {
-      track = new Audio(custom.music);
-      track.loop = true;
-      track.volume = 0.55;
+      const t = new Audio(url);
+      t.loop = true;
+      t.volume = 0.55;
+      t.addEventListener("error", () => {
+        brokenMusic.add(url);
+        if (track !== t) return;
+        track = null;
+        startMusic();
+      });
+      track = t;
     }
     void track.play().catch(() => {});
     return;
   }
+  startTune();
+}
+
+/** The music box, from the top. */
+function startTune() {
   const c = ensure();
   if (!c || timer) return;
   nextAt = c.currentTime + 0.15;
@@ -266,17 +339,20 @@ export const sound = {
     if (!chosen) on = a.on;
     const changed = custom.music !== a.music;
     custom = { music: a.music, sounds: a.sounds };
-    if (changed && track) {
-      track.pause();
+    // New music (or back to the tune): whatever plays stops, and the new one starts if music is wanted.
+    if (changed) {
+      stopMusic();
       track = null;
       if (wantMusic) startMusic();
     }
+    preload();
     emit();
   },
   /** Call from a tap or key press: browsers only let sound start from one. */
   unlock() {
     const c = ensure();
     if (c && c.state === "suspended" && on) void c.resume();
+    preload();
   },
   isOn: () => on,
   setOn(v: boolean) {
@@ -305,16 +381,28 @@ export const sound = {
     if (play) startMusic();
     else stopMusic();
   },
+  /** The dashboard: a built-in effect, whatever the guest's settings say (call from a tap). */
+  sample(name: Sfx) {
+    const c = ensure();
+    if (!c) return;
+    if (c.state === "suspended") void c.resume();
+    synth(name);
+  },
+  /** The dashboard: the built-in tune on or off (call from a tap). */
+  tune(play: boolean) {
+    if (!play) {
+      stopMusic();
+      return;
+    }
+    const c = ensure();
+    if (c?.state === "suspended") void c.resume();
+    startTune();
+  },
   sfx(name: Sfx) {
     if (!on) return;
     const moment = MOMENT[name];
     const url = moment ? custom.sounds[moment] : "";
-    if (url) {
-      const a = new Audio(url);
-      a.volume = 0.8;
-      void a.play().catch(() => {});
-      return;
-    }
-    synth(name);
+    if (url) playFile(url, name);
+    else synth(name);
   },
 };

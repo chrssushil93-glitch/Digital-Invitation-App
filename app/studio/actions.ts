@@ -12,7 +12,7 @@ import { cleanLayout, packLayout, photoPaths, type Layout } from "@/lib/layout";
 import { dropUnused, dropWallPhotos, wallPhotos } from "@/lib/media";
 import { cleanDetails, cleanEvents, detailProblems, packDetails, type Details } from "@/lib/details";
 import { isStep } from "@/lib/steps";
-import { expPaths, isClub } from "@/lib/club";
+import { AUDIO_BUCKET, expAudioPaths, expPaths, isClub } from "@/lib/club";
 
 function str(fd: FormData, key: string, max: number): string {
   return String(fd.get(key) ?? "").trim().slice(0, max);
@@ -217,7 +217,7 @@ export async function deleteInvite(fd: FormData): Promise<void> {
   if (id) {
     // Its photos go with it: those on the card and those only the copies in its history still use
     // (the copies are deleted with it), unless another of the host's invitations uses them.
-    // A Midnight Club's own pictures (backdrop, logo, photos) go the same way. Before the club's database
+    // A Midnight Club's own pictures (backdrop, logo, photos) and sounds go the same way. Before the club's database
     // update there is no experience column to read.
     const readRow = async () => {
       const r = await sb.from("invites").select("layout,experience").eq("id", id).maybeSingle();
@@ -233,7 +233,11 @@ export async function deleteInvite(fd: FormData): Promise<void> {
     if (!error && row) {
       const copies = (kept ?? []).map((v: { data?: { layout?: unknown } | null }) => v.data?.layout);
       const paths = [...[row.layout, ...copies].flatMap((l) => photoPaths(cleanLayout(l))), ...expPaths(row.experience)];
-      await Promise.all([dropUnused(sb, user.id, Array.from(new Set(paths))), dropWallPhotos(sb, wall)]);
+      await Promise.all([
+        dropUnused(sb, user.id, Array.from(new Set(paths))),
+        dropUnused(sb, user.id, expAudioPaths(row.experience), AUDIO_BUCKET),
+        dropWallPhotos(sb, wall),
+      ]);
     }
   }
   redirect("/studio/invitations?deleted=1");

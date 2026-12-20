@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CalendarClock, ExternalLink, MapPin, Phone, Shirt } from "lucide-react";
@@ -16,6 +17,7 @@ import { ICONS, type IconName } from "@/lib/icons";
 import { cleanDetails, cleanEvents, eventWhen, formatDate, formatTime, kindOf, mapsSearch } from "@/lib/details";
 import { cleanExp, cleanName, guestFrom, isClub } from "@/lib/club";
 import { clubFontVars } from "@/app/club-fonts";
+import { siteOrigin } from "@/lib/studio";
 // The Midnight Club's code and styles load only for its own invitations (see ClubEntry).
 import ClubEntry from "@/components/club/ClubEntry";
 
@@ -40,9 +42,25 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const inv = await load(params.slug);
   if (!inv) return { title: "Invitation" };
+  const title = `${inv.n1}${inv.n2 ? ` & ${inv.n2}` : ""} · Invitation`;
+  if (!isClub(inv.design)) return { title, robots: { index: false, follow: false } };
+  // A Midnight Club link shows its poster in chat apps. The address changes with what the poster draws,
+  // so an app that keeps the old picture gets the new one after an edit.
+  const exp = cleanExp(inv.experience);
+  const g = guestFrom(inv);
+  const v = createHash("sha256").update(JSON.stringify([g.title, g.when, g.venue, exp.brand.name, exp.brand.sub, exp.look.colors])).digest("hex").slice(0, 10);
+  const origin = siteOrigin();
+  const poster = `${origin}/i/${inv.slug}/poster?v=${v}`;
+  const description = [g.when, g.venue].filter(Boolean).join(", ") || exp.brand.tagline;
   return {
-    title: `${inv.n1}${inv.n2 ? ` & ${inv.n2}` : ""} · Invitation`,
+    title,
+    description,
     robots: { index: false, follow: false },
+    openGraph: {
+      type: "website", url: `${origin}/i/${inv.slug}`, title: g.title || exp.brand.name, description,
+      images: [{ url: poster, width: 1200, height: 630, alt: `${g.title || exp.brand.name}: an invitation` }],
+    },
+    twitter: { card: "summary_large_image", title: g.title || exp.brand.name, description, images: [poster] },
   };
 }
 

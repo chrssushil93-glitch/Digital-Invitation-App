@@ -6,7 +6,7 @@ import { newSlug } from "@/lib/slug";
 import { isSetupError } from "@/lib/studio";
 import { getSettings, visibleDesigns } from "@/lib/settings";
 import { cleanDetails, detailProblems, formatDate, formatTime, isDate, isTime, packDetails } from "@/lib/details";
-import { CLUB, GENERAL_MAX, cleanExp, defaultExp, detailsOf, expPaths, isClub, line, type General } from "@/lib/club";
+import { AUDIO_BUCKET, CLUB, GENERAL_MAX, cleanExp, defaultExp, detailsOf, expAudioPaths, expPaths, isClub, line, type General } from "@/lib/club";
 import { POST_KINDS, WALL_PATH_RE, cleanBody, wallPhotoUrl, type PostBody, type PostKind } from "@/lib/clubwall";
 import { dropUnused, dropWallPhotos } from "@/lib/media";
 
@@ -124,8 +124,13 @@ export async function saveClub(id: string, general: General, exp: unknown): Prom
     return { ok: false, error: error.code === "23514" ? "That is a lot of text. Shorten some fortunes or lists to save." : "Could not save. Please try again." };
   }
   if (!data?.length) return { ok: false, error: "This invitation is not in your account." };
+  // Pictures and sounds the host replaced or removed go, unless another of their invitations uses them.
   const kept = new Set(expPaths(clean));
-  await dropUnused(sb, acct.userId, expPaths(cur.experience).filter((p) => !kept.has(p)));
+  const keptSounds = new Set(expAudioPaths(clean));
+  await Promise.all([
+    dropUnused(sb, acct.userId, expPaths(cur.experience).filter((p) => !kept.has(p))),
+    dropUnused(sb, acct.userId, expAudioPaths(cur.experience).filter((p) => !keptSounds.has(p)), AUDIO_BUCKET),
+  ]);
   return { ok: true, at: new Date().toISOString() };
 }
 

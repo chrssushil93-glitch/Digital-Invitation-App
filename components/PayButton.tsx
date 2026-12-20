@@ -30,10 +30,11 @@ function loadCheckout(): Promise<boolean> {
 /**
  * Pays for a draft invitation with Razorpay Checkout. On success the server checks the
  * signature and publishes the invitation, then the page reloads to show the guest link.
+ * `before` runs first (saving the host's latest changes, say): a message from it stops the payment.
  */
 export default function PayButton({
-  inviteId, price, autoOpen = false, siteName = "Nimantran",
-}: { inviteId: string; price: number; autoOpen?: boolean; siteName?: string }) {
+  inviteId, price, autoOpen = false, siteName = "Nimantran", before,
+}: { inviteId: string; price: number; autoOpen?: boolean; siteName?: string; before?: () => Promise<string | null> }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null);
@@ -43,6 +44,12 @@ export default function PayButton({
     setBusy(true);
     setMsg(null);
     try {
+      const stop = before ? await before() : null;
+      if (stop) {
+        setBusy(false);
+        setMsg({ text: stop, bad: true });
+        return;
+      }
       const [ready, res] = await Promise.all([
         loadCheckout(),
         fetch("/api/pay/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ inviteId }) }),
@@ -95,7 +102,7 @@ export default function PayButton({
       setBusy(false);
       setMsg({ text: e instanceof Error ? e.message : "Could not start the payment.", bad: true });
     }
-  }, [inviteId, router, siteName]);
+  }, [before, inviteId, router, siteName]);
 
   useEffect(() => {
     if (!autoOpen || opened.current) return;

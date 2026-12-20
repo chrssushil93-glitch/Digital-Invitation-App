@@ -588,6 +588,149 @@
   flex: none;
 }
 
+/* publishing */
+.cs-group .pubprice {
+  margin-bottom: var(--sp-3);
+}
+.cs-group .ticks {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-14);
+  color: var(--fg-2);
+}
+.cs-pubform {
+  display: grid;
+  gap: var(--sp-2);
+}
+.cs-pubform .btn,
+.cs-group .paybox .btn {
+  width: 100%;
+}
+.cs-pubform .note:empty {
+  display: none;
+}
+.cs-blockers {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--line));
+  border-radius: var(--r-2);
+  background: color-mix(in srgb, var(--bad) 6%, var(--surface));
+  font-size: var(--fs-14);
+  color: var(--fg-2);
+}
+.cs-blockers p,
+.cs-blockers ul {
+  margin: 0;
+}
+.cs-blockers ul {
+  padding-left: 1.2em;
+}
+.cs-savenow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+  align-items: center;
+}
+.cs-savenow .note {
+  margin: 0;
+}
+
+/* sounds: play, what it is, and add / replace / remove */
+.cs-snds {
+  margin: 0 0 var(--sp-3);
+  padding: 0;
+  list-style: none;
+}
+.cs-snd {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "play text" ". act";
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--line);
+}
+.cs-snd:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.cs-snd:last-child {
+  padding-bottom: 0;
+}
+@media (min-width: 560px) {
+  .cs-snd {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "play text act";
+  }
+}
+.cs-sndplay {
+  grid-area: play;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+.cs-sndplay:hover {
+  border-color: var(--fg-2);
+}
+.cs-sndplay:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+.cs-sndplay.on {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.cs-sndplay svg {
+  width: 16px;
+  height: 16px;
+}
+.cs-sndplay:not(.on) svg {
+  margin-left: 2px;
+}
+.cs-sndtext {
+  grid-area: text;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cs-sndtext .cs-label {
+  margin: 0;
+}
+.cs-sndsrc {
+  font-size: var(--fs-13);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.cs-sndsrc.mine {
+  color: var(--fg-2);
+}
+.cs-sndact {
+  grid-area: act;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+@media (min-width: 560px) {
+  .cs-sndact {
+    justify-content: flex-end;
+  }
+}
+.cs-snd > .hint,
+.cs-snd > .err {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 /* pictures */
 .cs-picrow {
   display: flex;

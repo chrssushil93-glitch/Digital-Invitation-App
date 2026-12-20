@@ -23,6 +23,15 @@ export const FORTUNE_LABEL: Record<FortuneCat, string> = {
 export type SoundId = "gate" | "seal" | "win" | "miss" | "midnight";
 export const SOUND_IDS: readonly SoundId[] = ["gate", "seal", "win", "miss", "midnight"];
 
+/**
+ * Hosts' own music and sounds: a public bucket, one folder per host (supabase/migrations/2026-12-17-club.sql).
+ * 4 MB a file, because an upload passes through the site's server, which takes bodies up to 4.5 MB.
+ */
+export const AUDIO_BUCKET = "invite-audio";
+export const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
+/** Files a host keeps at once; unused ones older than a day are cleared to make room. */
+export const MAX_AUDIO_FILES = 30;
+
 export type Palette = { night: string; velvet: string; gold: string; ivory: string; bulb: string };
 export const PALETTES: { id: string; name: string; c: Palette }[] = [
   { id: "midnight", name: "Midnight", c: { night: "#0c1533", velvet: "#5c1426", gold: "#c9a45c", ivory: "#f4ead5", bulb: "#ffd98a" } },
@@ -608,7 +617,19 @@ export function expPaths(raw: unknown): string[] {
   const look = obj(o.look);
   const games = obj(o.games);
   const urls = [look.backdrop, look.logo, ...(Array.isArray(look.photos) ? look.photos : []), ...STALL_IDS.map((id) => obj(games[id]).bg)];
-  const prefix = bucketPrefix("invite-media");
+  return pathsIn("invite-media", urls);
+}
+
+/** The host's own music and moment sounds the settings use, as paths in the invite-audio bucket. */
+export function expAudioPaths(raw: unknown): string[] {
+  const a = obj(obj(raw).audio);
+  const s = obj(a.sounds);
+  return pathsIn(AUDIO_BUCKET, [a.music, ...SOUND_IDS.map((id) => s[id])]);
+}
+
+/** Those of `urls` that are files in one of our buckets, as "<user id>/<file>" paths, once each. */
+function pathsIn(bucket: "invite-media" | "invite-audio", urls: unknown[]): string[] {
+  const prefix = bucketPrefix(bucket);
   const out = new Set<string>();
   for (const u of urls) {
     if (typeof u === "string" && /^https?:\/\//.test(prefix) && u.startsWith(prefix)) {

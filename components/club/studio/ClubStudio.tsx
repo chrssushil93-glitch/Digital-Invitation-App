@@ -11,7 +11,7 @@ import SectionGames from "./SectionGames";
 import SectionGeneral from "./SectionGeneral";
 import SectionInvitation from "./SectionInvitation";
 import SectionLook from "./SectionLook";
-import SectionPublish from "./SectionPublish";
+import SectionPublish, { type PublishInfo } from "./SectionPublish";
 import SectionSound from "./SectionSound";
 import SectionWall from "./SectionWall";
 import { SECTIONS, isSection, type Edit, type Jump, type SectionId } from "./edit";
@@ -44,7 +44,7 @@ function problems(g: General): Errors {
  * is lost by leaving, and a live invitation changes for guests with each save.
  */
 export default function ClubStudio({
-  id, status, general: firstGeneral, exp: firstExp, section: firstSection, canUpload, notice, share, replies, danger,
+  id, status, general: firstGeneral, exp: firstExp, section: firstSection, canUpload, pay, problem, notice, share, replies, danger,
 }: {
   id: string;
   status: "draft" | "published" | "suspended";
@@ -52,6 +52,10 @@ export default function ClubStudio({
   exp: Exp;
   section?: string;
   canUpload: boolean;
+  /** What publishing costs, and whether this host may publish. */
+  pay: PublishInfo;
+  /** Why the last attempt to publish came back (?error=), shown in the Publish section. */
+  problem?: string;
   /** Drawn on the server: a notice under the title (offline), the share card, the replies and the delete panel. */
   notice?: ReactNode; share?: ReactNode; replies?: ReactNode; danger?: ReactNode;
 }) {
@@ -79,16 +83,18 @@ export default function ClubStudio({
   const inflight = useRef(false);
   const timer = useRef<number>();
 
-  const flush = useCallback(async (): Promise<void> => {
+  /** Saves what is waiting. Resolves to why it could not, if it could not (null when saved or nothing waits). */
+  const flush = useCallback(async (): Promise<string | null> => {
     window.clearTimeout(timer.current);
-    if (inflight.current || rev.current === savedRev.current) return;
+    if (inflight.current || rev.current === savedRev.current) return null;
     const target = rev.current;
     const { exp: x, general: g } = latest.current;
     const found = problems(g);
     if (Object.keys(found).length) {
       setErrors(found);
-      setSaving({ kind: "error", msg: found.title ? "the party needs a title." : found.map ? "check the map link." : "check the phone number." });
-      return;
+      const msg = found.title ? "the party needs a title." : found.map ? "check the map link." : "check the phone number.";
+      setSaving({ kind: "error", msg });
+      return msg;
     }
     inflight.current = true;
     setSaving({ kind: "saving" });
@@ -106,12 +112,31 @@ export default function ClubStudio({
       setErrors({});
       if (rev.current === target) setSaving({ kind: "saved", at: r.at });
       else timer.current = window.setTimeout(() => void flush(), PAUSE);
-    } else {
-      if (r.fields) setErrors(r.fields);
-      setSaving({ kind: "error", msg: r.error.charAt(0).toLowerCase() + r.error.slice(1) });
-      if (dropped) timer.current = window.setTimeout(() => void flush(), RETRY);
+      return null;
     }
+    if (r.fields) setErrors(r.fields);
+    const msg = r.error.charAt(0).toLowerCase() + r.error.slice(1);
+    setSaving({ kind: "error", msg });
+    if (dropped) timer.current = window.setTimeout(() => void flush(), RETRY);
+    return msg;
   }, [id]);
+
+  /**
+   * Saves everything now, waiting for a save already on its way (before publishing, or Save now). Resolves
+   * to null once everything the host sees is saved, or to why it is not.
+   */
+  const ready = useCallback(async (): Promise<string | null> => {
+    for (let i = 0; i < 100; i++) {
+      if (inflight.current) {
+        await new Promise((r) => window.setTimeout(r, 150));
+        continue;
+      }
+      if (rev.current === savedRev.current) return null;
+      const why = await flush();
+      if (why) return `Not saved: ${why}`;
+    }
+    return "Still saving. Please try again in a moment.";
+  }, [flush]);
 
   const changed = useCallback(() => {
     rev.current += 1;
@@ -210,7 +235,19 @@ export default function ClubStudio({
     case "games": body = <SectionGames edit={edit} />; break;
     case "sound": body = <SectionSound edit={edit} />; break;
     case "wall": body = <SectionWall edit={edit} id={id} live={live} />; break;
-    case "publish": body = <SectionPublish id={id} live={live} offline={offline} share={share} replies={replies} danger={danger} />; break;
+    case "publish": {
+      const p = problems(general);
+      const blockers = [
+        p.title && "Give the party a title.",
+        p.map && "The map link must come from Google Maps, Apple Maps or another maps site.",
+        p.contactPhone && "The contact phone number can only have digits, + and spaces.",
+      ].filter((b): b is string => Boolean(b));
+      body = (
+        <SectionPublish id={id} live={live} offline={offline} share={share} replies={replies} danger={danger}
+          pay={pay} ready={ready} blockers={blockers} fix={() => open("general")} notice={problem} />
+      );
+      break;
+    }
   }
 
   // On a phone the two sides take turns under the toggle. The preview starts just under it, so it fits the

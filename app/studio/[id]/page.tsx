@@ -14,11 +14,11 @@ import AutoRefresh from "@/components/AutoRefresh";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import { serverClient } from "@/lib/supabase/server";
 import { currentAccount } from "@/lib/auth";
-import { getSettings, visibleDesigns } from "@/lib/settings";
+import { getSettings, isFree, priceOf, visibleDesigns, type SiteSettings } from "@/lib/settings";
 import { inviteTitle, isSetupError, siteOrigin, type Invite } from "@/lib/studio";
 import { layoutJson } from "@/lib/layout";
 import { cleanDetails, cleanEvents, type EventItem } from "@/lib/details";
-import { cleanExp, generalFrom, isClub } from "@/lib/club";
+import { CLUB, cleanExp, generalFrom, isClub } from "@/lib/club";
 import { clubFontVars } from "@/app/club-fonts";
 import ClubStudio from "@/components/club/studio/ClubStudio";
 import { showPhone } from "@/lib/clubreply";
@@ -72,7 +72,7 @@ export default async function InvitePage({ params, searchParams }: { params: { i
     invite = data as Invite;
   }
   // The Midnight Club has its own dashboard, whatever the address asks for (?view=edit included).
-  if (invite && isClub(invite.design)) return <ClubPage invite={invite} acctOk={Boolean(acct && !acct.blocked)} section={searchParams.s} fresh={searchParams.published === "1"} />;
+  if (invite && isClub(invite.design)) return <ClubPage invite={invite} acctOk={Boolean(acct && !acct.blocked)} settings={settings} search={searchParams} />;
   // The invitation's functions, in order. Before the Phase 3 database update there are none to read.
   let events: EventItem[] = [];
   if (invite) {
@@ -152,7 +152,7 @@ export default async function InvitePage({ params, searchParams }: { params: { i
       )}
 
       {!editing && invite && published && (
-        <ShareCard url={`${siteOrigin()}/i/${invite.slug}`} title={inviteTitle(invite)} fresh={searchParams.published === "1"} />
+        <ShareCard url={`${siteOrigin()}/i/${invite.slug}`} title={inviteTitle(invite)} fresh={searchParams.published === "1"} paid={invite.publish_source === "payment"} />
       )}
 
       {!editing && invite && published && <Responses invite={invite} />}
@@ -192,11 +192,16 @@ export default async function InvitePage({ params, searchParams }: { params: { i
   );
 }
 
-/** A Midnight Club invitation: its dashboard, with the share card, replies and delete panel drawn here. */
-function ClubPage({ invite, acctOk, section, fresh }: { invite: Invite; acctOk: boolean; section?: string; fresh: boolean }) {
+/**
+ * A Midnight Club invitation: its dashboard, with the share card, replies and delete panel drawn here. Coming
+ * back from publishing (?published=1, or ?error=) opens the Publish section unless the address names another.
+ */
+function ClubPage({ invite, acctOk, settings, search }: { invite: Invite; acctOk: boolean; settings: SiteSettings; search: Search }) {
   const published = invite.status === "published";
   const offline = invite.status === "suspended";
   const row = invite as Invite & { experience?: unknown };
+  const section = search.s ?? (search.published === "1" || search.error ? "publish" : undefined);
+  const url = `${siteOrigin()}/i/${invite.slug}`;
   return (
     <StudioShell back>
       <div className={clubFontVars}>
@@ -207,6 +212,8 @@ function ClubPage({ invite, acctOk, section, fresh }: { invite: Invite; acctOk: 
           exp={cleanExp(row.experience)}
           section={section}
           canUpload={acctOk}
+          pay={{ free: isFree(settings, CLUB), price: priceOf(settings, CLUB), siteName: settings.siteName, canPublish: acctOk }}
+          problem={published ? undefined : search.error}
           notice={offline ? (
             <div className="panel notice" role="alert">
               <h2 className="h3">This invitation is offline</h2>
@@ -214,7 +221,9 @@ function ClubPage({ invite, acctOk, section, fresh }: { invite: Invite; acctOk: 
               <SupportLine prefix="To ask about it:" />
             </div>
           ) : undefined}
-          share={published ? <ShareCard url={`${siteOrigin()}/i/${invite.slug}`} title={invite.n1} fresh={fresh} /> : undefined}
+          share={published ? (
+            <ShareCard url={url} title={invite.n1} fresh={search.published === "1"} paid={invite.publish_source === "payment"} qr={{ file: `${invite.slug}-qr-code` }} />
+          ) : undefined}
           replies={published ? <Responses invite={invite} /> : undefined}
           danger={(
             <section className="panel danger" aria-labelledby="del-h">

@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 import { revalidateTag } from "next/cache";
 import { serverClient } from "@/lib/supabase/server";
 import { adminCall, requireAdmin, type CustomerDetail, type InviteDetail } from "@/lib/admin";
-import { CLUB } from "@/lib/club";
+import { AUDIO_BUCKET, CLUB, expAudioPaths, expPaths } from "@/lib/club";
 import { BUCKET, cleanLayout, photoPaths } from "@/lib/layout";
-import { dropFolder, dropWallPhotos, wallPhotos } from "@/lib/media";
+import { dropFiles, dropFolder, dropWallPhotos, wallPhotos } from "@/lib/media";
 import { cats, designs } from "@/lib/designs";
 import { fontFor } from "@/lib/fonts";
 import { checkKeys, orderPayments } from "@/lib/razorpay";
@@ -103,8 +103,17 @@ export async function deleteInviteAdmin(fd: FormData): Promise<void> {
   if (!UUID.test(id)) redirect("/admin/invitations");
   const paths = await cardPhotos(id);
   const wall = await wallPhotos(serverClient(), id);
+  // A Midnight Club's own pictures and sounds (its settings are in the invitation's row) go with it too.
+  const d = await adminCall<InviteDetail | null>("admin_invite", { p_id: id }).catch(() => null);
+  const exp = (d?.invite as { experience?: unknown } | undefined)?.experience;
   await run(backOf(fd), "admin_delete_invite", { p_id: id }, "deleted", "/admin/invitations",
-    async () => { await Promise.all([removeFiles(paths), dropWallPhotos(serverClient(), wall)]); });
+    async () => {
+      await Promise.all([
+        removeFiles(Array.from(new Set([...paths, ...expPaths(exp)]))),
+        dropFiles(serverClient(), expAudioPaths(exp), AUDIO_BUCKET),
+        dropWallPhotos(serverClient(), wall),
+      ]);
+    });
 }
 
 // ---------------------------------------------------------------- customers

@@ -1,8 +1,14 @@
 "use client";
 import { useState } from "react";
+import ShareQr from "@/components/ShareQr";
 
-/** The guest link with one-tap copy, WhatsApp and the phone's own share sheet. */
-export default function ShareCard({ url, title, fresh }: { url: string; title: string; fresh: boolean }) {
+/**
+ * The guest link with one-tap copy, WhatsApp and the phone's own share sheet; with `qr`, its QR code too.
+ * `fresh` celebrates publishing; `paid` says whether it was a payment that published it.
+ */
+export default function ShareCard({ url, title, fresh, paid = true, qr }: {
+  url: string; title: string; fresh: boolean; paid?: boolean; qr?: { file: string };
+}) {
   const [copied, setCopied] = useState(false);
   const text = `You are invited! ${title} – please open the invitation and let us know if you can come: ${url}`;
 
@@ -34,7 +40,7 @@ export default function ShareCard({ url, title, fresh }: { url: string; title: s
 
   return (
     <section className={`panel sharecard${fresh ? " fresh" : ""}`} aria-labelledby="share-h">
-      {fresh && <p className="celebrate" role="status">🎉 Payment received. Your invitation is live!</p>}
+      {fresh && <p className="celebrate" role="status">🎉 {paid ? "Payment received. " : ""}Your invitation is live!</p>}
       <h2 className="h3" id="share-h">Share with your guests</h2>
       <p className="note">Send this one link to everyone. Edits you save later show up on the same link.</p>
       <div className="linkfield">
@@ -51,6 +57,7 @@ export default function ShareCard({ url, title, fresh }: { url: string; title: s
         <button className="btn ghost" type="button" onClick={share}>More ways to share</button>
         <a className="btn ghost" href={url} target="_blank" rel="noreferrer">Open guest view ↗</a>
       </div>
+      {qr && <ShareQr url={url} file={qr.file} />}
     </section>
   );
 }

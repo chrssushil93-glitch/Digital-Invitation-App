@@ -676,6 +676,32 @@ begin
 end;
 $$;
 
+-- Hosts' own music and sounds for The Midnight Club, in a public bucket (guests' browsers play them by their
+-- address), one folder per host named after their user id: MP3, M4A, Ogg or WAV, at most 4 MB (the site
+-- checks each file's first bytes before storing it). Hosts add and remove files only in their own folder,
+-- and not while on hold; admins can remove any file. Skipped where Supabase Storage is not installed.
+do $$
+begin
+  if to_regclass('storage.buckets') is null or to_regclass('storage.objects') is null then
+    raise notice 'Supabase Storage is not installed here: skipping the invite-audio bucket.';
+    return;
+  end if;
+  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('invite-audio', 'invite-audio', true, 4194304, array['audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/wav'])
+  on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+  drop policy if exists "invite audio: hosts add to their folder" on storage.objects;
+  create policy "invite audio: hosts add to their folder" on storage.objects for insert to authenticated
+    with check (bucket_id = 'invite-audio' and (storage.foldername(name))[1] = (select auth.uid())::text and not (select public.is_blocked()));
+  drop policy if exists "invite audio: hosts and admins see files" on storage.objects;
+  create policy "invite audio: hosts and admins see files" on storage.objects for select to authenticated
+    using (bucket_id = 'invite-audio' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.is_admin())));
+  drop policy if exists "invite audio: hosts and admins remove files" on storage.objects;
+  create policy "invite audio: hosts and admins remove files" on storage.objects for delete to authenticated
+    using (bucket_id = 'invite-audio' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.is_admin())));
+end;
+$$;
+
 -- Who may call these.
 revoke all on function public.wall_problem(text) from public, anon, authenticated;
 revoke all on function public.wall_line(jsonb, int) from public, anon, authenticated;
