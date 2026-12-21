@@ -18,6 +18,7 @@ import { cleanDetails, cleanEvents, eventWhen, formatDate, formatTime, kindOf, m
 import { cleanExp, cleanName, guestFrom, isClub } from "@/lib/club";
 import { clubFontVars } from "@/app/club-fonts";
 import { siteOrigin } from "@/lib/studio";
+import { sharePreview, shareVersion } from "@/lib/share";
 // The Midnight Club's code and styles load only for its own invitations (see ClubEntry).
 import ClubEntry from "@/components/club/ClubEntry";
 
@@ -43,7 +44,23 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const inv = await load(params.slug);
   if (!inv) return { title: "Invitation" };
   const title = `${inv.n1}${inv.n2 ? ` & ${inv.n2}` : ""} · Invitation`;
-  if (!isClub(inv.design)) return { title, robots: { index: false, follow: false } };
+  if (!isClub(inv.design)) {
+    // A card's link shows the card itself in chat apps (lib/og/cardshare.tsx), with the names, when and
+    // where as its title and text. The picture's address changes with what it draws (lib/share.ts).
+    const origin = siteOrigin();
+    const picture = `${origin}/i/${inv.slug}/poster?v=${shareVersion(inv)}`;
+    const p = sharePreview(inv);
+    return {
+      title,
+      description: p.description,
+      robots: { index: false, follow: false },
+      openGraph: {
+        type: "website", url: `${origin}/i/${inv.slug}`, title: p.title, description: p.description,
+        images: [{ url: picture, width: 1200, height: 630, type: "image/jpeg", alt: `${p.title}: the invitation card` }],
+      },
+      twitter: { card: "summary_large_image", title: p.title, description: p.description, images: [picture] },
+    };
+  }
   // A Midnight Club link shows its poster in chat apps. The address changes with what the poster draws,
   // so an app that keeps the old picture gets the new one after an edit.
   const exp = cleanExp(inv.experience);

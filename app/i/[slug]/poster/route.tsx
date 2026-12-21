@@ -3,6 +3,8 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import { serverClient } from "@/lib/supabase/server";
 import { cleanExp, guestFrom, isClub } from "@/lib/club";
+import { cardSharePicture } from "@/lib/og/cardshare";
+import type { ShareInvite } from "@/lib/share";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +30,9 @@ function latin(s: string, max: number): string {
 const notFound = () => new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
 
 /**
- * The picture a chat app shows with a Midnight Club link (1200 by 630): the club's name, the party's
- * title, when and where, under a row of marquee bulbs, in the host's own colours. Published invitations
+ * The picture a chat app shows with an invitation's link (1200 by 630). For a Midnight Club link: the club's
+ * name, the party's title, when and where, under a row of marquee bulbs, in the host's own colours. For a
+ * card: the card itself beside the names, when and where (lib/og/cardshare.tsx). Published invitations
  * only, through the same database function as the guest page; anything else is not found.
  */
 export async function GET(_req: Request, { params }: { params: { slug: string } }) {
@@ -37,7 +40,15 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
   const { data, error } = await serverClient().rpc("get_public_invite", { p_slug: params.slug });
   if (error) console.error("poster: get_public_invite failed", error.code, error.message);
   const inv = data as null | ({ design: string; experience?: unknown } & Parameters<typeof guestFrom>[0]);
-  if (!inv || !isClub(inv.design)) return notFound();
+  if (!inv) return notFound();
+  if (!isClub(inv.design)) {
+    try {
+      return await cardSharePicture(inv as unknown as ShareInvite);
+    } catch (e) {
+      console.error("share picture: not drawn", params.slug, e instanceof Error ? e.message : e);
+      return new Response("Not drawn", { status: 500, headers: { "cache-control": "no-store" } });
+    }
+  }
 
   const exp = cleanExp(inv.experience);
   const g = guestFrom(inv);
