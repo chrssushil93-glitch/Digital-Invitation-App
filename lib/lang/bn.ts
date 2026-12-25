@@ -1,3 +1,4 @@
+import { CLOCK } from "./clock";
 import type { Pack } from "./pack";
 
 /** Bengali (বাংলা). Whole hours take টা (সন্ধ্যা 7টা); afternoon splits into দুপুর and বিকেল as Bengali speakers split it. */
@@ -18,10 +19,7 @@ const bn: Pack = {
     birthday: "জন্মদিন", anniversary: "বিবাহবার্ষিকী", party: "পার্টি", baby: "সাধ", home: "গৃহপ্রবেশ", newyear: "নতুন বছর",
     puja: "পূজা", diwali: "দীপাবলি", holi: "দোল", ganesh: "গণেশ চতুর্থী", navratri: "নবরাত্রি", eid: "ঈদ", christmas: "বড়দিন",
   },
-  events: {
-    engagement: "বাগদান", mehendi: "মেহেন্দি", haldi: "গায়ে হলুদ", sangeet: "সংগীত সন্ধ্যা", wedding: "বিবাহ অনুষ্ঠান",
-    reception: "প্রীতিভোজ", puja: "পূজা", dinner: "নৈশভোজ", party: "পার্টি", other: "অন্যান্য",
-  },
+  events: CLOCK.bn.events,
   phrases: {
     "weds": "ও",
     "You are invited to": "সাদর আমন্ত্রণ",
@@ -48,10 +46,7 @@ const bn: Pack = {
     "Dinner and dancing to follow": "তারপর নৈশভোজ ও গানবাজনা",
     "Kindly reply by": "অনুগ্রহ করে জানাবেন",
   },
-  time: {
-    clock: "period", periods: [[4, "সকাল"], [12, "দুপুর"], [15, "বিকেল"], [18, "সন্ধ্যা"], [20, "রাত"]], dropZero: true, whole: "টা",
-    from: "{t} থেকে", range: "{a} থেকে {b} পর্যন্ত",
-  },
+  time: CLOCK.bn.time,
   samples: {
     wedding: { n1: "ঐন্দ্রিলা", n2: "অরিজিৎ", time_text: "সন্ধ্যা 7:30 থেকে", venue: "শোভাবাজার রাজবাড়ি, কলকাতা", msg: "উভয় পরিবারের আশীর্বাদে, এই শুভ অনুষ্ঠানে আপনাকে সাদর আমন্ত্রণ জানাই।" },
     birthday: { n1: "আরভ", n2: "", time_text: "বিকেল 5টা থেকে", venue: "সানশাইন ব্যাঙ্কোয়েটস, সল্টলেক", msg: "আরভ পাঁচে পা দিচ্ছে! কেক, খেলা আর অফুরন্ত মজার জন্য অবশ্যই আসবেন।" },

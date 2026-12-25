@@ -1,3 +1,4 @@
+import { CLOCK } from "./clock";
 import type { Pack } from "./pack";
 
 const NBSP = "\u00a0";
@@ -26,10 +27,7 @@ export const es: Pack = {
     newyear: "la fiesta de Año Nuevo", puja: "la puja", diwali: "el Diwali", holi: "el Holi", ganesh: "el Ganesh Chaturthi",
     navratri: "el Navratri", eid: "el Eid", christmas: "la Navidad",
   },
-  events: {
-    engagement: "Compromiso", mehendi: "Mehndi", haldi: "Haldi", sangeet: "Sangeet", wedding: "Ceremonia de boda",
-    reception: "Recepción", puja: "Puja", dinner: "Cena", party: "Fiesta", other: "Otro",
-  },
+  events: CLOCK.es.events,
   phrases: {
     "weds": "y",
     "You are invited to": "Te invitamos a",
@@ -56,7 +54,7 @@ export const es: Pack = {
     "Dinner and dancing to follow": "A continuación, cena y baile",
     "Kindly reply by": "Se ruega confirmación",
   },
-  time: { clock: "24h", article: ["la", "las"], from: "a partir de {t} h", range: "de {a} a {b} h" },
+  time: CLOCK.es.time,
   samples: {
     wedding: { n1: "Lucía", n2: "Pablo", time_text: "a partir de las 19:30 h", venue: "Finca La Alameda, Sevilla", msg: "Con la bendición de nuestras familias, te invitamos a celebrar con nosotros." },
     birthday: { n1: "Mateo", n2: "", time_text: "a partir de las 17:00 h", venue: "Salón Arcoíris, Valencia", msg: "¡Mateo cumple 5 años! Ven a disfrutar de la tarta, los juegos y mucha diversión." },
@@ -93,7 +91,7 @@ export const esMX: Pack = {
     "Let's party!": "¡A festejar!", "Add a heading": "Agrega un título", "Add a line of text": "Agrega una línea de texto",
     "Save the date": "Aparta la fecha", "Kindly reply by": "Favor de confirmar",
   },
-  time: { clock: "ampm", ampm: [`a.${NBSP}m.`, `p.${NBSP}m.`], article: ["la", "las"], from: "a partir de {t}", range: "de {a} a {b}" },
+  time: CLOCK["es-MX"].time,
   samples: {
     wedding: { n1: "Valeria", n2: "Diego", time_text: `a partir de las 7:30 p.${NBSP}m.`, venue: "Hacienda San Gabriel, Puebla", msg: "Con la bendición de nuestras familias, te esperamos para celebrar juntos." },
     birthday: { n1: "Santiago", n2: "", time_text: `a partir de las 5:00 p.${NBSP}m.`, venue: "Salón de fiestas Arcoíris, Guadalajara", msg: "¡Santiago cumple 5 años! Ven a disfrutar del pastel, la piñata y mucha diversión." },

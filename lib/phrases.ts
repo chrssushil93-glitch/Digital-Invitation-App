@@ -62,7 +62,7 @@ export function phraseTable(): PhraseSection[] {
       })),
     },
     {
-      id: "events", title: "Functions in a programme", where: "English, Hindi and Marathi in EVENT_KINDS (lib/details.ts); the others under events in their pack.",
+      id: "events", title: "Functions in a programme", where: "English, Hindi and Marathi in EVENT_KINDS (lib/details.ts); the others in lib/lang/clock.ts.",
       rows: EVENT_KINDS.map((k) => ({ key: k.id, label: k.id, values: each((l) => kindName(k.id, l)) })),
     },
     {
@@ -70,7 +70,7 @@ export function phraseTable(): PhraseSection[] {
       rows: lines.map(([en, list], i) => ({ key: en, label: String(i + 1), values: each((l) => [...new Set(list.map((t) => tr(t, l)))].join(" / ")) })),
     },
     {
-      id: "time", title: "Dates and times", where: "formatDate and formatTime in lib/details.ts; the words around a time under time in each pack.",
+      id: "time", title: "Dates and times", where: "formatDate and formatTime in lib/details.ts; the newer languages' words around a time in lib/lang/clock.ts.",
       rows: [
         { key: "date", label: "a date", values: each((l) => formatDate("2027-02-06", l)) },
         { key: "short", label: "a short date", values: each((l) => formatShortDate("2027-02-06", l)) },

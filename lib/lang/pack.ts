@@ -28,10 +28,11 @@ export type Pack = {
   occ: Record<string, string>;
   /** Occasion names with the article or preposition a card line puts before them, for "{occ+}" (la boda, zur Hochzeit). */
   occArt?: Record<string, string>;
-  /** Function names by function kind (EVENT_KINDS). */
+  /** Function names by function kind (EVENT_KINDS); kept in lib/lang/clock.ts with the time words. */
   events: Record<string, string>;
   /** The templates' and the card editor's own lines, keyed by their English text. */
   phrases: Record<string, string>;
+  /** How the language writes a time; kept in lib/lang/clock.ts. */
   time: TimeWords;
   /** Sample details by occasion (SAMPLE_OCCASIONS), for previews. */
   samples: Record<string, Sample>;

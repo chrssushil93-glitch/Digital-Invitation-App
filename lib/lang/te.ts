@@ -1,3 +1,4 @@
+import { CLOCK } from "./clock";
 import type { Pack } from "./pack";
 
 /** Telugu (తెలుగు). Times leave out గంటల, so one o'clock reads as well as seven. */
@@ -18,10 +19,7 @@ const te: Pack = {
     birthday: "పుట్టినరోజు", anniversary: "వార్షికోత్సవం", party: "పార్టీ", baby: "సీమంతం", home: "గృహప్రవేశం", newyear: "నూతన సంవత్సరం",
     puja: "పూజ", diwali: "దీపావళి", holi: "హోలీ", ganesh: "వినాయక చవితి", navratri: "నవరాత్రి", eid: "ఈద్", christmas: "క్రిస్మస్",
   },
-  events: {
-    engagement: "నిశ్చితార్థం", mehendi: "మెహందీ", haldi: "పసుపు వేడుక", sangeet: "సంగీత్", wedding: "వివాహ ముహూర్తం",
-    reception: "స్వాగత విందు", puja: "పూజ", dinner: "విందు భోజనం", party: "పార్టీ", other: "ఇతర",
-  },
+  events: CLOCK.te.events,
   phrases: {
     "weds": "మరియు",
     "You are invited to": "సాదర ఆహ్వానం",
@@ -48,10 +46,7 @@ const te: Pack = {
     "Dinner and dancing to follow": "తదుపరి విందు, సంగీతం",
     "Kindly reply by": "దయచేసి తెలియజేయండి",
   },
-  time: {
-    clock: "period", periods: [[4, "ఉదయం"], [12, "మధ్యాహ్నం"], [16, "సాయంత్రం"], [20, "రాత్రి"]], dropZero: true,
-    from: "{t} నుండి", range: "{a} నుండి {b} వరకు",
-  },
+  time: CLOCK.te.time,
   samples: {
     wedding: { n1: "శ్రావ్య", n2: "కార్తీక్", time_text: "సాయంత్రం 7:30 నుండి", venue: "ఫలక్‌నుమా ప్యాలెస్, హైదరాబాద్", msg: "ఇరు కుటుంబాల ఆశీస్సులతో, ఈ శుభ సందర్భానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము." },
     birthday: { n1: "ఆరవ్", n2: "", time_text: "సాయంత్రం 5 నుండి", venue: "సన్‌షైన్ బాంక్వెట్స్, విజయవాడ", msg: "ఆరవ్‌కు 5 ఏళ్ళు! కేక్, ఆటలు, బోలెడంత సరదా కోసం తప్పక రండి." },

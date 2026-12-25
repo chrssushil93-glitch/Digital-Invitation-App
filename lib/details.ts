@@ -1,5 +1,7 @@
 import { langInfo, type Lang } from "./langs";
-import { packOf, type TimeWords } from "./lang";
+// only the small table of time words and function names, not the packs (tests/checks/08-weight.cjs)
+import { clockOf } from "./lang/clock";
+import type { TimeWords } from "./lang/pack";
 
 /**
  * An invitation's structured details (invites.details) and its functions (invite_events): what the
@@ -75,7 +77,7 @@ export function kindName(id: string, lang: Lang): string {
   const k = kindOf(id);
   if (!k) return "";
   if (lang === "en" || lang === "hi" || lang === "mr") return k[lang];
-  return packOf(lang)?.events[id] ?? k.en;
+  return clockOf(lang)?.events[id] ?? k.en;
 }
 
 // ---------------------------------------------------------------- checking
@@ -245,8 +247,8 @@ function packClock(h: number, m: number, t: TimeWords): string {
 export function formatClock(hhmm: string, lang: Lang): string {
   if (!isTime(hhmm)) return "";
   const [h, m] = hhmm.split(":").map(Number);
-  const p = packOf(lang);
-  if (p) return packClock(h, m, p.time);
+  const c = clockOf(lang);
+  if (c) return packClock(h, m, c.time);
   const h12 = h % 12 || 12;
   if (lang === "en") return `${h12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
   return `${period(h, lang === "mr" ? "mr" : "hi")} ${h12}${m ? `:${String(m).padStart(2, "0")}` : ""}`;
@@ -256,13 +258,13 @@ export function formatClock(hhmm: string, lang: Lang): string {
 export function formatTime(start: string, lang: Lang, end = ""): string {
   if (!isTime(start)) return "";
   const a = formatClock(start, lang);
-  const p = packOf(lang);
+  const c = clockOf(lang);
   if (isTime(end)) {
     const b = formatClock(end, lang);
-    if (p) return p.time.range.replace("{a}", a).replace("{b}", b);
+    if (c) return c.time.range.replace("{a}", a).replace("{b}", b);
     return lang === "en" ? `${a} to ${b}` : lang === "hi" ? `${a} से ${b} बजे तक` : `${a} ते ${b} पर्यंत`;
   }
-  if (p) return p.time.from.replace("{t}", a);
+  if (c) return c.time.from.replace("{t}", a);
   return lang === "en" ? `${a} onwards` : lang === "hi" ? `${a} बजे से` : `${a} पासून`;
 }
 

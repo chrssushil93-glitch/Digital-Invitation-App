@@ -1,3 +1,4 @@
+import { CLOCK } from "./clock";
 import type { Pack } from "./pack";
 
 /** Gujarati (ગુજરાતી). */
@@ -18,10 +19,7 @@ const gu: Pack = {
     birthday: "જન્મદિવસ", anniversary: "વર્ષગાંઠ", party: "પાર્ટી", baby: "સીમંત", home: "ગૃહપ્રવેશ", newyear: "નવું વર્ષ",
     puja: "પૂજા", diwali: "દિવાળી", holi: "હોળી", ganesh: "ગણેશ ચતુર્થી", navratri: "નવરાત્રિ", eid: "ઈદ", christmas: "નાતાલ",
   },
-  events: {
-    engagement: "સગાઈ", mehendi: "મહેંદી", haldi: "પીઠી", sangeet: "સંગીત સંધ્યા", wedding: "લગ્નવિધિ",
-    reception: "સ્વાગત સમારંભ", puja: "પૂજા", dinner: "ભોજન સમારંભ", party: "પાર્ટી", other: "અન્ય",
-  },
+  events: CLOCK.gu.events,
   phrases: {
     "weds": "સંગ",
     "You are invited to": "ભાવભર્યું આમંત્રણ",
@@ -48,10 +46,7 @@ const gu: Pack = {
     "Dinner and dancing to follow": "ત્યારબાદ ભોજન અને સંગીત",
     "Kindly reply by": "કૃપા કરીને જણાવશો",
   },
-  time: {
-    clock: "period", periods: [[4, "સવારે"], [12, "બપોરે"], [16, "સાંજે"], [20, "રાત્રે"]], dropZero: true,
-    from: "{t} વાગ્યાથી", range: "{a} થી {b} વાગ્યા સુધી",
-  },
+  time: CLOCK.gu.time,
   samples: {
     wedding: { n1: "ધ્રુવી", n2: "પાર્થ", time_text: "સાંજે 7:30 વાગ્યાથી", venue: "લક્ષ્મી વિલાસ પૅલેસ, વડોદરા", msg: "પરિવારજનોના આશીર્વાદથી, આ શુભ પ્રસંગે આપને ભાવભર્યું આમંત્રણ છે." },
     birthday: { n1: "આરવ", n2: "", time_text: "સાંજે 5 વાગ્યાથી", venue: "સનશાઇન બૅન્ક્વેટ્સ, સુરત", msg: "આરવ 5 વર્ષનો થાય છે! કેક, રમતો અને ખૂબ મજા માટે જરૂર આવજો." },

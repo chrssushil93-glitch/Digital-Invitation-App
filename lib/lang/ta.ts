@@ -1,3 +1,4 @@
+import { CLOCK } from "./clock";
 import type { Pack } from "./pack";
 
 /** Tamil (தமிழ்). Sample messages stay short: Tamil words run long, and the original designs give the message little room. */
@@ -18,10 +19,7 @@ const ta: Pack = {
     birthday: "பிறந்தநாள்", anniversary: "திருமண நாள்", party: "விருந்து", baby: "வளைகாப்பு", home: "புதுமனை புகுவிழா", newyear: "புத்தாண்டு",
     puja: "பூஜை", diwali: "தீபாவளி", holi: "ஹோலி", ganesh: "விநாயகர் சதுர்த்தி", navratri: "நவராத்திரி", eid: "ஈத்", christmas: "கிறிஸ்துமஸ்",
   },
-  events: {
-    engagement: "நிச்சயதார்த்தம்", mehendi: "மெஹந்தி", haldi: "நலங்கு", sangeet: "சங்கீத்", wedding: "முகூர்த்தம்",
-    reception: "வரவேற்பு", puja: "பூஜை", dinner: "இரவு விருந்து", party: "விருந்து", other: "மற்றவை",
-  },
+  events: CLOCK.ta.events,
   phrases: {
     "weds": "மற்றும்",
     "You are invited to": "அன்புடன் அழைக்கிறோம்",
@@ -48,10 +46,7 @@ const ta: Pack = {
     "Dinner and dancing to follow": "அதைத் தொடர்ந்து விருந்தும் இசையும்",
     "Kindly reply by": "தயவுசெய்து பதில் அனுப்பவும்",
   },
-  time: {
-    clock: "period", periods: [[4, "காலை"], [12, "மதியம்"], [16, "மாலை"], [20, "இரவு"]], dropZero: true,
-    from: "{t} மணி முதல்", range: "{a} முதல் {b} மணி வரை",
-  },
+  time: CLOCK.ta.time,
   samples: {
     wedding: { n1: "மீனாட்சி", n2: "கார்த்திக்", time_text: "மாலை 7:30 மணி முதல்", venue: "ஸ்ரீ கிருஷ்ணா மஹால், மதுரை", msg: "இரு குடும்பத்தாரின் ஆசியுடன் அன்புடன் அழைக்கிறோம்." },
     birthday: { n1: "ஆதவ்", n2: "", time_text: "மாலை 5 மணி முதல்", venue: "சன்ஷைன் பேங்க்வெட்ஸ், கோவை", msg: "ஆதவ்வுக்கு 5 வயது! கேக், விளையாட்டு, கொண்டாட்டத்துக்கு வாருங்கள்!" },

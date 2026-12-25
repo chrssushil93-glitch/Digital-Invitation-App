@@ -1,3 +1,4 @@
+import { CLOCK } from "./clock";
 import type { Pack } from "./pack";
 
 /** Kannada (ಕನ್ನಡ). */
@@ -18,10 +19,7 @@ const kn: Pack = {
     birthday: "ಹುಟ್ಟುಹಬ್ಬ", anniversary: "ವಾರ್ಷಿಕೋತ್ಸವ", party: "ಪಾರ್ಟಿ", baby: "ಸೀಮಂತ", home: "ಗೃಹಪ್ರವೇಶ", newyear: "ಹೊಸ ವರ್ಷ",
     puja: "ಪೂಜೆ", diwali: "ದೀಪಾವಳಿ", holi: "ಹೋಳಿ", ganesh: "ಗಣೇಶ ಚತುರ್ಥಿ", navratri: "ನವರಾತ್ರಿ", eid: "ಈದ್", christmas: "ಕ್ರಿಸ್ಮಸ್",
   },
-  events: {
-    engagement: "ನಿಶ್ಚಿತಾರ್ಥ", mehendi: "ಮದರಂಗಿ", haldi: "ಅರಿಶಿನ ಶಾಸ್ತ್ರ", sangeet: "ಸಂಗೀತ ಸಂಜೆ", wedding: "ಧಾರಾ ಮುಹೂರ್ತ",
-    reception: "ಆರತಕ್ಷತೆ", puja: "ಪೂಜೆ", dinner: "ಔತಣಕೂಟ", party: "ಪಾರ್ಟಿ", other: "ಇತರೆ",
-  },
+  events: CLOCK.kn.events,
   phrases: {
     "weds": "ಹಾಗೂ",
     "You are invited to": "ಆತ್ಮೀಯ ಆಹ್ವಾನ",
@@ -48,10 +46,7 @@ const kn: Pack = {
     "Dinner and dancing to follow": "ನಂತರ ಔತಣ ಮತ್ತು ಸಂಗೀತ",
     "Kindly reply by": "ದಯವಿಟ್ಟು ತಿಳಿಸಿ",
   },
-  time: {
-    clock: "period", periods: [[4, "ಬೆಳಿಗ್ಗೆ"], [12, "ಮಧ್ಯಾಹ್ನ"], [16, "ಸಂಜೆ"], [20, "ರಾತ್ರಿ"]], dropZero: true,
-    from: "{t} ರಿಂದ", range: "{a} ರಿಂದ {b} ರವರೆಗೆ",
-  },
+  time: CLOCK.kn.time,
   samples: {
     wedding: { n1: "ಅನನ್ಯಾ", n2: "ಸುಹಾಸ್", time_text: "ಸಂಜೆ 7:30 ರಿಂದ", venue: "ಅರಮನೆ ಮೈದಾನ, ಬೆಂಗಳೂರು", msg: "ಕುಟುಂಬದವರ ಆಶೀರ್ವಾದದೊಂದಿಗೆ, ಈ ಶುಭ ಸಮಾರಂಭಕ್ಕೆ ತಮ್ಮನ್ನು ಆತ್ಮೀಯವಾಗಿ ಆಹ್ವಾನಿಸುತ್ತೇವೆ." },
     birthday: { n1: "ಆರವ್", n2: "", time_text: "ಸಂಜೆ 5 ರಿಂದ", venue: "ಸನ್‌ಶೈನ್ ಬ್ಯಾಂಕ್ವೆಟ್ಸ್, ಮೈಸೂರು", msg: "ಆರವ್‌ಗೆ 5 ವರ್ಷ! ಕೇಕ್, ಆಟ ಮತ್ತು ಸಂಭ್ರಮಕ್ಕೆ ಖಂಡಿತ ಬನ್ನಿ." },

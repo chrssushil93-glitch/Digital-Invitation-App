@@ -1,3 +1,4 @@
+import { CLOCK } from "./clock";
 import type { Pack } from "./pack";
 
 /** German: Sie on the guest page and in the cards' own lines, 24-hour times ("ab 19 Uhr"). */
@@ -24,10 +25,7 @@ const de: Pack = {
     newyear: "zur Silvesterfeier", puja: "zur Puja", diwali: "zu Diwali", holi: "zu Holi", ganesh: "zu Ganesh Chaturthi",
     navratri: "zu Navratri", eid: "zum Eid-Fest", christmas: "zu Weihnachten",
   },
-  events: {
-    engagement: "Verlobung", mehendi: "Mehndi", haldi: "Haldi", sangeet: "Sangeet", wedding: "Trauung",
-    reception: "Empfang", puja: "Puja", dinner: "Abendessen", party: "Party", other: "Sonstiges",
-  },
+  events: CLOCK.de.events,
   phrases: {
     "weds": "und",
     "You are invited to": "Herzliche Einladung",
@@ -54,7 +52,7 @@ const de: Pack = {
     "Dinner and dancing to follow": "Anschließend Abendessen und Tanz",
     "Kindly reply by": "Um Antwort wird gebeten",
   },
-  time: { clock: "24h", dropZero: true, from: "ab {t} Uhr", range: "{a} bis {b} Uhr" },
+  time: CLOCK.de.time,
   samples: {
     wedding: { n1: "Anna", n2: "Lukas", time_text: "ab 19:30 Uhr", venue: "Schloss Heidelberg", msg: "Mit dem Segen unserer Familien laden wir Sie ein, mit uns zu feiern." },
     birthday: { n1: "Paul", n2: "", time_text: "ab 15 Uhr", venue: "Spielscheune Sonnenschein, Köln", msg: "Paul wird 5! Kommt vorbei – mit Kuchen, Spielen und jeder Menge Spaß." },

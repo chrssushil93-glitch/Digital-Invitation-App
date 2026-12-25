@@ -1,3 +1,4 @@
+import { CLOCK } from "./clock";
 import type { Pack } from "./pack";
 
 /** Punjabi in Gurmukhi (ਪੰਜਾਬੀ). */
@@ -18,10 +19,7 @@ const pa: Pack = {
     birthday: "ਜਨਮਦਿਨ", anniversary: "ਵਰ੍ਹੇਗੰਢ", party: "ਪਾਰਟੀ", baby: "ਗੋਦ ਭਰਾਈ", home: "ਗ੍ਰਹਿ ਪ੍ਰਵੇਸ਼", newyear: "ਨਵਾਂ ਸਾਲ",
     puja: "ਪੂਜਾ", diwali: "ਦੀਵਾਲੀ", holi: "ਹੋਲੀ", ganesh: "ਗਣੇਸ਼ ਚਤੁਰਥੀ", navratri: "ਨਵਰਾਤਰੇ", eid: "ਈਦ", christmas: "ਕ੍ਰਿਸਮਸ",
   },
-  events: {
-    engagement: "ਮੰਗਣੀ", mehendi: "ਮਹਿੰਦੀ", haldi: "ਵਟਣਾ", sangeet: "ਸੰਗੀਤ", wedding: "ਵਿਆਹ ਦੀ ਰਸਮ",
-    reception: "ਸਵਾਗਤ ਸਮਾਰੋਹ", puja: "ਪੂਜਾ", dinner: "ਪ੍ਰੀਤੀ ਭੋਜ", party: "ਪਾਰਟੀ", other: "ਹੋਰ",
-  },
+  events: CLOCK.pa.events,
   phrases: {
     "weds": "ਸੰਗ",
     "You are invited to": "ਸਾਦਰ ਸੱਦਾ",
@@ -48,10 +46,7 @@ const pa: Pack = {
     "Dinner and dancing to follow": "ਉਸ ਤੋਂ ਬਾਅਦ ਖਾਣਾ ਅਤੇ ਭੰਗੜਾ",
     "Kindly reply by": "ਕਿਰਪਾ ਕਰਕੇ ਦੱਸਣਾ",
   },
-  time: {
-    clock: "period", periods: [[4, "ਸਵੇਰੇ"], [12, "ਦੁਪਹਿਰ"], [16, "ਸ਼ਾਮ"], [20, "ਰਾਤ"]], dropZero: true,
-    from: "{t} ਵਜੇ ਤੋਂ", range: "{a} ਤੋਂ {b} ਵਜੇ ਤੱਕ",
-  },
+  time: CLOCK.pa.time,
   samples: {
     wedding: { n1: "ਸਿਮਰਨ", n2: "ਜਸਕਰਨ", time_text: "ਸ਼ਾਮ 7:30 ਵਜੇ ਤੋਂ", venue: "ਗ੍ਰੀਨ ਵੈਲੀ ਰਿਜ਼ੋਰਟ, ਲੁਧਿਆਣਾ", msg: "ਪਰਿਵਾਰਾਂ ਦੇ ਅਸ਼ੀਰਵਾਦ ਨਾਲ, ਤੁਹਾਨੂੰ ਇਸ ਸ਼ੁਭ ਮੌਕੇ ’ਤੇ ਸਾਦਰ ਸੱਦਾ ਦਿੰਦੇ ਹਾਂ।" },
     birthday: { n1: "ਆਰਵ", n2: "", time_text: "ਸ਼ਾਮ 5 ਵਜੇ ਤੋਂ", venue: "ਸਨਸ਼ਾਈਨ ਬੈਂਕੁਇਟਸ, ਜਲੰਧਰ", msg: "ਆਰਵ 5 ਸਾਲ ਦਾ ਹੋ ਰਿਹਾ ਹੈ! ਕੇਕ, ਖੇਡਾਂ ਅਤੇ ਖ਼ੂਬ ਮਸਤੀ ਲਈ ਜ਼ਰੂਰ ਆਓ।" },

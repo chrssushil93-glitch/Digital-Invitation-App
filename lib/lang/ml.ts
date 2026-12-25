@@ -1,3 +1,4 @@
+import { CLOCK } from "./clock";
 import type { Pack } from "./pack";
 
 /** Malayalam (മലയാളം). Sample messages stay short: Malayalam words run long, and the original designs give the message little room. */
@@ -18,10 +19,7 @@ const ml: Pack = {
     birthday: "പിറന്നാൾ", anniversary: "വിവാഹ വാർഷികം", party: "പാർട്ടി", baby: "സീമന്തം", home: "ഗൃഹപ്രവേശം", newyear: "പുതുവത്സരം",
     puja: "പൂജ", diwali: "ദീപാവലി", holi: "ഹോളി", ganesh: "വിനായക ചതുർഥി", navratri: "നവരാത്രി", eid: "പെരുന്നാൾ", christmas: "ക്രിസ്മസ്",
   },
-  events: {
-    engagement: "വിവാഹ നിശ്ചയം", mehendi: "മൈലാഞ്ചി", haldi: "ഹൽദി", sangeet: "സംഗീത്", wedding: "വിവാഹച്ചടങ്ങ്",
-    reception: "വിവാഹ സൽക്കാരം", puja: "പൂജ", dinner: "അത്താഴവിരുന്ന്", party: "പാർട്ടി", other: "മറ്റുള്ളവ",
-  },
+  events: CLOCK.ml.events,
   phrases: {
     "weds": "ഒപ്പം",
     "You are invited to": "സ്നേഹപൂർവം ക്ഷണിക്കുന്നു",
@@ -48,10 +46,7 @@ const ml: Pack = {
     "Dinner and dancing to follow": "തുടർന്ന് വിരുന്നും സംഗീതവും",
     "Kindly reply by": "ദയവായി അറിയിക്കുക",
   },
-  time: {
-    clock: "period", periods: [[4, "രാവിലെ"], [12, "ഉച്ചയ്ക്ക്"], [16, "വൈകിട്ട്"], [20, "രാത്രി"]], dropZero: true,
-    from: "{t} മുതൽ", range: "{a} മുതൽ {b} വരെ",
-  },
+  time: CLOCK.ml.time,
   samples: {
     wedding: { n1: "അനുപമ", n2: "അർജുൻ", time_text: "വൈകിട്ട് 7:30 മുതൽ", venue: "ബോൾഗാട്ടി പാലസ്, കൊച്ചി", msg: "ഇരു കുടുംബങ്ങളുടെയും അനുഗ്രഹത്തോടെ സ്നേഹപൂർവം ക്ഷണിക്കുന്നു." },
     birthday: { n1: "ആരവ്", n2: "", time_text: "വൈകിട്ട് 5 മുതൽ", venue: "സൺഷൈൻ ബാങ്ക്വറ്റ്സ്, തൃശൂർ", msg: "ആരവിന് 5 വയസ്സ്! കേക്കും കളികളുമായി ആഘോഷിക്കാൻ വരൂ!" },
