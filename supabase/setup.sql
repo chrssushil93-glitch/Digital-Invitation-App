@@ -14,7 +14,7 @@ create table if not exists public.invites (
   n1 text not null check (char_length(n1) between 1 and 80),
   n2 text not null default '' check (char_length(n2) <= 80),
   occ text not null default 'wedding',
-  lang text not null default 'en' check (lang in ('en','hi','mr')),
+  lang text not null default 'en',
   date_text text not null default '' check (char_length(date_text) <= 60),
   time_text text not null default '' check (char_length(time_text) <= 40),
   venue text not null default '' check (char_length(venue) <= 160),
@@ -22,6 +22,11 @@ create table if not exists public.invites (
   design text not null,
   created_at timestamptz not null default now()
 );
+
+-- The invitation's language: one of the thirteen in lib/langs.ts (also supabase/migrations/2026-12-21-languages.sql).
+alter table public.invites drop constraint if exists invites_lang_check;
+alter table public.invites add constraint invites_lang_check
+  check (lang in ('en','hi','mr','gu','ta','kn','te','ml','bn','pa','es','es-MX','de'));
 
 -- Payment state. A new invitation is a draft; it goes live (guests can open it)
 -- only after the host pays. Invitations made before payments existed stay live.
