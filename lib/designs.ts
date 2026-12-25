@@ -176,6 +176,9 @@ const SAMPLES_MR: Record<string, Sample> = {
   christmas: { n1: "डिसूझा कुटुंब", n2: "", time_text: "सायंकाळी 7 पासून", venue: "आमचे घर, वांद्रे, मुंबई", msg: "कॅरोल्स, केक आणि भरपूर आनंद. ख्रिसमस ईव्हच्या जेवणाला नक्की या." },
 };
 
+/** The occasions with their own sample details (the rest borrow their category's). */
+export const SAMPLE_OCCASIONS = Object.keys(SAMPLES);
+
 export function sampleFor(occ: string, lang: Lang = "en"): Sample {
   const set = lang === "hi" ? SAMPLES_HI : lang === "mr" ? SAMPLES_MR : SAMPLES;
   return set[occ] ?? set[categoryOf(occ)] ?? set.wedding;
