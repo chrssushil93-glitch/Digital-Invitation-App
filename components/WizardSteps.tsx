@@ -14,6 +14,7 @@ import { useWizard } from "@/components/Wizard";
 import { STEPS, type StepId } from "@/lib/steps";
 import { G } from "@/lib/i18n";
 import { occasionIcon } from "@/lib/icons";
+import { LANGS as ALL_LANGS } from "@/lib/langs";
 import { categories, categoryOf, catLabel, cats, sampleDates, sampleFor, type CategoryId, type Design, type Lang } from "@/lib/designs";
 import {
   LIMITS, cleanEvents, formatDate, formatShortDate, formatTime, isMapUrl, isPhone, type Details, type EventItem,
@@ -54,7 +55,7 @@ export function OccasionStep({ occ, lang }: { occ: string; lang: Lang }) {
                   <span className="occico"><Icon name={occasionIcon(o.id)} /></span>
                   <span className="occtext">
                     <span className="occname">{o.en}</span>
-                    {ed.lang !== "en" && <span className="occlocal" lang={ed.lang}>{o[ed.lang]}</span>}
+                    {ed.lang !== "en" && <span className="occlocal" lang={ed.lang}>{catLabel(o.id, ed.lang)}</span>}
                   </span>
                   <Check className="occtick" aria-hidden="true" />
                 </label>
@@ -410,7 +411,10 @@ function useSnapshot(formId: string): Snapshot {
   return snap;
 }
 
-const LANG_NAME: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", mr: "मराठी (Marathi)" };
+const LANG_NAME: Record<Lang, string> = {
+  ...(Object.fromEntries(ALL_LANGS.map((l) => [l.id, l.script === "latn" ? l.own : `${l.own} (${l.name})`])) as Record<Lang, string>),
+  en: "English", hi: "हिन्दी (Hindi)", mr: "मराठी (Marathi)",
+};
 
 /**
  * The invitation as a guest first meets it (the door, then the card and its entrances), a list of what it

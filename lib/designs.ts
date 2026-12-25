@@ -12,7 +12,10 @@ export type Scene = "portico" | "garden" | "haldi" | "tropic";
  * x an interactive experience instead of a card ("club": The Midnight Club, lib/club.ts).
  */
 export type Design = { n: string; c: string; p: number; a: string; b: string; m: Motif; s?: Scene; doc?: Doc; x?: "club" };
-export type Lang = "en" | "hi" | "mr";
+import { LANGS, type Lang } from "./langs";
+import { packOf } from "./lang";
+
+export type { Lang };
 
 export type CategoryId = "wedding" | "birthday" | "anniversary" | "party" | "festival";
 export type Category = { id: CategoryId; name: string; title: string; blurb: string; a: string; b: string; m: Motif };
@@ -109,7 +112,21 @@ export const designs: Design[] = [...TEMPLATE_DESIGNS, ...ORIGINAL];
 
 export function catLabel(id: string, lang: Lang = "en"): string {
   const c = cats.find((x) => x.id === id);
-  return c ? c[lang] : "";
+  if (!c) return "";
+  if (lang === "en" || lang === "hi" || lang === "mr") return c[lang];
+  return packOf(lang)?.occ[id] ?? c.en;
+}
+
+/** An occasion's name as a card line puts it before the names: with its article in Spanish and German (la boda, zur Hochzeit), plain elsewhere. */
+export function occArticle(id: string, lang: Lang = "en"): string {
+  return packOf(lang)?.occArt?.[id] ?? catLabel(id, lang);
+}
+
+/** A card line naming the occasion: "{occ}" takes the plain name, "{occ+}" the name with its article (capitalised when the line starts with it). */
+export function occLine(line: string, occ: string, lang: Lang = "en"): string {
+  if (!line.includes("{occ+}")) return line.replace("{occ}", catLabel(occ, lang));
+  const s = line.replace("{occ+}", occArticle(occ, lang));
+  return line.startsWith("{occ+}") ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
 /** A design by name; an unknown name gets the original first design, as it always has. */
@@ -144,7 +161,7 @@ const SAMPLES: Record<string, Sample> = {
   eid: { n1: "The Qureshi family", n2: "", time_text: "1:00 PM onwards", venue: "Our home, Hyderabad", msg: "Eid Mubarak! Please join us for a festive lunch with family and friends." },
   christmas: { n1: "The D'Souza family", n2: "", time_text: "7:00 PM onwards", venue: "Our home, Bandra, Mumbai", msg: "Carols, cake and good cheer. Please join us for Christmas Eve dinner." },
 };
-/** The same samples in Hindi and Marathi, for previewing a template in those languages. */
+/** The same samples in Hindi and Marathi, for previewing a template in those languages (the newer languages have theirs in lib/lang). */
 const SAMPLES_HI: Record<string, Sample> = {
   wedding: { n1: "मीरा", n2: "कबीर", time_text: "शाम 7:30 बजे से", venue: "सिटी पैलेस, उदयपुर", msg: "परिवार के आशीर्वाद के साथ, हम आपको इस शुभ अवसर पर सादर आमंत्रित करते हैं।" },
   birthday: { n1: "आरव", n2: "", time_text: "शाम 5 बजे से", venue: "सनशाइन बैंक्वेट्स, पुणे", msg: "आरव 5 साल का हो रहा है! केक, खेल और ढेर सारी मस्ती के लिए ज़रूर आइए।" },
@@ -180,7 +197,7 @@ const SAMPLES_MR: Record<string, Sample> = {
 export const SAMPLE_OCCASIONS = Object.keys(SAMPLES);
 
 export function sampleFor(occ: string, lang: Lang = "en"): Sample {
-  const set = lang === "hi" ? SAMPLES_HI : lang === "mr" ? SAMPLES_MR : SAMPLES;
+  const set = packOf(lang)?.samples ?? (lang === "hi" ? SAMPLES_HI : lang === "mr" ? SAMPLES_MR : SAMPLES);
   return set[occ] ?? set[categoryOf(occ)] ?? set.wedding;
 }
 
@@ -191,7 +208,7 @@ export function sampleDates(now = Date.now()): Record<Lang, string> {
   t.setUTCHours(6, 30, 0, 0);
   t.setUTCDate(t.getUTCDate() + ((6 - t.getUTCDay() + 7) % 7));
   const o: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" };
-  return { en: t.toLocaleDateString("en-IN", o), hi: t.toLocaleDateString("hi-IN", o), mr: t.toLocaleDateString("mr-IN", o) };
+  return Object.fromEntries(LANGS.map((l) => [l.id, t.toLocaleDateString(l.locale, o)])) as Record<Lang, string>;
 }
 
 // ---------------------------------------------------------------- artwork

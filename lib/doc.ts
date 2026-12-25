@@ -15,6 +15,7 @@
  * Nothing here is ever a flattened picture: text stays text, in the invitation's own language.
  */
 import type { Lang } from "./designs";
+import { packOf } from "./lang";
 import type { ElId } from "./layout";
 import { ORNAMENTS, type OrnId } from "./ornaments";
 import { stageCurtain } from "./curtain";
@@ -25,7 +26,12 @@ export const AH = 1600;
 
 /** Text in English, with Hindi and Marathi where the wording differs (otherwise the English is used). */
 export type L10n = string | { en: string; hi?: string; mr?: string };
-export const tr = (t: L10n, lang: Lang): string => (typeof t === "string" ? t : t[lang] ?? t.en);
+export const tr = (t: L10n, lang: Lang): string => {
+  if (typeof t === "string") return t;
+  // English, Hindi and Marathi lines live with the template; the newer languages' come from their packs, keyed by the English line
+  const own = lang === "en" || lang === "hi" || lang === "mr" ? t[lang] : undefined;
+  return own ?? packOf(lang)?.phrases[t.en] ?? t.en;
+};
 
 /** A colour: one of the theme's, "foil" (the theme's metallic gradient), or any CSS colour. */
 export type ColorRef = "ink" | "accent" | "soft" | "bg" | "foil" | (string & {});

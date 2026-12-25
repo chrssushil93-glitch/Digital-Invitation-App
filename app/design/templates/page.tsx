@@ -5,18 +5,19 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { catLabel, designs, sampleDates, sampleFor, type Lang } from "@/lib/designs";
 import { asLang } from "@/lib/i18n";
+import { packOf } from "@/lib/lang";
+import { LANGS } from "@/lib/langs";
 import "../design.css";
 
 export const metadata: Metadata = {
   title: "Template sheet",
-  description: "Every Nimantran template with sample details, in English, Hindi and Marathi.",
+  description: "Every Nimantran template with sample details, in each of the thirteen invitation languages.",
   robots: { index: false },
 };
 
-const LANGS: [Lang, string][] = [["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"]];
 
 /** Long details, to check that every template keeps what a host types inside its boxes. */
-const LONG: Record<Lang, { n1: string; n2: string; venue: string; msg: string; time_text: string }> = {
+const LONG: Record<"en" | "hi" | "mr", { n1: string; n2: string; venue: string; msg: string; time_text: string }> = {
   en: {
     n1: "Aishwarya Lakshmi", n2: "Venkataraghavan Iyer", time_text: "7:30 PM onwards, dinner to follow",
     venue: "The Grand Ballroom, Leela Palace, Old Airport Road, Bengaluru",
@@ -58,8 +59,8 @@ export default function TemplateSheet({ searchParams }: { searchParams: { lang?:
             : <>All {list.length} templates with the sample details a host sees first. Each one is a document of text, ornaments and type, so it reads the same in every language.</>}</p>
           <div className="tsheetnav">
             <nav className="seg" aria-label="Language">
-              {LANGS.map(([id, label]) => (
-                <Link key={id} href={href(id, long)} aria-current={id === lang ? "page" : undefined}>{label}</Link>
+              {LANGS.map((l) => (
+                <Link key={l.id} href={href(l.id, long)} lang={l.id} aria-current={l.id === lang ? "page" : undefined}>{l.own}</Link>
               ))}
             </nav>
             <nav className="seg" aria-label="Designs">
@@ -76,7 +77,8 @@ export default function TemplateSheet({ searchParams }: { searchParams: { lang?:
           {list.map((d) => {
             const base = sampleFor(d.c, lang);
             // one name stays one name (a birthday), so the long details stay true to each occasion
-            const s = long ? { ...base, ...LONG[lang], n2: base.n2 ? LONG[lang].n2 : "" } : base;
+            const ld = packOf(lang)?.long ?? LONG[lang as keyof typeof LONG];
+            const s = long ? { ...base, ...ld, n2: base.n2 ? ld.n2 : "" } : base;
             return (
               <li key={d.n}>
                 <InviteCard lang={lang} inv={{ ...s, occ: d.c, date_text: date, design: d.n }} />

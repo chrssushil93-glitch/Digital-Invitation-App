@@ -1,5 +1,5 @@
 import { cloneElement, type CSSProperties, type ReactElement } from "react";
-import { catLabel, type Lang } from "@/lib/designs";
+import { catLabel, occLine, type Lang } from "@/lib/designs";
 import { G } from "@/lib/i18n";
 import { fontFor, fontStack } from "@/lib/fonts";
 import { ELS, cleanLayout, isFree, type ElId } from "@/lib/layout";
@@ -137,7 +137,7 @@ export default function DocCard({
         const occ = catLabel(inv.occ, lang);
         const text =
           id === "gk" ? (it.text ? tr(it.text, lang) : g.inv)
-          : id === "occ" ? (it.text ? tr(it.text, lang).replace("{occ}", occ) : occ)
+          : id === "occ" ? (it.text ? occLine(tr(it.text, lang), inv.occ, lang) : occ)
           : id === "venue" ? inv.venue : inv.msg;
         if (!text) return none;
         const l = tl(text);

@@ -1,5 +1,5 @@
 import type { Lang } from "./designs";
-import { lightness, mixHex, type L10n, type Theme } from "./doc";
+import { lightness, mixHex, tr, type L10n, type Theme } from "./doc";
 import type { OrnId } from "./ornaments";
 
 /**
@@ -229,7 +229,7 @@ export const TEXT_PRESETS: TextPreset[] = [
   { id: "dinner", label: "Dinner to follow", text: { en: "Dinner and dancing to follow", hi: "इसके बाद भोज और संगीत", mr: "त्यानंतर स्नेहभोजन आणि संगीत" }, f: "body", s: 30, it: true, c: "ink", w: 76 },
   { id: "rsvp", label: "Kindly reply", text: { en: "Kindly reply by", hi: "कृपया उत्तर दें", mr: "कृपया कळवावे" }, f: "body", s: 26, caps: true, ls: 0.18, c: "soft", w: 60 },
 ];
-export const textOf = (t: L10n, lang: Lang) => (typeof t === "string" ? t : t[lang] ?? t.en);
+export const textOf = (t: L10n, lang: Lang): string => tr(t, lang);
 
 // ---------------------------------------------------------------- animations
 

@@ -1,4 +1,6 @@
 import type { Lang } from "@/lib/designs";
+import type { NewLang } from "@/lib/langs";
+import { PACKS } from "@/lib/lang";
 
 /**
  * Fonts a host can choose for the names on their invitation. English invitations get Latin fonts;
@@ -53,4 +55,7 @@ export function fontCssUrl(f: FontOption): string {
 }
 
 /** Text shown on the font choices before the host has typed names. */
-export const SAMPLE_NAMES: Record<Lang, string> = { en: "Meera & Kabir", hi: "मीरा & कबीर", mr: "मीरा & कबीर" };
+export const SAMPLE_NAMES: Record<Lang, string> = {
+  en: "Meera & Kabir", hi: "मीरा & कबीर", mr: "मीरा & कबीर",
+  ...(Object.fromEntries(Object.entries(PACKS).map(([l, p]) => [l, p.names])) as Record<NewLang, string>),
+};

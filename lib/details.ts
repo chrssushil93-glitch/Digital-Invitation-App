@@ -1,4 +1,5 @@
-import type { Lang } from "./designs";
+import { langInfo, type Lang } from "./langs";
+import { packOf, type TimeWords } from "./lang";
 
 /**
  * An invitation's structured details (invites.details) and its functions (invite_events): what the
@@ -68,6 +69,14 @@ export const EVENT_KINDS: { id: string; en: string; hi: string; mr: string; icon
 ];
 
 export const kindOf = (id: string) => EVENT_KINDS.find((k) => k.id === id);
+
+/** A function's name in the invitation's language ("" for an unknown kind). */
+export function kindName(id: string, lang: Lang): string {
+  const k = kindOf(id);
+  if (!k) return "";
+  if (lang === "en" || lang === "hi" || lang === "mr") return k[lang];
+  return packOf(lang)?.events[id] ?? k.en;
+}
 
 // ---------------------------------------------------------------- checking
 
@@ -160,7 +169,7 @@ export function cleanEvents(raw: unknown, lang: Lang = "en"): EventItem[] {
     if (!x || typeof x !== "object") continue;
     const e = x as Record<string, unknown>;
     const kind = typeof e.kind === "string" && kindOf(e.kind) ? e.kind : "";
-    const name = text(e.name, LIMITS.event.name) || (kind ? kindOf(kind)![lang] : "");
+    const name = text(e.name, LIMITS.event.name) || (kind ? kindName(kind, lang) : "");
     if (!name) continue;
     const map = typeof e.map === "string" ? e.map.trim() : "";
     const start = isTime(e.start) ? e.start : "";
@@ -194,7 +203,6 @@ export function detailProblems(raw: Record<string, unknown>): Record<string, str
 
 // ---------------------------------------------------------------- writing dates and times out
 
-const LOCALE: Record<Lang, string> = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" };
 const utcNoon = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d, 6, 30));
@@ -203,13 +211,13 @@ const utcNoon = (iso: string) => {
 /** "Sunday, 14 February 2027", "रविवार, 14 फ़रवरी 2027", "रविवार, १४ फेब्रुवारी, २०२७". */
 export function formatDate(iso: string, lang: Lang): string {
   if (!isDate(iso)) return "";
-  return utcNoon(iso).toLocaleDateString(LOCALE[lang], { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return utcNoon(iso).toLocaleDateString(langInfo(lang).locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 /** "Sun, 14 Feb" and the like, for lists. */
 export function formatShortDate(iso: string, lang: Lang): string {
   if (!isDate(iso)) return "";
-  return utcNoon(iso).toLocaleDateString(LOCALE[lang], { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  return utcNoon(iso).toLocaleDateString(langInfo(lang).locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 }
 
 /** The time of day a clock time falls in, as Hindi and Marathi invitations say it. */
@@ -218,23 +226,43 @@ function period(h: number, lang: "hi" | "mr"): string {
   return h >= 4 && h < 12 ? "सकाळी" : h >= 12 && h < 16 ? "दुपारी" : h >= 16 && h < 20 ? "सायंकाळी" : "रात्री";
 }
 
-/** A clock time as the language says it: "7:30 PM", "शाम 7:30", "सायंकाळी 7:30" (whole hours drop ":00" in Hindi and Marathi). */
+/** A clock time in one of the newer languages, as its pack writes it: "મધ્યાહ્ન 1", "সন্ধ্যা 7টা", "las 19:30", "la 1:00 p. m.", "19". */
+function packClock(h: number, m: number, t: TimeWords): string {
+  const shown = t.clock === "24h" ? h : h % 12 || 12;
+  const num = m || !t.dropZero ? `${shown}:${String(m).padStart(2, "0")}` : `${shown}${t.whole ?? ""}`;
+  const art = t.article ? `${t.article[shown === 1 ? 0 : 1]} ` : "";
+  if (t.clock === "period") {
+    const ps = t.periods ?? [];
+    // hours before the first period's start belong to the last (after midnight is still night)
+    const word = ps.reduce((w, [from, name]) => (h >= from ? name : w), ps[ps.length - 1]?.[1] ?? "");
+    return `${word} ${num}`.trim();
+  }
+  if (t.clock === "ampm") return `${art}${num} ${t.ampm?.[h < 12 ? 0 : 1] ?? ""}`.trim();
+  return `${art}${num}`;
+}
+
+/** A clock time as the language says it: "7:30 PM", "शाम 7:30", "सायंकाळी 7:30" (whole hours drop ":00" in Hindi and Marathi); the newer languages follow their packs. */
 export function formatClock(hhmm: string, lang: Lang): string {
   if (!isTime(hhmm)) return "";
   const [h, m] = hhmm.split(":").map(Number);
+  const p = packOf(lang);
+  if (p) return packClock(h, m, p.time);
   const h12 = h % 12 || 12;
   if (lang === "en") return `${h12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-  return `${period(h, lang)} ${h12}${m ? `:${String(m).padStart(2, "0")}` : ""}`;
+  return `${period(h, lang === "mr" ? "mr" : "hi")} ${h12}${m ? `:${String(m).padStart(2, "0")}` : ""}`;
 }
 
 /** The card's time line: "7:30 PM onwards" / "शाम 7:30 बजे से" / "सायंकाळी 7:30 पासून", or a range when there is an end. */
 export function formatTime(start: string, lang: Lang, end = ""): string {
   if (!isTime(start)) return "";
   const a = formatClock(start, lang);
+  const p = packOf(lang);
   if (isTime(end)) {
     const b = formatClock(end, lang);
+    if (p) return p.time.range.replace("{a}", a).replace("{b}", b);
     return lang === "en" ? `${a} to ${b}` : lang === "hi" ? `${a} से ${b} बजे तक` : `${a} ते ${b} पर्यंत`;
   }
+  if (p) return p.time.from.replace("{t}", a);
   return lang === "en" ? `${a} onwards` : lang === "hi" ? `${a} बजे से` : `${a} पासून`;
 }
 

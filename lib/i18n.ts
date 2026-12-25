@@ -1,4 +1,7 @@
-import type { Lang } from "./designs";
+import type { Lang, NewLang } from "./langs";
+import { PACKS } from "./lang";
+
+export { asLang } from "./langs";
 
 export type GuestStrings = {
   inv: string; h: string; name: string; reply: string; yes: string; maybe: string; no: string;
@@ -11,7 +14,11 @@ export type GuestStrings = {
   hosted: string; dress: string; programme: string; replyBy: string; ask: string; askHosts: string;
 };
 
+/** The newer languages' guest pages, from their packs. */
+const PACKED = Object.fromEntries(Object.entries(PACKS).map(([l, p]) => [l, p.guest])) as Record<NewLang, GuestStrings>;
+
 export const G: Record<Lang, GuestStrings> = {
+  ...PACKED,
   en: {
     inv: "You are invited", h: "Will you join us?", name: "Your name", reply: "Your reply",
     yes: "Joyfully yes", maybe: "Maybe", no: "Sadly no", guests: "Guests",
@@ -47,6 +54,3 @@ export const G: Record<Lang, GuestStrings> = {
   },
 };
 
-export function asLang(v: string | null | undefined): Lang {
-  return v === "hi" || v === "mr" ? v : "en";
-}

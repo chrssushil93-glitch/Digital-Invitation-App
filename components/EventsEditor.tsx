@@ -6,7 +6,7 @@ import { useCardEditor } from "@/components/CardEditor";
 import { categoryOf } from "@/lib/designs";
 import { ICONS, type IconName } from "@/lib/icons";
 import {
-  EVENT_KINDS, LIMITS, MAX_EVENTS, cleanEvents, eventWhen, formatShortDate, formatTime, isMapUrl, kindOf, type EventItem,
+  EVENT_KINDS, LIMITS, MAX_EVENTS, cleanEvents, eventWhen, formatShortDate, formatTime, isMapUrl, kindName, kindOf, type EventItem,
 } from "@/lib/details";
 
 type Row = EventItem & { k: string };
@@ -87,7 +87,7 @@ export default function EventsEditor({ initial, mainDate }: { initial: EventItem
 
   const set = (k: string, patch: Partial<EventItem>) => setRows((rs) => rs.map((r) => (r.k === k ? { ...r, ...patch } : r)));
   const add = (kind: string) => {
-    const r = { ...blank(key()), kind, name: kind && kind !== "other" ? kindOf(kind)?.[ed.lang] ?? "" : "", date: mainDate() };
+    const r = { ...blank(key()), kind, name: kind && kind !== "other" ? kindName(kind, ed.lang) : "", date: mainDate() };
     setRows((rs) => [...rs, r]);
     setOpen(r.k);
     arrived.current = r.k;
@@ -149,10 +149,10 @@ export default function EventsEditor({ initial, mainDate }: { initial: EventItem
                         <select
                           id={`${id}-kind`} value={r.kind}
                           onChange={(e) => {
-                            const was = kindOf(r.kind)?.[ed.lang] ?? "";
+                            const was = kindName(r.kind, ed.lang);
                             const k = kindOf(e.target.value);
                             // The name follows the kind until the host has written their own.
-                            set(r.k, { kind: e.target.value, ...(k && e.target.value !== "other" && (!r.name || r.name === was) ? { name: k[ed.lang] } : {}) });
+                            set(r.k, { kind: e.target.value, ...(k && e.target.value !== "other" && (!r.name || r.name === was) ? { name: kindName(e.target.value, ed.lang) } : {}) });
                           }}
                         >
                           <option value="">Choose…</option>
