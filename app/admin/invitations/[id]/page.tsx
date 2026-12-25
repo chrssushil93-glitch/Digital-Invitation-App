@@ -10,6 +10,7 @@ import { catLabel, designs } from "@/lib/designs";
 import OccasionOptions from "@/components/OccasionOptions";
 import { FONTS } from "@/lib/fonts";
 import { asLang } from "@/lib/i18n";
+import { LANGS } from "@/lib/langs";
 import { siteOrigin } from "@/lib/studio";
 import { cleanLayout, photoItems } from "@/lib/layout";
 import { deleteInviteAdmin, inviteAction, updateInvite } from "../../actions";
@@ -103,10 +104,13 @@ export default async function AdminInvitation({ params, searchParams }: { params
             <div className="field"><label htmlFor="font">Font for the names</label>
               <select id="font" name="font" defaultValue={i.font ?? ""}>
                 <option value="">As designed</option>
-                <optgroup label="English">{FONTS.filter((f) => f.langs.includes("en")).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>
-                <optgroup label="Hindi and Marathi">{FONTS.filter((f) => !f.langs.includes("en")).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>
+                <optgroup label="English, Spanish and German">{FONTS.filter((f) => f.langs.includes("en")).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>
+                <optgroup label="Hindi and Marathi">{FONTS.filter((f) => f.langs.includes("hi") || f.langs.includes("mr")).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>
+                {LANGS.filter((l) => l.script !== "latn" && l.script !== "deva").map((l) => (
+                  <optgroup key={l.id} label={l.name}>{FONTS.filter((f) => f.langs.includes(l.id)).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>
+                ))}
               </select>
-              <p className="hint">A font that does not suit the language falls back to the design&apos;s own.</p></div>
+              <p className="hint">A font for another language becomes the nearest font of the same style in this one.</p></div>
             <div className="field"><label htmlFor="date_text">Date</label><input id="date_text" name="date_text" type="text" maxLength={60} defaultValue={i.date_text} /></div>
             <div className="field"><label htmlFor="time_text">Time</label><input id="time_text" name="time_text" type="text" maxLength={40} defaultValue={i.time_text} /></div>
           </div>

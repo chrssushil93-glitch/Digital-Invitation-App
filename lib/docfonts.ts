@@ -68,7 +68,7 @@ export type Partner = { css: string; scale: number; w: number; t?: string };
 /** Each alphabet's faces by role: CSS (variables from app/fonts.ts) and scale. Widths are measured (lib/indicwidths.ts). */
 // Scales set by eye from a specimen of every alphabet beside Devanagari in each role: Tamil and Malayalam letters
 // fill their whole height and read large, Rasa, Farsan and Ramaraja draw small for their size.
-const INDIC_FACES: Record<Indic, Partial<Record<Role, [string, number]>>> = {
+export const INDIC_FACES: Record<Indic, Partial<Record<Role, [string, number]>>> = {
   gujr: {
     serif: ['var(--s-gu-serif),"Rasa"', 1], festive: ['var(--s-gu-festive),"Shrikhand"', 0.85], calligraphy: ['var(--s-gu-calligraphy),"Farsan"', 0.95],
     rounded: ['var(--s-gu-rounded),"Baloo Bhai 2"', 0.85], sans: ['var(--s-gu-sans),"Hind Vadodara"', 0.8],

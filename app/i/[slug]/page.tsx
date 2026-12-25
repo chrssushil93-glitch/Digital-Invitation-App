@@ -111,6 +111,7 @@ export default async function GuestPage({ params, searchParams }: { params: { sl
   const g = G[lang];
   const s = await getSettings();
   const font = fontFor(lang, inv.font);
+  const fontHref = font ? fontCssUrl(font) : null;
   const { details, events: rawEvents, ...card } = inv;
   const d = cleanDetails(details);
   const events = cleanEvents(rawEvents, lang);
@@ -126,7 +127,7 @@ export default async function GuestPage({ params, searchParams }: { params: { sl
 
   return (
     <div className="guestpage" lang={lang}>
-      {font && <link rel="stylesheet" href={fontCssUrl(font)} />}
+      {fontHref && <link rel="stylesheet" href={fontHref} />}
       <main id="main" className="guest">
         <div className="gstage">
           <InviteReveal design={inv.design} hint={g.tap}>
