@@ -142,7 +142,7 @@ dialog.tplview[open]{animation:modalin var(--t-slow) var(--ease-out)}
 .tvprice span{color:var(--muted);font-size:var(--fs-14)}
 .tvlang{border:0;margin:0;padding:0;display:grid;gap:var(--sp-2);min-width:0}
 .tvlang legend{padding:0;margin-bottom:var(--sp-2);font-size:var(--fs-14);font-weight:500;color:var(--fg-2)}
-.tvlang .seg{justify-self:start;position:relative}
+.tvlang .seg{justify-self:start;position:relative;flex-wrap:wrap;border-radius:var(--r-4)}
 .tvlang .seg>span{display:contents}
 .tvfeats{list-style:none;margin:0;padding:var(--sp-5) 0 0;border-top:1px solid var(--line);display:grid;gap:var(--sp-3)}
 .tvfeats li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:var(--sp-3);align-items:start;color:var(--fg-2);font-size:var(--fs-15);line-height:1.45}

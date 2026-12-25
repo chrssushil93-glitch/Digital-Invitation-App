@@ -8,17 +8,16 @@ import InviteCard from "@/components/InviteCard";
 import { priceLabel } from "@/components/TemplateCard";
 import { catLabel, categories, categoryOf, sampleFor, type Design, type Lang } from "@/lib/designs";
 import { occasionIcon } from "@/lib/icons";
+import { LANGS as ALL_LANGS } from "@/lib/langs";
 
 export type TplEntry = { d: Design; price: number };
 
-const LANGS: { id: Lang; label: string }[] = [
-  { id: "en", label: "English" },
-  { id: "hi", label: "हिन्दी" },
-  { id: "mr", label: "मराठी" },
-];
+/** English, Hindi and Marathi keep their labels; the other languages are named in themselves. */
+const FIRST: Partial<Record<Lang, string>> = { en: "English", hi: "हिन्दी", mr: "मराठी" };
+const LANGS: { id: Lang; label: string }[] = ALL_LANGS.map((l) => ({ id: l.id, label: FIRST[l.id] ?? l.own }));
 
 /**
- * A template, large: the card filled in with sample text for its occasion in English, Hindi or Marathi,
+ * A template, large: the card filled in with sample text for its occasion in any invitation language,
  * what the host gets, the price, and "Use this design". Arrow keys, the side buttons and a swipe
  * move through the list it was opened from; Escape, the X or a click outside close it.
  */

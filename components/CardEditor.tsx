@@ -7,6 +7,7 @@ import {
   type ElBox, type ElId, type Item, type Layout,
 } from "@/lib/layout";
 import { shrinkImage } from "@/lib/shrink";
+import { asLang } from "@/lib/langs";
 
 const FIELDS = ["n1", "n2", "occ", "date_text", "time_text", "venue", "msg", "design", "font"] as const;
 export type Text = Omit<InviteData, "layout">;
@@ -230,7 +231,7 @@ export default function CardEditor({
     const form = document.getElementById(formId) as HTMLFormElement | null;
     if (!form) return;
     let lastOcc = String(new FormData(form).get("occ") ?? initial.occ);
-    let lastLang = String(new FormData(form).get("lang") ?? "en") as Lang;
+    let lastLang = asLang(String(new FormData(form).get("lang") ?? "en"));
     // An occasion the host picked themselves stays when they pick a template of another category.
     let occChosen = false;
     const read = () => {
@@ -241,8 +242,7 @@ export default function CardEditor({
       // function's venue, say) must not re-render here: the browser would run that render before React
       // sees the keystroke, and a controlled field would be put back to what it was.
       setInv((cur) => (FIELDS.every((k) => cur[k] === next[k]) ? cur : next));
-      const l = String(fd.get("lang") ?? "en");
-      setLang(l === "hi" || l === "mr" ? l : "en");
+      setLang(asLang(String(fd.get("lang") ?? "en")));
       // A restored draft puts its own design layer into the hidden field.
       const raw = fieldRef.current?.value ?? "";
       if (raw !== written.current) {
@@ -256,8 +256,7 @@ export default function CardEditor({
       const fd = new FormData(form);
       const occ = String(fd.get("occ") ?? "");
       const design = String(fd.get("design") ?? "");
-      const rl = String(fd.get("lang") ?? "en");
-      const l: Lang = rl === "hi" || rl === "mr" ? rl : "en";
+      const l = asLang(String(fd.get("lang") ?? "en"));
       // Picked by the host, not set by the editor (a template's category below, or a restored draft).
       if (t?.name === "occ" && e.isTrusted) occChosen = true;
       if (t?.name === "occ" && occ !== lastOcc) {
@@ -293,8 +292,7 @@ export default function CardEditor({
         if (String(fd.get("date_text") ?? "") === dates[lastLang]) setField("date_text", dates[l]);
       }
       lastOcc = String(new FormData(form).get("occ") ?? lastOcc);
-      const nl = String(new FormData(form).get("lang") ?? lastLang);
-      lastLang = nl === "hi" || nl === "mr" ? nl : "en";
+      lastLang = asLang(String(new FormData(form).get("lang") ?? lastLang));
       read();
     };
     form.addEventListener("input", read);

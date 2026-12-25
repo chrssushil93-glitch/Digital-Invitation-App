@@ -10,7 +10,7 @@ import { catLabel, designs } from "@/lib/designs";
 import OccasionOptions from "@/components/OccasionOptions";
 import { FONTS } from "@/lib/fonts";
 import { asLang } from "@/lib/i18n";
-import { LANGS } from "@/lib/langs";
+import { LANGS, langInfo } from "@/lib/langs";
 import { siteOrigin } from "@/lib/studio";
 import { cleanLayout, photoItems } from "@/lib/layout";
 import { deleteInviteAdmin, inviteAction, updateInvite } from "../../actions";
@@ -66,7 +66,7 @@ export default async function AdminInvitation({ params, searchParams }: { params
             <h2 className="h3" id="f-h">Details</h2>
             <dl className="facts">
               <dt>Host</dt><dd><Link href={`/admin/customers/${i.owner}`}>{d.owner_email ?? "No email"}</Link></dd>
-              <dt>Template</dt><dd>{i.design} · {catLabel(i.occ)} · {i.lang === "hi" ? "Hindi" : i.lang === "mr" ? "Marathi" : "English"}</dd>
+              <dt>Template</dt><dd>{i.design} · {catLabel(i.occ)} · {langInfo(asLang(i.lang)).name}</dd>
               <dt>Guest link</dt><dd className="breakall">{i.status === "published" ? <a href={link} target="_blank" rel="noreferrer">{link}</a> : <span className="note">Not live ({i.slug})</span>}</dd>
               <dt>Created</dt><dd>{when(i.created_at)}</dd>
               <dt>Published</dt><dd>{i.published_at ? `${when(i.published_at)}${i.publish_source ? ` · ${SOURCE[i.publish_source] ?? i.publish_source}` : ""}` : "Not yet"}</dd>
@@ -100,7 +100,10 @@ export default async function AdminInvitation({ params, searchParams }: { params
             <div className="field"><label htmlFor="occ">Occasion</label>
               <select id="occ" name="occ" defaultValue={i.occ}><OccasionOptions /></select></div>
             <div className="field"><label htmlFor="lang">Language</label>
-              <select id="lang" name="lang" defaultValue={i.lang}><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option></select></div>
+              <select id="lang" name="lang" defaultValue={asLang(i.lang)}>
+                <optgroup label="Indian languages">{LANGS.filter((l) => l.group === "indian").map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</optgroup>
+                <optgroup label="International">{LANGS.filter((l) => l.group === "intl").map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</optgroup>
+              </select></div>
             <div className="field"><label htmlFor="font">Font for the names</label>
               <select id="font" name="font" defaultValue={i.font ?? ""}>
                 <option value="">As designed</option>

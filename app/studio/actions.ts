@@ -8,6 +8,7 @@ import { currentAccount } from "@/lib/auth";
 import { cats, designs } from "@/lib/designs";
 import { getSettings, isFree, priceOf, visibleDesigns, type SiteSettings } from "@/lib/settings";
 import { fontFor } from "@/lib/fonts";
+import { asLang, type Lang } from "@/lib/langs";
 import { cleanLayout, packLayout, photoPaths, type Layout } from "@/lib/layout";
 import { dropUnused, dropWallPhotos, wallPhotos } from "@/lib/media";
 import { cleanDetails, cleanEvents, detailProblems, packDetails, type Details } from "@/lib/details";
@@ -41,7 +42,7 @@ async function goLiveFree(id: string, back: string): Promise<never> {
 }
 
 /** The invitation's functions: replaced as a whole, in order, through a database function that checks ownership. */
-async function saveEvents(sb: ReturnType<typeof serverClient>, id: string, fd: FormData, lang: "en" | "hi" | "mr"): Promise<DbError | null> {
+async function saveEvents(sb: ReturnType<typeof serverClient>, id: string, fd: FormData, lang: Lang): Promise<DbError | null> {
   // An editor from before functions existed sends no list: leave them as they are.
   if (fd.get("events") === null) return null;
   const events = cleanEvents(String(fd.get("events") ?? "").slice(0, 40000), lang).map(({ id: eid, ...e }) => ({ ...e, id: eid || undefined }));
@@ -62,7 +63,7 @@ async function snapshot(sb: ReturnType<typeof serverClient>, id: string, label: 
 }
 
 type Fields = {
-  n1: string; n2: string; occ: string; lang: "en" | "hi" | "mr"; date_text: string; time_text: string; venue: string; msg: string;
+  n1: string; n2: string; occ: string; lang: Lang; date_text: string; time_text: string; venue: string; msg: string;
   design: string; font: string; layout: ReturnType<typeof packLayout>; details: Partial<Details>;
 };
 
@@ -80,7 +81,8 @@ function readFields(fd: FormData, owner: string, s: SiteSettings): { problem: "n
   };
   if (Object.keys(detailProblems(rawDetails)).length) return { problem: "details" };
   const occ = str(fd, "occ", 20);
-  const lang = str(fd, "lang", 2);
+  // One of the thirteen codes (es-MX is five letters); anything else reads as English, as it always has.
+  const lang = asLang(str(fd, "lang", 8));
   const design = str(fd, "design", 60);
   // The host's arrangement of the card; photos only from their own folder of the bucket.
   const layout = cleanLayout(String(fd.get("layout") ?? "").slice(0, 60000), owner);
@@ -90,7 +92,7 @@ function readFields(fd: FormData, owner: string, s: SiteSettings): { problem: "n
       n1,
       n2: str(fd, "n2", 80),
       occ: cats.some((c) => c.id === occ) ? occ : "wedding",
-      lang: lang === "hi" || lang === "mr" ? lang : "en",
+      lang,
       date_text: str(fd, "date_text", 60),
       time_text: str(fd, "time_text", 40),
       venue: str(fd, "venue", 160),

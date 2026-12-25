@@ -28,11 +28,17 @@ function fieldValue(formId: string, name: string): string {
 
 // ================================================================ 1. occasion and language
 
-const LANGS: { id: Lang; name: string; en: string; line: string }[] = [
-  { id: "en", name: "English", en: "", line: "You are invited" },
-  { id: "hi", name: "हिन्दी", en: "Hindi", line: "सादर आमंत्रण" },
-  { id: "mr", name: "मराठी", en: "Marathi", line: "सस्नेह निमंत्रण" },
-];
+/** English, Hindi and Marathi keep the words their tiles always had; the others come from the registry. */
+const FIRST: Partial<Record<Lang, { name: string; line: string }>> = {
+  en: { name: "English", line: "You are invited" },
+  hi: { name: "हिन्दी", line: "सादर आमंत्रण" },
+  mr: { name: "मराठी", line: "सस्नेह निमंत्रण" },
+};
+/** Each language as a tile: its name in itself, in English (for English itself, nothing), and a line in it. */
+const LANG_OPTS = ALL_LANGS.map((l) => ({
+  id: l.id, group: l.group, name: FIRST[l.id]?.name ?? l.own, en: l.id === "en" ? "" : l.name, line: FIRST[l.id]?.line ?? G[l.id].inv,
+}));
+const LANG_GROUPS = [{ id: "indian", name: "Indian languages" }, { id: "intl", name: "International" }] as const;
 
 /**
  * What is being celebrated, as tiles under their category, and the invitation's language. Both are radio
@@ -67,16 +73,21 @@ export function OccasionStep({ occ, lang }: { occ: string; lang: Lang }) {
       <fieldset className="langpick">
         <legend><span className="h4">Language of the invitation</span></legend>
         <p className="note">The card&apos;s wording and the page your guests open follow this language. You can mix in English names.</p>
-        <div className="langgrid">
-          {LANGS.map((l) => (
-            <label key={l.id} className="langopt">
-              <input type="radio" name="lang" value={l.id} defaultChecked={l.id === lang} />
-              <span className="langname" lang={l.id}>{l.name}</span>
-              {l.en && <span className="langen">{l.en}</span>}
-              <span className="langline" lang={l.id}>{l.line}</span>
-            </label>
-          ))}
-        </div>
+        {LANG_GROUPS.map((g) => (
+          <div key={g.id} className="langgroup" role="group" aria-labelledby={`langg-${g.id}`}>
+            <h3 className="langgh" id={`langg-${g.id}`}>{g.name}</h3>
+            <div className="langgrid">
+              {LANG_OPTS.filter((l) => l.group === g.id).map((l) => (
+                <label key={l.id} className="langopt">
+                  <input type="radio" name="lang" value={l.id} defaultChecked={l.id === lang} />
+                  <span className="langname" lang={l.id}>{l.name}</span>
+                  {l.en && <span className="langen">{l.en}</span>}
+                  <span className="langline" lang={l.id}>{l.line}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
       </fieldset>
     </div>
   );
@@ -229,7 +240,7 @@ export function DetailsStep({ formId, values, details, events }: {
   };
   const onTime = (hhmm: string) => {
     const want = formatTime(hhmm, ed.lang);
-    const samples = (["en", "hi", "mr"] as Lang[]).map((l) => sampleFor(ed.inv.occ, l).time_text);
+    const samples = ALL_LANGS.map((l) => sampleFor(ed.inv.occ, l.id).time_text);
     if (replaceable(fieldValue(formId, "time_text"), auto.current.time, samples)) {
       ed.setField("time_text", want);
       setOffer((o) => ({ ...o, time: undefined }));

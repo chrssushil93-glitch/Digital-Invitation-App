@@ -24,6 +24,7 @@ import ClubStudio from "@/components/club/studio/ClubStudioLazy";
 import { showPhone } from "@/lib/clubreply";
 import VersionHistory from "@/components/VersionHistory";
 import { deleteInvite, restoreVersion, versionHistory } from "../actions";
+import { asLang } from "@/lib/langs";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Invitation" };
@@ -87,7 +88,7 @@ export default async function InvitePage({ params, searchParams }: { params: { i
     if (evs) {
       events = cleanEvents(
         (evs as Ev[]).map((e) => ({ ...e, date: e.date ?? "", start: e.start_time?.slice(0, 5) ?? "", end: e.end_time?.slice(0, 5) ?? "" })),
-        invite.lang === "hi" || invite.lang === "mr" ? invite.lang : "en",
+        asLang(invite.lang),
       );
     }
   }

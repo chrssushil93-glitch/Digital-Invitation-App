@@ -9,6 +9,7 @@ import { categoryOf, designBy } from "@/lib/designs";
 import { EMPTY_DETAILS, type Details, type EventItem } from "@/lib/details";
 import { priceMap, visibleDesigns, watermarkUrl, type SiteSettings } from "@/lib/settings";
 import { autosaveDraft, saveAndPay, saveDraft } from "@/app/studio/actions";
+import { asLang } from "@/lib/langs";
 
 export type EditorValues = {
   id: string; n1: string; n2: string; occ: string; lang: string;
@@ -56,7 +57,7 @@ export default function InviteEditor({
   /** A new value starts the form again from `v` (after a restore from the history). */
   resetKey?: string;
 }) {
-  const lang = v.lang === "hi" || v.lang === "mr" ? v.lang : "en";
+  const lang = asLang(v.lang);
   const prices = priceMap(settings);
   const live = state === "published" || state === "suspended";
   // Designs of the invitation's own category come first.

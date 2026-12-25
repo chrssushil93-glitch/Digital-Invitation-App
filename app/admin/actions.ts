@@ -8,6 +8,7 @@ import { BUCKET, cleanLayout, photoPaths } from "@/lib/layout";
 import { dropFiles, dropFolder, dropWallPhotos, wallPhotos } from "@/lib/media";
 import { cats, designs } from "@/lib/designs";
 import { fontFor } from "@/lib/fonts";
+import { asLang } from "@/lib/langs";
 import { checkKeys, orderPayments } from "@/lib/razorpay";
 import { paymentsDbConfigured, paymentsKeyHash } from "@/lib/paymentsDb";
 import { adminGateway, envGateway, KEY_ID, keysInUse, sealKeySecret, sealWebhookSecret } from "@/lib/gateway";
@@ -79,7 +80,7 @@ export async function updateInvite(fd: FormData): Promise<void> {
   const id = str(fd, "id", 40);
   if (!UUID.test(id)) redirect("/admin/invitations");
   const occ = str(fd, "occ", 20);
-  const lang = str(fd, "lang", 2);
+  const lang = asLang(str(fd, "lang", 8));
   const design = str(fd, "design", 60);
   const n1 = str(fd, "n1", 80);
   if (!n1) redirect(withMsg(backOf(fd), "err", "The first name cannot be empty."));
@@ -87,7 +88,7 @@ export async function updateInvite(fd: FormData): Promise<void> {
     n1, n2: str(fd, "n2", 80), date_text: str(fd, "date_text", 60), time_text: str(fd, "time_text", 40),
     venue: str(fd, "venue", 160), msg: str(fd, "msg", 500),
     occ: cats.some((c) => c.id === occ) ? occ : "wedding",
-    lang: lang === "hi" || lang === "mr" ? lang : "en",
+    lang,
     font: fontFor(lang, str(fd, "font", 40))?.id ?? "",
     ...(designs.some((d) => d.n === design) ? { design } : {}),
   };
