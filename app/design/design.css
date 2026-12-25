@@ -101,3 +101,21 @@
 .tsheetnav{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
 .tsheet li>p{margin:0;display:flex;justify-content:space-between;gap:var(--sp-3);font-size:var(--fs-14)}
 .tsheet li>p span{color:var(--muted)}
+
+/* The phrase page: one table per section, a column per language, scrolled inside its frame. */
+.phraselangs{flex-wrap:wrap;border-radius:var(--r-4);margin-top:var(--sp-5)}
+.phrasejump{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin-top:var(--sp-4);font-size:var(--fs-15)}
+.phrasesec{min-width:0;margin:0 0 var(--sp-12)}
+.phrasesec>h2{margin:0 0 var(--sp-1);font-size:var(--fs-24)}
+.phrasesec>.note{max-width:52rem;margin:0 0 var(--sp-4)}
+.phrasescroll{max-height:78vh;overflow:auto;border:1px solid var(--line);border-radius:var(--r-4);background:var(--surface)}
+.phrasescroll:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.phrasetable{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:var(--fs-14);line-height:1.55}
+.phrasetable th,.phrasetable td{padding:.6rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.phrasetable td{min-width:11rem;max-width:19rem}
+.phrasetable tbody tr:last-child>*{border-bottom:0}
+.phrasetable thead th{position:sticky;top:0;z-index:2;background:var(--bg-2);font-weight:600;white-space:nowrap}
+.phrasetable thead th small{display:block;font-size:var(--fs-12);font-weight:400;color:var(--muted)}
+.phrasetable tbody th{position:sticky;left:0;z-index:1;max-width:12rem;background:var(--surface);font-weight:500;color:var(--muted);border-right:1px solid var(--line)}
+.phrasetable thead th:first-child{left:0;z-index:3;border-right:1px solid var(--line)}
+.ph{display:inline-block;padding:0 .3em;border-radius:4px;background:var(--brand-wash);color:var(--accent-text);font-size:.92em;white-space:nowrap}

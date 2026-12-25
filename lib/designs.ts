@@ -201,6 +201,30 @@ export function sampleFor(occ: string, lang: Lang = "en"): Sample {
   return set[occ] ?? set[categoryOf(occ)] ?? set.wedding;
 }
 
+/** Long details, to check that every template keeps what a host types inside its boxes (the template sheet). */
+const LONG_SAMPLES: Record<"en" | "hi" | "mr", Sample> = {
+  en: {
+    n1: "Aishwarya Lakshmi", n2: "Venkataraghavan Iyer", time_text: "7:30 PM onwards, dinner to follow",
+    venue: "The Grand Ballroom, Leela Palace, Old Airport Road, Bengaluru",
+    msg: "With the blessings of our grandparents and families, we warmly invite you and your family to join us as we begin our journey together. Your presence will make the day complete.",
+  },
+  hi: {
+    n1: "ऐश्वर्या लक्ष्मी", n2: "वेंकटराघवन अय्यर", time_text: "शाम 7:30 बजे से, भोजन के साथ",
+    venue: "द ग्रैंड बॉलरूम, लीला पैलेस, ओल्ड एयरपोर्ट रोड, बेंगलुरु",
+    msg: "हमारे दादा-दादी और परिवारों के आशीर्वाद से, हम आपको और आपके परिवार को सादर आमंत्रित करते हैं। आपकी उपस्थिति से यह दिन पूरा होगा।",
+  },
+  mr: {
+    n1: "ऐश्वर्या लक्ष्मी", n2: "वेंकटराघवन अय्यर", time_text: "सायं. 7:30 पासून, स्नेहभोजनासह",
+    venue: "द ग्रँड बॉलरूम, लीला पॅलेस, ओल्ड एअरपोर्ट रोड, बेंगळुरू",
+    msg: "आमच्या आजी-आजोबांच्या आणि कुटुंबीयांच्या आशीर्वादाने, आम्ही आपणास सहकुटुंब सादर निमंत्रित करतो. आपल्या उपस्थितीने हा दिवस पूर्ण होईल.",
+  },
+};
+
+/** A language's long details: English, Hindi and Marathi here, the newer languages' from their packs. */
+export function longSampleFor(lang: Lang): Sample {
+  return packOf(lang)?.long ?? (lang === "hi" || lang === "mr" ? LONG_SAMPLES[lang] : LONG_SAMPLES.en);
+}
+
 /** A Saturday about six weeks away, written out in each language, so sample dates are always ahead. */
 export function sampleDates(now = Date.now()): Record<Lang, string> {
   // Midday UTC is the same calendar day in India, so the weekday cannot slip.

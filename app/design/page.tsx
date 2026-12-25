@@ -312,7 +312,7 @@ export default function DesignSystem() {
               <div className="panel notice"><b>New invitations are paused</b><p>We are not taking new invitations at the moment.</p></div>
             </div>
           </div>
-          <p className="note dsnote">Every invitation template, with usual and long details in each language, is on the <Link href="/design/templates">template sheet</Link>.</p>
+          <p className="note dsnote">Every invitation template, with usual and long details in each language, is on the <Link href="/design/templates">template sheet</Link>. Every phrase an invitation shows, side by side in all thirteen languages, is on the <Link href="/design/phrases">phrase page</Link>.</p>
         </section>
 
         <section id="navigation" className="dssec">
