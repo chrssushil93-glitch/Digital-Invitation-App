@@ -35,15 +35,17 @@ const LONG: Record<Lang, { n1: string; n2: string; venue: string; msg: string; t
 };
 
 /** Every template side by side with sample details, for checking the collection as a whole and in each language. */
-export default function TemplateSheet({ searchParams }: { searchParams: { lang?: string; text?: string } }) {
+export default function TemplateSheet({ searchParams }: { searchParams: { lang?: string; text?: string; set?: string } }) {
   const lang = asLang(searchParams.lang);
   const long = searchParams.text === "long";
-  const href = (l: Lang, lg: boolean) => {
-    const q = new URLSearchParams({ ...(l !== "en" ? { lang: l } : {}), ...(lg ? { text: "long" } : {}) }).toString();
+  // the original designs (drawn scenes and motifs) can be checked the same way
+  const classic = searchParams.set === "classic";
+  const href = (l: Lang, lg: boolean, c = classic) => {
+    const q = new URLSearchParams({ ...(l !== "en" ? { lang: l } : {}), ...(lg ? { text: "long" } : {}), ...(c ? { set: "classic" } : {}) }).toString();
     return `/design/templates${q ? `?${q}` : ""}`;
   };
   const date = sampleDates()[lang];
-  const list = designs.filter((d) => d.doc);
+  const list = designs.filter((d) => (classic ? !d.doc && !d.x : d.doc));
   return (
     <div className="wrap wide">
       <SiteHeader />
@@ -51,12 +53,18 @@ export default function TemplateSheet({ searchParams }: { searchParams: { lang?:
         <header className="dshero">
           <p className="eyebrow"><Link href="/design">Design system</Link></p>
           <h1 className="display">Template sheet</h1>
-          <p className="lead">All {list.length} templates with the sample details a host sees first. Each one is a document of text, ornaments and type, so it reads the same in every language.</p>
+          <p className="lead">{classic
+            ? <>All {list.length} original designs with the sample details a host sees first.</>
+            : <>All {list.length} templates with the sample details a host sees first. Each one is a document of text, ornaments and type, so it reads the same in every language.</>}</p>
           <div className="tsheetnav">
             <nav className="seg" aria-label="Language">
               {LANGS.map(([id, label]) => (
                 <Link key={id} href={href(id, long)} aria-current={id === lang ? "page" : undefined}>{label}</Link>
               ))}
+            </nav>
+            <nav className="seg" aria-label="Designs">
+              <Link href={href(lang, long, false)} aria-current={!classic ? "page" : undefined}>Templates</Link>
+              <Link href={href(lang, long, true)} aria-current={classic ? "page" : undefined}>Original designs</Link>
             </nav>
             <nav className="seg" aria-label="Sample details">
               <Link href={href(lang, false)} aria-current={!long ? "page" : undefined}>Usual details</Link>
