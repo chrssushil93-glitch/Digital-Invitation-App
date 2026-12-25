@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactElement } from "react";
 import type { Design, Lang } from "@/lib/designs";
+import { SCRIPT_LANG, scriptOf, scriptOfText } from "@/lib/langs";
 import { stackFor } from "@/lib/docfonts";
 import { classicTheme, colorOf, hasDeva, ornamentSvg, setStyle, svgUrl, type TStyle, type Theme } from "@/lib/doc";
 import { artBy, paperOf, themeOnPaper, themeOnPhoto, type ArtPreset } from "@/lib/cardart";
@@ -35,8 +36,21 @@ export function cssVars(v: Vars, prefix = "--"): CSSProperties {
   return out as CSSProperties;
 }
 
-/** The rules a text is set by: Devanagari's wherever it is in Devanagari, the Latin ones otherwise. */
-export const langOf = (lang: Lang, ...texts: string[]): Lang => (texts.some(hasDeva) ? (lang === "en" ? "hi" : lang) : "en");
+/**
+ * The rules a text is set by: those of the alphabet it is written in (the first Indian one among the
+ * texts), whatever the invitation's language; Latin rules otherwise. Devanagari keeps the invitation's
+ * language when that is Hindi or Marathi.
+ */
+export function langOf(lang: Lang, ...texts: string[]): Lang {
+  const deva = (): Lang => (scriptOf(lang) === "deva" ? lang : "hi");
+  for (const x of texts) {
+    const sc = scriptOfText(x);
+    if (sc === "deva") return deva();
+    if (sc !== "latn") return SCRIPT_LANG[sc];
+  }
+  // dandas and the other Devanagari signs have always been set as Devanagari
+  return texts.some(hasDeva) ? deva() : "en";
+}
 
 /**
  * The colours a card is drawn in once the host has changed its background: the template's own; on a

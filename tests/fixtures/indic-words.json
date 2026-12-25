@@ -1,0 +1,608 @@
+[
+ {
+  "script": "gujr",
+  "role": "serif",
+  "word": "ધ્રુવી",
+  "em": 1.197
+ },
+ {
+  "script": "gujr",
+  "role": "serif",
+  "word": "પાર્થ",
+  "em": 1.2411
+ },
+ {
+  "script": "gujr",
+  "role": "serif",
+  "word": "આમંત્રણ",
+  "em": 2.6841
+ },
+ {
+  "script": "gujr",
+  "role": "festive",
+  "word": "ધ્રુવી",
+  "em": 1.905
+ },
+ {
+  "script": "gujr",
+  "role": "festive",
+  "word": "પાર્થ",
+  "em": 2.0111
+ },
+ {
+  "script": "gujr",
+  "role": "festive",
+  "word": "આમંત્રણ",
+  "em": 3.9381
+ },
+ {
+  "script": "gujr",
+  "role": "calligraphy",
+  "word": "ધ્રુવી",
+  "em": 1.117
+ },
+ {
+  "script": "gujr",
+  "role": "calligraphy",
+  "word": "પાર્થ",
+  "em": 1.127
+ },
+ {
+  "script": "gujr",
+  "role": "calligraphy",
+  "word": "આમંત્રણ",
+  "em": 2.4231
+ },
+ {
+  "script": "gujr",
+  "role": "rounded",
+  "word": "ધ્રુવી",
+  "em": 1.5
+ },
+ {
+  "script": "gujr",
+  "role": "rounded",
+  "word": "પાર્થ",
+  "em": 1.51
+ },
+ {
+  "script": "gujr",
+  "role": "rounded",
+  "word": "આમંત્રણ",
+  "em": 3.0861
+ },
+ {
+  "script": "gujr",
+  "role": "sans",
+  "word": "ધ્રુવી",
+  "em": 1.52
+ },
+ {
+  "script": "gujr",
+  "role": "sans",
+  "word": "પાર્થ",
+  "em": 1.487
+ },
+ {
+  "script": "gujr",
+  "role": "sans",
+  "word": "આમંત્રણ",
+  "em": 3.2261
+ },
+ {
+  "script": "taml",
+  "role": "serif",
+  "word": "மீனாட்சி",
+  "em": 4.8881
+ },
+ {
+  "script": "taml",
+  "role": "serif",
+  "word": "கார்த்திக்",
+  "em": 4.9831
+ },
+ {
+  "script": "taml",
+  "role": "serif",
+  "word": "திருமணம்",
+  "em": 5.7311
+ },
+ {
+  "script": "taml",
+  "role": "strong",
+  "word": "மீனாட்சி",
+  "em": 4.8061
+ },
+ {
+  "script": "taml",
+  "role": "strong",
+  "word": "கார்த்திக்",
+  "em": 4.9281
+ },
+ {
+  "script": "taml",
+  "role": "strong",
+  "word": "திருமணம்",
+  "em": 5.837
+ },
+ {
+  "script": "taml",
+  "role": "festive",
+  "word": "மீனாட்சி",
+  "em": 4.8631
+ },
+ {
+  "script": "taml",
+  "role": "festive",
+  "word": "கார்த்திக்",
+  "em": 5.1061
+ },
+ {
+  "script": "taml",
+  "role": "festive",
+  "word": "திருமணம்",
+  "em": 5.8611
+ },
+ {
+  "script": "taml",
+  "role": "calligraphy",
+  "word": "மீனாட்சி",
+  "em": 3.8411
+ },
+ {
+  "script": "taml",
+  "role": "calligraphy",
+  "word": "கார்த்திக்",
+  "em": 4.5141
+ },
+ {
+  "script": "taml",
+  "role": "calligraphy",
+  "word": "திருமணம்",
+  "em": 4.6391
+ },
+ {
+  "script": "taml",
+  "role": "rounded",
+  "word": "மீனாட்சி",
+  "em": 4.205
+ },
+ {
+  "script": "taml",
+  "role": "rounded",
+  "word": "கார்த்திக்",
+  "em": 4.3761
+ },
+ {
+  "script": "taml",
+  "role": "rounded",
+  "word": "திருமணம்",
+  "em": 5.3311
+ },
+ {
+  "script": "taml",
+  "role": "sans",
+  "word": "மீனாட்சி",
+  "em": 4.3441
+ },
+ {
+  "script": "taml",
+  "role": "sans",
+  "word": "கார்த்திக்",
+  "em": 4.457
+ },
+ {
+  "script": "taml",
+  "role": "sans",
+  "word": "திருமணம்",
+  "em": 5.5661
+ },
+ {
+  "script": "knda",
+  "role": "serif",
+  "word": "ಅನನ್ಯಾ",
+  "em": 2.8381
+ },
+ {
+  "script": "knda",
+  "role": "serif",
+  "word": "ಸುಹಾಸ್",
+  "em": 3.3331
+ },
+ {
+  "script": "knda",
+  "role": "serif",
+  "word": "ಮದುವೆ",
+  "em": 3.0961
+ },
+ {
+  "script": "knda",
+  "role": "strong",
+  "word": "ಅನನ್ಯಾ",
+  "em": 2.6211
+ },
+ {
+  "script": "knda",
+  "role": "strong",
+  "word": "ಸುಹಾಸ್",
+  "em": 3.0931
+ },
+ {
+  "script": "knda",
+  "role": "strong",
+  "word": "ಮದುವೆ",
+  "em": 2.9231
+ },
+ {
+  "script": "knda",
+  "role": "rounded",
+  "word": "ಅನನ್ಯಾ",
+  "em": 2.9981
+ },
+ {
+  "script": "knda",
+  "role": "rounded",
+  "word": "ಸುಹಾಸ್",
+  "em": 3.345
+ },
+ {
+  "script": "knda",
+  "role": "rounded",
+  "word": "ಮದುವೆ",
+  "em": 3.15
+ },
+ {
+  "script": "knda",
+  "role": "sans",
+  "word": "ಅನನ್ಯಾ",
+  "em": 2.9941
+ },
+ {
+  "script": "knda",
+  "role": "sans",
+  "word": "ಸುಹಾಸ್",
+  "em": 3.3441
+ },
+ {
+  "script": "knda",
+  "role": "sans",
+  "word": "ಮದುವೆ",
+  "em": 3.0791
+ },
+ {
+  "script": "telu",
+  "role": "serif",
+  "word": "శ్రావ్య",
+  "em": 2.0211
+ },
+ {
+  "script": "telu",
+  "role": "serif",
+  "word": "కార్తీక్",
+  "em": 2.0391
+ },
+ {
+  "script": "telu",
+  "role": "serif",
+  "word": "వివాహం",
+  "em": 3.5291
+ },
+ {
+  "script": "telu",
+  "role": "strong",
+  "word": "శ్రావ్య",
+  "em": 1.842
+ },
+ {
+  "script": "telu",
+  "role": "strong",
+  "word": "కార్తీక్",
+  "em": 1.825
+ },
+ {
+  "script": "telu",
+  "role": "strong",
+  "word": "వివాహం",
+  "em": 3.0161
+ },
+ {
+  "script": "telu",
+  "role": "festive",
+  "word": "శ్రావ్య",
+  "em": 1.5467
+ },
+ {
+  "script": "telu",
+  "role": "festive",
+  "word": "కార్తీక్",
+  "em": 1.7467
+ },
+ {
+  "script": "telu",
+  "role": "festive",
+  "word": "వివాహం",
+  "em": 2.8081
+ },
+ {
+  "script": "telu",
+  "role": "rounded",
+  "word": "శ్రావ్య",
+  "em": 2.1261
+ },
+ {
+  "script": "telu",
+  "role": "rounded",
+  "word": "కార్తీక్",
+  "em": 2.272
+ },
+ {
+  "script": "telu",
+  "role": "rounded",
+  "word": "వివాహం",
+  "em": 3.78
+ },
+ {
+  "script": "telu",
+  "role": "sans",
+  "word": "శ్రావ్య",
+  "em": 1.85
+ },
+ {
+  "script": "telu",
+  "role": "sans",
+  "word": "కార్తీక్",
+  "em": 1.7481
+ },
+ {
+  "script": "telu",
+  "role": "sans",
+  "word": "వివాహం",
+  "em": 3.265
+ },
+ {
+  "script": "mlym",
+  "role": "serif",
+  "word": "അനുപമ",
+  "em": 4.1811
+ },
+ {
+  "script": "mlym",
+  "role": "serif",
+  "word": "അർജുൻ",
+  "em": 4.365
+ },
+ {
+  "script": "mlym",
+  "role": "serif",
+  "word": "ക്ഷണം",
+  "em": 3.4681
+ },
+ {
+  "script": "mlym",
+  "role": "festive",
+  "word": "അനുപമ",
+  "em": 4.455
+ },
+ {
+  "script": "mlym",
+  "role": "festive",
+  "word": "അർജുൻ",
+  "em": 4.5411
+ },
+ {
+  "script": "mlym",
+  "role": "festive",
+  "word": "ക്ഷണം",
+  "em": 3.7091
+ },
+ {
+  "script": "mlym",
+  "role": "calligraphy",
+  "word": "അനുപമ",
+  "em": 3.9522
+ },
+ {
+  "script": "mlym",
+  "role": "calligraphy",
+  "word": "അർജുൻ",
+  "em": 4.0866
+ },
+ {
+  "script": "mlym",
+  "role": "calligraphy",
+  "word": "ക്ഷണം",
+  "em": 2.9083
+ },
+ {
+  "script": "mlym",
+  "role": "rounded",
+  "word": "അനുപമ",
+  "em": 4.125
+ },
+ {
+  "script": "mlym",
+  "role": "rounded",
+  "word": "അർജുൻ",
+  "em": 4.315
+ },
+ {
+  "script": "mlym",
+  "role": "rounded",
+  "word": "ക്ഷണം",
+  "em": 3.3811
+ },
+ {
+  "script": "mlym",
+  "role": "sans",
+  "word": "അനുപമ",
+  "em": 3.8311
+ },
+ {
+  "script": "mlym",
+  "role": "sans",
+  "word": "അർജുൻ",
+  "em": 3.9058
+ },
+ {
+  "script": "mlym",
+  "role": "sans",
+  "word": "ക്ഷണം",
+  "em": 3.1661
+ },
+ {
+  "script": "beng",
+  "role": "serif",
+  "word": "ঐন্দ্রিলা",
+  "em": 2.742
+ },
+ {
+  "script": "beng",
+  "role": "serif",
+  "word": "অরিজিৎ",
+  "em": 3.0911
+ },
+ {
+  "script": "beng",
+  "role": "serif",
+  "word": "বিবাহ",
+  "em": 2.1011
+ },
+ {
+  "script": "beng",
+  "role": "strong",
+  "word": "ঐন্দ্রিলা",
+  "em": 2.5941
+ },
+ {
+  "script": "beng",
+  "role": "strong",
+  "word": "অরিজিৎ",
+  "em": 3.0391
+ },
+ {
+  "script": "beng",
+  "role": "strong",
+  "word": "বিবাহ",
+  "em": 1.9161
+ },
+ {
+  "script": "beng",
+  "role": "festive",
+  "word": "ঐন্দ্রিলা",
+  "em": 2.6441
+ },
+ {
+  "script": "beng",
+  "role": "festive",
+  "word": "অরিজিৎ",
+  "em": 3.0581
+ },
+ {
+  "script": "beng",
+  "role": "festive",
+  "word": "বিবাহ",
+  "em": 2.04
+ },
+ {
+  "script": "beng",
+  "role": "calligraphy",
+  "word": "ঐন্দ্রিলা",
+  "em": 2.272
+ },
+ {
+  "script": "beng",
+  "role": "calligraphy",
+  "word": "অরিজিৎ",
+  "em": 2.6931
+ },
+ {
+  "script": "beng",
+  "role": "calligraphy",
+  "word": "বিবাহ",
+  "em": 1.8541
+ },
+ {
+  "script": "beng",
+  "role": "rounded",
+  "word": "ঐন্দ্রিলা",
+  "em": 2.8481
+ },
+ {
+  "script": "beng",
+  "role": "rounded",
+  "word": "অরিজিৎ",
+  "em": 3.42
+ },
+ {
+  "script": "beng",
+  "role": "rounded",
+  "word": "বিবাহ",
+  "em": 2.1861
+ },
+ {
+  "script": "beng",
+  "role": "sans",
+  "word": "ঐন্দ্রিলা",
+  "em": 2.8191
+ },
+ {
+  "script": "beng",
+  "role": "sans",
+  "word": "অরিজিৎ",
+  "em": 3.307
+ },
+ {
+  "script": "beng",
+  "role": "sans",
+  "word": "বিবাহ",
+  "em": 2.03
+ },
+ {
+  "script": "guru",
+  "role": "serif",
+  "word": "ਸਿਮਰਨ",
+  "em": 2.6541
+ },
+ {
+  "script": "guru",
+  "role": "serif",
+  "word": "ਜਸਕਰਨ",
+  "em": 3.047
+ },
+ {
+  "script": "guru",
+  "role": "strong",
+  "word": "ਸਿਮਰਨ",
+  "em": 2.5831
+ },
+ {
+  "script": "guru",
+  "role": "strong",
+  "word": "ਜਸਕਰਨ",
+  "em": 2.9111
+ },
+ {
+  "script": "guru",
+  "role": "rounded",
+  "word": "ਸਿਮਰਨ",
+  "em": 2.56
+ },
+ {
+  "script": "guru",
+  "role": "rounded",
+  "word": "ਜਸਕਰਨ",
+  "em": 2.9211
+ },
+ {
+  "script": "guru",
+  "role": "sans",
+  "word": "ਸਿਮਰਨ",
+  "em": 2.472
+ },
+ {
+  "script": "guru",
+  "role": "sans",
+  "word": "ਜਸਕਰਨ",
+  "em": 2.8231
+ }
+]

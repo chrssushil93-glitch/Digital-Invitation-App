@@ -19,7 +19,8 @@ import { packOf } from "./lang";
 import type { ElId } from "./layout";
 import { ORNAMENTS, type OrnId } from "./ornaments";
 import { stageCurtain } from "./curtain";
-import { advance, devaOf, devaWidth, scaleOf, type TFontId } from "./docfonts";
+import { advance, devaOf, devaWidth, indicAdvance, indicOf, partnerOf, scaleOf, type TFontId } from "./docfonts";
+import { scriptOf, type Script } from "./langs";
 
 export const AW = 900;
 export const AH = 1600;
@@ -505,15 +506,24 @@ export function itemUrl(it: Extract<Item, { k: "orn" }>, t: Theme): string {
 
 export const fontOf = (f: FontRef, t: Theme): TFontId => (f === "display" || f === "body" || f === "script" ? t[f] : f);
 
-/** How a style is set in a given language: Devanagari has no capitals, no letter spacing and needs room for its marks. */
+/** The least line height each Indian alphabet needs for its marks above and below: [small text, large text]. */
+const LH: Record<Exclude<Script, "latn">, [number, number]> = {
+  deva: [1.45, 1.3], gujr: [1.45, 1.3], taml: [1.45, 1.3], knda: [1.55, 1.4], telu: [1.55, 1.4], mlym: [1.5, 1.35], beng: [1.45, 1.3], guru: [1.45, 1.3],
+};
+
+/**
+ * How a style is set in a given language. The Indian alphabets have no capitals and no letter spacing,
+ * are drawn by the typeface's partner at its size, and need room for their marks.
+ */
 export function setStyle(st: TStyle, t: Theme, lang: Lang): { font: TFontId; deva?: TFontId; size: number; lh: number; ls: number; caps: boolean; it: boolean; wt: number } {
   const font = fontOf(st.f, t);
   const lh = st.lh ?? 1.25;
   const wt = st.wt ?? 400;
-  if (lang === "en") return { font, deva: st.deva, size: st.s, lh, ls: st.ls ?? 0, caps: !!st.caps, it: !!st.it, wt };
-  const partner = devaOf(font, st.deva);
-  const size = st.s * (scaleOf(partner) / scaleOf(font)) * (st.dvs ?? 1);
-  return { font, deva: st.deva, size, lh: Math.max(lh, size < 60 ? 1.45 : 1.3), ls: 0, caps: false, it: false, wt };
+  const script = scriptOf(lang);
+  if (script === "latn") return { font, deva: st.deva, size: st.s, lh, ls: st.ls ?? 0, caps: !!st.caps, it: !!st.it, wt };
+  const size = st.s * (partnerOf(font, script, st.deva).scale / scaleOf(font)) * (st.dvs ?? 1);
+  const [small, large] = LH[script];
+  return { font, deva: st.deva, size, lh: Math.max(lh, size < 60 ? small : large), ls: 0, caps: false, it: false, wt };
 }
 
 const DEVA = /[\u0900-\u097F]/;
@@ -523,14 +533,23 @@ export const hasDeva = (text: string) => DEVA.test(text);
 /** Devanagari signs that sit on their letter: the measured widths count them with it. */
 const MARK = /[\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962\u0963]/;
 
-/** A text's width in em in a face (and its Devanagari partner), from the measured width of each character. */
-function widthEm(text: string, font: TFontId, o: { caps?: boolean; ls?: number; deva?: TFontId; wt?: number } = {}): number {
+/** Joiners steer how letters join and take no room of their own. */
+const JOINER = /[\u200C\u200D]/;
+
+/** A text's width in em in a face (and the faces that draw other alphabets for it), from the measured width of each character. */
+export function widthEm(text: string, font: TFontId, o: { caps?: boolean; ls?: number; deva?: TFontId; wt?: number } = {}): number {
   const dv = devaWidth(devaOf(font, o.deva));
   let em = 0;
+  let prev = "";
   for (const ch of Array.from(text)) {
-    if (MARK.test(ch)) continue;
-    em += /[\u0900-\u097F]/.test(ch) ? dv : advance(font, o.caps ? ch.toUpperCase() : ch);
+    const ind = indicOf(ch);
+    if (ind) em += indicAdvance(font, ind, ch, prev, o.deva);
+    else if (MARK.test(ch) || JOINER.test(ch)) {
+      prev = ch;
+      continue;
+    } else em += /[\u0900-\u097F]/.test(ch) ? dv : advance(font, o.caps ? ch.toUpperCase() : ch);
     if (ch !== " ") em += o.ls ?? 0;
+    prev = ch;
   }
   // the widths are of the regular cut; bolder ones run wider (about 8% at 700)
   return em * (1 + Math.max(0, (o.wt ?? 400) - 400) / 3700);

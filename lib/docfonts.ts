@@ -1,4 +1,5 @@
-import type { Lang } from "@/lib/designs";
+import { scriptOf, type Lang, type Script } from "@/lib/langs";
+import { INDIC_W } from "@/lib/indicwidths";
 
 /**
  * The typefaces invitation templates are set in. Each Latin face has a Devanagari partner, so the same
@@ -45,14 +46,95 @@ export const FONT_LABEL: Record<TFontId, string> = {
 };
 export const FONT_IDS = Object.keys(FONT_LABEL) as TFontId[];
 
-/** CSS font-family for a face, with its Devanagari partner (or an override) and fallbacks for either alphabet. */
+/**
+ * What each Devanagari face does on a card. The other Indian alphabets have a face for each role where one
+ * exists, so a template keeps its character in Tamil or Bengali: its serif stays a serif, its festive
+ * display face a festive one.
+ */
+export type Role = "serif" | "strong" | "festive" | "calligraphy" | "rounded" | "sans";
+type DevaFace = "tiro" | "rozha" | "eczar" | "yatra" | "amita" | "baloo" | "hind";
+export const ROLE: Record<DevaFace, Role> = { tiro: "serif", rozha: "strong", eczar: "strong", yatra: "festive", amita: "calligraphy", baloo: "rounded", hind: "sans" };
+/** Where an alphabet has no face for a role, the nearest it has. */
+const FALLBACK: Record<Role, Role[]> = {
+  serif: ["serif"], strong: ["strong", "serif"], festive: ["festive", "rounded", "serif"],
+  calligraphy: ["calligraphy", "festive", "serif"], rounded: ["rounded", "serif"], sans: ["sans", "serif"],
+};
+
+/** The Indian alphabets other than Devanagari. */
+export type Indic = Exclude<Script, "latn" | "deva">;
+/** The face that draws an alphabet for a typeface: CSS, size factor (as scale above), average letter width and measured widths. */
+export type Partner = { css: string; scale: number; w: number; t?: string };
+
+/** Each alphabet's faces by role: CSS (variables from app/fonts.ts) and scale. Widths are measured (lib/indicwidths.ts). */
+// Scales set by eye from a specimen of every alphabet beside Devanagari in each role: Tamil and Malayalam letters
+// fill their whole height and read large, Rasa, Farsan and Ramaraja draw small for their size.
+const INDIC_FACES: Record<Indic, Partial<Record<Role, [string, number]>>> = {
+  gujr: {
+    serif: ['var(--s-gu-serif),"Rasa"', 1], festive: ['var(--s-gu-festive),"Shrikhand"', 0.85], calligraphy: ['var(--s-gu-calligraphy),"Farsan"', 0.95],
+    rounded: ['var(--s-gu-rounded),"Baloo Bhai 2"', 0.85], sans: ['var(--s-gu-sans),"Hind Vadodara"', 0.8],
+  },
+  taml: {
+    serif: ['var(--s-ta-serif),"Tiro Tamil"', 0.85], strong: ['var(--s-ta-strong),"Noto Serif Tamil"', 0.85], festive: ['var(--s-ta-festive),"Arima"', 0.8],
+    calligraphy: ['var(--s-ta-calligraphy),"Kavivanar"', 0.8], rounded: ['var(--s-ta-rounded),"Baloo Thambi 2"', 0.8], sans: ['var(--s-ta-sans),"Hind Madurai"', 0.85],
+  },
+  knda: {
+    serif: ['var(--s-kn-serif),"Tiro Kannada"', 0.85], strong: ['var(--s-kn-strong),"Noto Serif Kannada"', 0.8],
+    rounded: ['var(--s-kn-rounded),"Baloo Tamma 2"', 0.85], sans: ['var(--s-kn-sans),"Noto Sans Kannada"', 0.8],
+  },
+  telu: {
+    serif: ['var(--s-te-serif),"Tiro Telugu"', 0.85], strong: ['var(--s-te-strong),"Noto Serif Telugu"', 0.85], festive: ['var(--s-te-festive),"Ramaraja"', 1],
+    rounded: ['var(--s-te-rounded),"Baloo Tammudu 2"', 0.8], sans: ['var(--s-te-sans),"Hind Guntur"', 0.8],
+  },
+  mlym: {
+    serif: ['var(--s-ml-serif),"Noto Serif Malayalam"', 0.85], festive: ['var(--s-ta-festive),"Arima"', 0.8], calligraphy: ['var(--s-ml-calligraphy),"Chilanka"', 0.95],
+    rounded: ['var(--s-ml-rounded),"Baloo Chettan 2"', 0.8], sans: ['var(--s-ml-sans),"Manjari"', 0.9],
+  },
+  beng: {
+    serif: ['var(--s-bn-serif),"Tiro Bangla"', 0.85], strong: ['var(--s-bn-strong),"Noto Serif Bengali"', 0.85], festive: ['var(--s-bn-festive),"Galada"', 0.8],
+    calligraphy: ['var(--s-bn-calligraphy),"Atma"', 0.85], rounded: ['var(--s-bn-rounded),"Baloo Da 2"', 0.85], sans: ['var(--s-bn-sans),"Hind Siliguri"', 0.8],
+  },
+  guru: {
+    serif: ['var(--s-pa-serif),"Tiro Gurmukhi"', 0.85], strong: ['var(--s-pa-strong),"Noto Serif Gurmukhi"', 0.85],
+    rounded: ['var(--s-pa-rounded),"Baloo Paaji 2"', 0.9], sans: ['var(--s-pa-sans),"Mukta Mahee"', 0.9],
+  },
+};
+/** The alphabets' faces in measuring order (tests/shots/measure.cjs): key, CSS variable, scale. */
+export const INDIC_LIST = (Object.entries(INDIC_FACES) as [Indic, Partial<Record<Role, [string, number]>>][]).flatMap(([sc, faces]) =>
+  (Object.entries(faces) as [Role, [string, number]][]).map(([role, [css]]) => ({ key: `${sc}-${role}`, script: sc, role, v: css.slice(4, css.indexOf(")")) })),
+);
+const NOTO: Record<Indic, string> = { gujr: "Gujarati", taml: "Tamil", knda: "Kannada", telu: "Telugu", mlym: "Malayalam", beng: "Bengali", guru: "Gurmukhi" };
+
+const partners = new Map<string, Partner>();
+/** The face that draws an alphabet for a typeface: for Devanagari its partner (or the override), for the others the face for the partner's role. */
+export function partnerOf(id: TFontId, script: Script, override?: TFontId): Partner {
+  const deva = devaOf(id, override);
+  if (script === "latn" || script === "deva") return { css: F[deva].css, scale: F[deva].scale, w: devaWidth(deva) };
+  const key = `${deva}|${script}`;
+  let p = partners.get(key);
+  if (!p) {
+    const faces = INDIC_FACES[script];
+    const role = FALLBACK[ROLE[deva as DevaFace] ?? "serif"].find((r) => faces[r]) ?? "serif";
+    const [css, scale] = faces[role]!;
+    const m = INDIC_W[`${script}-${role}`];
+    p = { css, scale, w: m?.w ?? 0.8, ...(m ? { t: m.t } : {}) };
+    partners.set(key, p);
+  }
+  return p;
+}
+
+/** CSS font-family for a face, with its Devanagari partner (or an override), the face for the language's own alphabet, and fallbacks. */
 export function stackFor(id: TFontId, lang: Lang, devaOverride?: TFontId): string {
   const face = F[id];
   const deva = devaOverride ?? face.deva;
   // Marathi has its own forms of a few letters; Tiro has a Marathi edition that draws them.
   const devaCss = deva === "tiro" && lang === "mr" ? 'var(--t-tiromr),"Tiro Devanagari Marathi",var(--f-tiro)' : F[deva].css;
   const fallback = face.generic === "sans-serif" ? '"Noto Sans Devanagari",system-ui,sans-serif' : '"Noto Serif Devanagari",Georgia,serif';
-  return deva === id ? `${id === "tiro" ? devaCss : face.css},${fallback}` : `${face.css},${devaCss},${fallback}`;
+  const head = deva === id ? (id === "tiro" ? devaCss : face.css) : `${face.css},${devaCss}`;
+  const script = scriptOf(lang);
+  if (script === "latn" || script === "deva") return `${head},${fallback}`;
+  // after the Latin and Devanagari faces, so they keep the letters and signs (dandas, ₹) the alphabets share
+  const noto = `"Noto ${face.generic === "sans-serif" ? "Sans" : "Serif"} ${NOTO[script]}"`;
+  return `${head},${partnerOf(id, script, devaOverride).css},${noto},${fallback}`;
 }
 
 export const scaleOf = (id: TFontId): number => F[id].scale;
@@ -94,3 +176,36 @@ export function advance(id: TFontId, ch: string): number {
 export const devaWidth = (id: TFontId): number => F[id].dv ?? 0.66;
 /** The face that draws Devanagari for a typeface: an override, or its usual partner. */
 export const devaOf = (id: TFontId, override?: TFontId): TFontId => override ?? F[id].deva;
+
+/** Where each alphabet starts in Unicode; its letters and signs take the next 128 code points. */
+const BLOCK: Record<Indic, number> = { beng: 0x980, guru: 0xa00, gujr: 0xa80, taml: 0xb80, telu: 0xc00, knda: 0xc80, mlym: 0xd00 };
+const BY_BLOCK = new Map<number, Indic>((Object.entries(BLOCK) as [Indic, number][]).map(([sc, b]) => [b, sc]));
+/** The alphabet (other than Devanagari) a character belongs to, from its Unicode block. */
+export const indicOf = (ch: string): Indic | undefined => BY_BLOCK.get((ch.codePointAt(0) ?? 0) & ~0x7f);
+/**
+ * How much of a letter's width it keeps after a virama, where the two join: half forms (Gujarati),
+ * letters set small below (Kannada, Telugu), conjuncts (Bengali, Gurmukhi, Malayalam). Tamil writes the
+ * pulli and keeps both letters whole.
+ */
+const JOIN: Record<Indic, number> = { gujr: 0.6, taml: 1, knda: 0.3, telu: 0.3, mlym: 0.5, beng: 0.4, guru: 0.4 };
+const VIRAMA = /[\u09CD\u0A4D\u0ACD\u0BCD\u0C4D\u0CCD\u0D4D]/;
+const LETTER = /\p{L}/u;
+const tables = new Map<string, number[]>();
+/**
+ * A character's advance in em in the face that draws its alphabet for a typeface: the measured width
+ * (a vowel sign or mark counts what it adds to its letter), less where it joins the letter before a virama.
+ */
+export function indicAdvance(id: TFontId, script: Indic, ch: string, prev = "", override?: TFontId): number {
+  const p = partnerOf(id, script, override);
+  const i = (ch.codePointAt(0) ?? 0) - BLOCK[script];
+  let adv = p.w;
+  if (p.t && i >= 0 && i < 128) {
+    let tb = tables.get(p.t);
+    if (!tb) {
+      tb = Array.from({ length: 128 }, (_, k) => parseInt(p.t!.slice(k * 2, k * 2 + 2), 36) / 100);
+      tables.set(p.t, tb);
+    }
+    adv = tb[i];
+  }
+  return VIRAMA.test(prev) && LETTER.test(ch) ? adv * JOIN[script] : adv;
+}

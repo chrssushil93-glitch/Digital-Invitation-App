@@ -54,8 +54,12 @@
   --info:#3d5f86; --info-wash:#e6edf5;
 
   /* ---- type */
-  --font-serif:var(--f-playfair),"Playfair Display",var(--f-tiro),"Tiro Devanagari Hindi","Noto Serif Devanagari",Georgia,serif;
-  --font-sans:var(--f-dmsans),"DM Sans",var(--f-hind),"Hind","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* the seven other Indian alphabets (app/fonts.ts); each face draws only its own, so one stack serves them all.
+     They come after the Latin and Devanagari faces, which keep the signs the alphabets share (dandas, ₹). */
+  --indic-serif:var(--s-gu-serif),var(--s-ta-serif),var(--s-kn-serif),var(--s-te-serif),var(--s-ml-serif),var(--s-bn-serif),var(--s-pa-serif);
+  --indic-sans:var(--s-gu-sans),var(--s-ta-sans),var(--s-kn-sans),var(--s-te-sans),var(--s-ml-sans),var(--s-bn-sans),var(--s-pa-sans);
+  --font-serif:var(--f-playfair),"Playfair Display",var(--f-tiro),"Tiro Devanagari Hindi","Noto Serif Devanagari",var(--indic-serif),Georgia,serif;
+  --font-sans:var(--f-dmsans),"DM Sans",var(--f-hind),"Hind","Noto Sans Devanagari",var(--indic-sans),system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --fs-12:.75rem; --fs-13:.8125rem; --fs-14:.875rem; --fs-15:.9375rem; --fs-16:1rem; --fs-17:1.0625rem; --fs-18:1.125rem;
   --fs-20:1.25rem; --fs-22:1.375rem; --fs-24:1.5rem; --fs-28:1.75rem; --fs-32:2rem; --fs-40:2.5rem; --fs-48:3rem; --fs-64:4rem;

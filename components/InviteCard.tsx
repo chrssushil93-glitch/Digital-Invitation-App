@@ -5,8 +5,9 @@ import type { Scene } from "@/lib/designs";
 import { fontFor, fontStack } from "@/lib/fonts";
 import { ELS, cleanLayout, isFree, type ElId } from "@/lib/layout";
 import DocCard from "@/components/DocCard";
-import CardItems, { animDelay, cardColours } from "@/components/CardItems";
-import { classicTheme, foilCss, tplId } from "@/lib/doc";
+import CardItems, { animDelay, cardColours, langOf } from "@/components/CardItems";
+import { classicTheme, fitFactor, foilCss, tplId } from "@/lib/doc";
+import { scriptOf } from "@/lib/langs";
 
 /** Image layers of each scene design, back to front: [class name, file in /scenes/<scene>/ or absolute path]. */
 const SCENE_LAYERS: Record<Scene, [string, string][]> = {
@@ -38,6 +39,20 @@ export default function InviteCard({ inv, lang, hideText = false, lazy = false }
   const d = designBy(inv.design);
   if (d.doc) return <DocCard inv={inv} lang={lang} doc={d.doc} id={tplId(d.n)} hideText={hideText} lazy={lazy} />;
   return <ClassicCard inv={inv} lang={lang} hideText={hideText} />;
+}
+
+/**
+ * How much the names on an original design are set smaller so a long name keeps whole: the newer Indian
+ * alphabets run wide, and a name split mid-word reads wrongly. Latin and Devanagari names keep the size
+ * they have always had. Sizes in artboard units (the card is 900 wide): a scene's names at 14% of the
+ * card across its middle 76%, a motif card's at 8.4% inside its padding.
+ */
+export function namesFit(names: string[], lang: Lang, scene: boolean): number {
+  const l = langOf(lang, ...names);
+  const sc = scriptOf(l);
+  if (sc === "latn" || sc === "deva") return 1;
+  const [size, boxW] = scene ? [126, 684] : [75.6, 784.8];
+  return Math.min(1, ...names.filter(Boolean).map((n) => fitFactor(n, size, boxW, "tiro", { lines: 2, lang: l })));
 }
 
 /** The original designs: a motif or an illustrated scene, with the text in the template's flowing layout. */
@@ -105,9 +120,10 @@ function ClassicCard({ inv, lang, hideText }: { inv: InviteData; lang: Lang; hid
 
   const cls = ["gcard", scene ? `sc sc-${scene}` : "mo", lay.bg ? "photobg" : "", colours.paper ? "paperbg" : ""].filter(Boolean).join(" ");
   const ink = colours.text.ink;
+  const nfit = namesFit([inv.n1, inv.n2], lang, !!scene);
   const cardStyle = {
     background: colours.paper?.css ?? d.a, color: ink, borderColor: ink, "--foil": foilCss(theme),
-    ...(colours.paper ? { "--sink": ink } : {}), ...fontVars,
+    ...(colours.paper ? { "--sink": ink } : {}), ...fontVars, ...(nfit < 1 ? { "--nfit": Math.round(nfit * 1000) / 1000 } : {}),
   } as CSSProperties;
 
   if (scene) {

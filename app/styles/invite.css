@@ -12,7 +12,7 @@
 .gcard.mo .gin{position:relative;z-index:2;flex:1;align-content:center;padding:4.8cqw 6.4cqw 8cqw;text-align:center;display:grid;gap:1.6cqw;
   font-family:var(--serif);font-size:3.8cqw}
 .gcard.mo .gk{font-size:calc(3.2cqw * var(--s,1));letter-spacing:.18em;text-transform:uppercase;margin:0}
-.gcard.mo .gn{font-family:var(--legacy-display);font-size:calc(8.4cqw * var(--s,1));line-height:1.1;margin:0;overflow-wrap:anywhere}
+.gcard.mo .gn{font-family:var(--legacy-display);font-size:calc(8.4cqw * var(--s,1) * var(--nfit,1));line-height:1.1;margin:0;overflow-wrap:anywhere}
 .gcard.mo .gamp{font-family:var(--legacy-display);font-size:calc(5.2cqw * var(--s,1))}
 .gcard.mo .gocc,.gcard.mo .gvenue{font-size:calc(3.8cqw * var(--s,1));margin:0}
 .gcard.mo .gwhen{font-size:calc(4cqw * var(--s,1));font-weight:600;letter-spacing:.04em;margin:2.4cqw 0 0}
@@ -42,9 +42,9 @@
 @font-face{font-family:"InviteBody";src:url(/fonts/montserrat-alt-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"InviteBody";src:url(/fonts/montserrat-alt-500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"InviteBody";src:url(/fonts/montserrat-alt-600.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{--script:"InviteScript",var(--f-rozha),"Rozha One","Noto Serif Devanagari",cursive;--serif:"InviteBody",var(--f-hind),"Hind","Noto Sans Devanagari",system-ui,sans-serif;
+:root{--script:"InviteScript",var(--f-rozha),"Rozha One","Noto Serif Devanagari",var(--indic-serif),cursive;--serif:"InviteBody",var(--f-hind),"Hind","Noto Sans Devanagari",var(--indic-sans),system-ui,sans-serif;
   /* the original designs' heading face; the app's own headings moved to Playfair Display, invitations keep theirs */
-  --legacy-display:var(--f-rozha),"Rozha One","Noto Serif Devanagari",Georgia,serif}
+  --legacy-display:var(--f-rozha),"Rozha One","Noto Serif Devanagari",var(--indic-serif),Georgia,serif}
 .scene{position:absolute;inset:0;overflow:hidden;container-type:inline-size;background:#f3d9c4}
 .scene .ly{position:absolute;display:block;max-width:none;height:auto;user-select:none;-webkit-user-drag:none}
 .scene .bg{inset:0;width:100%;height:100%;object-fit:cover}
@@ -60,7 +60,7 @@
 .scene-portico .stxt{top:21%}
 .scene-garden .stxt{top:22%}
 .gcard.sc .gk{font-family:var(--serif);font-weight:600;font-size:calc(2.8cqw * var(--s,1));letter-spacing:.24em;text-transform:uppercase;margin:0 0 .4em}
-.gcard.sc .sname{font-family:var(--script);font-weight:400;font-size:calc(14cqw * var(--s,1));line-height:1.05;margin:0;overflow-wrap:break-word;text-wrap:balance}
+.gcard.sc .sname{font-family:var(--script);font-weight:400;font-size:calc(14cqw * var(--s,1) * var(--nfit,1));line-height:1.05;margin:0;overflow-wrap:break-word;text-wrap:balance}
 .gcard.sc .samp{font-family:var(--serif);font-size:calc(5cqw * var(--s,1));line-height:1}
 .gcard.sc .socc{font-family:var(--serif);font-weight:600;font-size:calc(3.4cqw * var(--s,1));letter-spacing:.2em;text-transform:uppercase;margin:.7em 0 0}
 .sdet{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:10cqw 8% 4.4cqw;text-align:center;display:grid;gap:.3em;color:var(--sink,#5a1022);font-family:var(--serif);
@@ -178,8 +178,8 @@
 /* the host's own font for the names (lib/fonts.ts); after the card rules above so it wins */
 .gcard[data-font] .sname,.gcard[data-font] .gn{font-family:var(--nf);font-weight:var(--nw)}
 .gcard[data-font] .samp,.gcard[data-font] .gamp{font-family:var(--nf)}
-.gcard[data-font] .sname{font-size:calc(14cqw * var(--s,1) * var(--ns));line-height:1.2}
-.gcard[data-font] .gn{font-size:calc(8.4cqw * var(--s,1) * var(--ns) * 1.15);line-height:1.2}
+.gcard[data-font] .sname{font-size:calc(14cqw * var(--s,1) * var(--ns) * var(--nfit,1));line-height:1.2}
+.gcard[data-font] .gn{font-size:calc(8.4cqw * var(--s,1) * var(--ns) * 1.15 * var(--nfit,1));line-height:1.2}
 
 /* ---- cards drawn from a template document (lib/doc.ts, components/DocCard.tsx).
    The artwork is two images (behind and over the text); text sits in blocks placed on the 900 × 1600

@@ -56,7 +56,7 @@ const de: Pack = {
   },
   time: { clock: "24h", dropZero: true, from: "ab {t} Uhr", range: "{a} bis {b} Uhr" },
   samples: {
-    wedding: { n1: "Anna", n2: "Lukas", time_text: "ab 19:30 Uhr", venue: "Schloss Heidelberg", msg: "Mit dem Segen unserer Familien laden wir Sie herzlich ein, diesen besonderen Tag mit uns zu feiern." },
+    wedding: { n1: "Anna", n2: "Lukas", time_text: "ab 19:30 Uhr", venue: "Schloss Heidelberg", msg: "Mit dem Segen unserer Familien laden wir Sie ein, mit uns zu feiern." },
     birthday: { n1: "Paul", n2: "", time_text: "ab 15 Uhr", venue: "Spielscheune Sonnenschein, Köln", msg: "Paul wird 5! Kommt vorbei – mit Kuchen, Spielen und jeder Menge Spaß." },
     anniversary: { n1: "Sabine", n2: "Thomas", time_text: "ab 19 Uhr", venue: "Hotel Bayerischer Hof, München", msg: "Fünfundzwanzig gemeinsame Jahre. Feiern Sie mit uns unsere Silberhochzeit." },
     party: { n1: "Lena", n2: "", time_text: "ab 20 Uhr", venue: "Dachterrasse Skyline, Hamburg", msg: "Gutes Essen, Musik und noch bessere Gesellschaft. Feiert mit uns!" },
