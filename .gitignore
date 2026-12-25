@@ -5,3 +5,9 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+
+# local check stack (tests/stack): made-up keys, downloaded services, logs
+tests/stack/keys.env
+tests/stack/.bin/
+tests/stack/.*.pid
+tests/stack/.*.log
