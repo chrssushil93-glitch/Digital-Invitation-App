@@ -341,20 +341,20 @@ function BackgroundPanel() {
     <>
       <PanelSection title="Paper">
         <div className="papers">
-          <button type="button" className="paper" aria-pressed={own} onClick={() => !own && ed.setBackground({ paper: "", bg: "" })}>
+          <button type="button" className="paperopt" aria-pressed={own} onClick={() => !own && ed.setBackground({ paper: "", bg: "" })}>
             <span className="papersw tplsw" style={{ background: base.bg }}><Flower2 aria-hidden="true" /></span>
             <span className="papername">Template</span>
           </button>
           {PAPERS.map((p) => (
             <button
-              type="button" key={p.id} className="paper" aria-pressed={!layout.bg && layout.paper === p.id}
+              type="button" key={p.id} className="paperopt" aria-pressed={!layout.bg && layout.paper === p.id}
               onClick={() => ed.setBackground({ paper: p.id, bg: "" })}
             >
               <span className="papersw" style={{ background: p.css }} />
               <span className="papername">{p.label}</span>
             </button>
           ))}
-          <label className="paper" data-on={(!layout.bg && !!hex) || undefined}>
+          <label className="paperopt" data-on={(!layout.bg && !!hex) || undefined}>
             <span className={`papersw ownsw${hex ? " set" : ""}`} style={hex ? { background: hex } : undefined}>
               <input
                 type="color" value={hex || "#f3e3c7"} aria-label="Your own paper colour"
