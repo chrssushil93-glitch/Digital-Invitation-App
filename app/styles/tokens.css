@@ -1,65 +1,67 @@
 /* ==========================================================================
-   Nimantran design tokens
+   Nimantran Studio design tokens
    --------------------------------------------------------------------------
-   Paper, ink and a little gold: the app is the quiet table the invitations are
-   laid out on, so the invitations themselves carry the colour. Maroon (from the
-   logo's plate) marks what can be pressed; gold (from its न) is ornament only.
-   Every colour pair used for text meets WCAG AA (see /design).
+   The brand's four colours: ink #171411, ivory #F5F0E6, maroon #8C1F1D and gold #D4AF72.
+   The app is ivory paper with ink type, so the invitations carry the colour. Maroon marks what
+   can be pressed; gold is ornament on ivory and the type colour on ink and maroon (gold on ivory
+   is too pale to read). Every colour pair used for text meets WCAG AA (see /design).
    ========================================================================== */
 
 :root{
-  /* ---- surfaces */
-  --bg:#faf9f6;            /* page */
-  --bg-2:#f0eee9;          /* wells, canvas, secondary sections */
-  --bg-3:#e7e3dc;          /* pressed, deeper wells */
-  --surface:#ffffff;       /* cards, inputs, sheets */
-  --surface-2:#fcfbf9;     /* raised alternative */
-  --scrim:rgba(25,24,23,.48);
+  /* ---- surfaces: ivory paper */
+  --bg:#F5F0E6;            /* page: ivory */
+  --bg-2:#EDE6D9;          /* wells, canvas, secondary sections */
+  --bg-3:#E3DACA;          /* pressed, deeper wells */
+  --surface:#FFFCF7;       /* cards, inputs, sheets */
+  --surface-2:#FBF7F0;     /* raised alternative */
+  --scrim:rgba(23,20,17,.48);
 
-  /* ---- text */
-  --fg:#242321;            /* primary text 14.9:1 */
-  --fg-2:#4a4743;          /* strong secondary 8.8:1 */
-  --muted:#6b6760;         /* secondary text 5.3:1 */
-  --faint:#85817b;         /* icons, large meta text only 3.7:1 */
+  /* ---- text: ink */
+  --fg:#171411;            /* primary text: ink 16.2:1 */
+  --fg-2:#3E3631;          /* strong secondary 10.4:1 */
+  --muted:#675D54;         /* secondary text 5.7:1 */
+  --faint:#8A7F74;         /* icons, large meta text only 3.4:1 */
 
   /* ---- lines */
-  --line:#e8e5df;          /* dividers, card borders */
-  --line-2:#d9d5cd;        /* input borders, stronger dividers */
+  --line:#E2D9C9;          /* dividers, card borders */
+  --line-2:#CFC3AE;        /* input borders, stronger dividers */
 
   /* ---- brand: maroon = action */
-  --brand:#5e202b;
-  --brand-hover:#4c1922;
-  --brand-press:#3f141c;
-  --on-brand:#dfbd7f;      /* gold type on maroon 6.8:1 */
-  --brand-wash:#f5ecec;
-  --action:#5e202b;        /* links, selected text */
+  --brand:#8C1F1D;
+  --brand-hover:#771917;
+  --brand-press:#631412;
+  --on-brand:#F5F0E6;      /* ivory type on maroon 7.9:1 */
+  --brand-wash:#F3E4E0;
+  --action:#8C1F1D;        /* links, selected text 7.9:1 */
+  --focus:#8C1F1D;         /* focus rings and focused fields */
 
-  /* ---- accent: gold = ornament */
-  --accent:#b79a70;        /* lines, icons, highlights (not for small text) */
-  --accent-text:#7d6239;   /* gold for text 5.4:1 */
-  --accent-wash:#f4eee4;
-  --foil:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent);
+  /* ---- accent: gold = ornament (never small type on ivory) */
+  --accent:#D4AF72;        /* lines, icons, highlights */
+  --accent-text:#74582F;   /* gold-brown for type on ivory 5.8:1 */
+  --accent-wash:#F2E8D6;
+  --foil:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent);
 
-  /* ---- dark card (footer, premium, intro): the logo's own background */
-  --dark:#191817;
-  --dark-2:#232120;
-  --dark-line:#34312d;
-  --on-dark:#f2efe9;
-  --on-dark-muted:#a9a49c;
+  /* ---- ink card (footer, premium, intro): gold and ivory on ink */
+  --dark:#171411;
+  --dark-2:#221D19;
+  --dark-line:#3A322B;
+  --on-dark:#F5F0E6;
+  --on-dark-muted:#B4AA9C;
 
   /* ---- status: always paired with a word or icon, never colour alone */
-  --ok:#2f6e4e;   --ok-wash:#e7f1ea;
-  --warn:#94600f; --warn-wash:#f8eedc;
-  --bad:#a93b2c;  --bad-wash:#f8e7e3;
-  --info:#3d5f86; --info-wash:#e6edf5;
+  --ok:#2F6E4E;   --ok-wash:#E6EFE6;
+  --warn:#8A5A0E; --warn-wash:#F6EBD6;
+  --bad:#A93B2C;  --bad-wash:#F6E4DE;
+  --info:#3D5F86; --info-wash:#E5EBF1;
 
   /* ---- type */
   /* the seven other Indian alphabets (app/fonts.ts); each face draws only its own, so one stack serves them all.
      They come after the Latin and Devanagari faces, which keep the signs the alphabets share (dandas, ₹). */
   --indic-serif:var(--s-gu-serif),var(--s-ta-serif),var(--s-kn-serif),var(--s-te-serif),var(--s-ml-serif),var(--s-bn-serif),var(--s-pa-serif);
   --indic-sans:var(--s-gu-sans),var(--s-ta-sans),var(--s-kn-sans),var(--s-te-sans),var(--s-ml-sans),var(--s-bn-sans),var(--s-pa-sans);
-  --font-serif:var(--f-playfair),"Playfair Display",var(--f-tiro),"Tiro Devanagari Hindi","Noto Serif Devanagari",var(--indic-serif),Georgia,serif;
-  --font-sans:var(--f-dmsans),"DM Sans",var(--f-hind),"Hind","Noto Sans Devanagari",var(--indic-sans),system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* the brand's faces: Playfair Display for headings, Montserrat for text, Poppins for Hindi and Marathi */
+  --font-serif:var(--f-playfair),"Playfair Display",var(--f-poppins),"Poppins","Noto Serif Devanagari",var(--indic-serif),Georgia,serif;
+  --font-sans:var(--f-montserrat),"Montserrat",var(--f-poppins),"Poppins","Noto Sans Devanagari",var(--indic-sans),system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --fs-12:.75rem; --fs-13:.8125rem; --fs-14:.875rem; --fs-15:.9375rem; --fs-16:1rem; --fs-17:1.0625rem; --fs-18:1.125rem;
   --fs-20:1.25rem; --fs-22:1.375rem; --fs-24:1.5rem; --fs-28:1.75rem; --fs-32:2rem; --fs-40:2.5rem; --fs-48:3rem; --fs-64:4rem;
@@ -80,15 +82,15 @@
   --r-1:6px; --r-2:10px; --r-3:14px; --r-4:20px; --r-5:28px; --r-pill:999px;
 
   /* ---- elevation: warm, layered, never grey */
-  --sh-xs:0 1px 2px rgba(42,34,24,.06);
-  --sh-sm:0 1px 2px rgba(42,34,24,.05),0 2px 8px rgba(42,34,24,.05);
-  --sh-md:0 1px 3px rgba(42,34,24,.05),0 8px 24px rgba(42,34,24,.08);
-  --sh-lg:0 2px 6px rgba(42,34,24,.05),0 20px 48px rgba(42,34,24,.12);
-  --sh-xl:0 6px 14px rgba(42,34,24,.06),0 32px 80px rgba(42,34,24,.18);
+  --sh-xs:0 1px 2px rgba(23,20,17,.06);
+  --sh-sm:0 1px 2px rgba(23,20,17,.05),0 2px 8px rgba(23,20,17,.05);
+  --sh-md:0 1px 3px rgba(23,20,17,.05),0 8px 24px rgba(23,20,17,.08);
+  --sh-lg:0 2px 6px rgba(23,20,17,.05),0 20px 48px rgba(23,20,17,.12);
+  --sh-xl:0 6px 14px rgba(23,20,17,.06),0 32px 80px rgba(23,20,17,.18);
   /* printed stationery lying on the table */
   --sh-paper:0 1px 1px rgba(48,32,16,.08),0 3px 6px rgba(48,32,16,.06),0 14px 30px -10px rgba(48,32,16,.32);
   --sh-paper-lift:0 2px 2px rgba(48,32,16,.06),0 8px 14px rgba(48,32,16,.08),0 30px 50px -14px rgba(48,32,16,.38);
-  --ring:0 0 0 3px color-mix(in srgb,var(--accent) 40%,transparent);
+  --ring:0 0 0 3px color-mix(in srgb,var(--focus) 24%,transparent);
   --ring-bad:0 0 0 3px color-mix(in srgb,var(--bad) 22%,transparent);
 
   /* ---- motion */
@@ -101,20 +103,21 @@
   --z-sticky:20; --z-nav:40; --z-pop:50; --z-sheet:60; --z-modal:70; --z-toast:80; --z-tip:90;
 
   /* ---- charts (admin, analytics) */
-  --series-1:#5e202b; --series-2:#b79a70; --series-3:#6f8f7a; --series-4:#8a96b3; --chart-grid:#ece8e1;
+  --series-1:#8C1F1D; --series-2:#A98345; --series-3:#6f8f7a; --series-4:#8a96b3; --chart-grid:#E8E0D2;
 
   color-scheme:light;
 }
 
-/* Dark: the same table at night. Maroon lifts slightly so buttons still read as maroon. */
+/* Dark: ink paper with ivory type; gold takes over as the action colour, and maroon lifts so buttons still read as maroon.
+   The device setting and the switch use the same values. */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#191817; --bg-2:#131211; --bg-3:#0e0d0c; --surface:#22201e; --surface-2:#2a2825; --scrim:rgba(0,0,0,.62);
-  --fg:#f2efe9; --fg-2:#d8d3ca; --muted:#a9a49c; --faint:#8a857d;
-  --line:#33302c; --line-2:#45413b;
-  --brand:#6b2532; --brand-hover:#7a2b39; --brand-press:#561d28; --on-brand:#e8c98c; --brand-wash:#2f1a1d; --action:#e3c48e;
-  --accent:#c9ae85; --accent-text:#d4b98f; --accent-wash:#2b261f;
-  --dark:#0f0e0d; --dark-2:#1a1817; --dark-line:#2c2926;
-  --ok:#6cc294; --ok-wash:#15281d; --warn:#e3ae5a; --warn-wash:#2c2112; --bad:#ec8c7c; --bad-wash:#2e1714; --info:#8db2da; --info-wash:#16212d;
+  --bg:#171411; --bg-2:#110E0C; --bg-3:#0B0908; --surface:#221D19; --surface-2:#2B2520; --scrim:rgba(0,0,0,.62);
+  --fg:#F5F0E6; --fg-2:#DCD3C5; --muted:#B4AA9C; --faint:#8F857A;
+  --line:#352E28; --line-2:#4A4038;
+  --brand:#9B2522; --brand-hover:#AC2B27; --brand-press:#84201D; --on-brand:#F5F0E6; --brand-wash:#2E1715; --action:#D4AF72; --focus:#D4AF72;
+  --accent:#D4AF72; --accent-text:#D4AF72; --accent-wash:#2A231B;
+  --dark:#0F0C0A; --dark-2:#1B1714; --dark-line:#2E2722;
+  --ok:#6CC294; --ok-wash:#15281D; --warn:#E3AE5A; --warn-wash:#2C2112; --bad:#EC8C7C; --bad-wash:#2E1714; --info:#8DB2DA; --info-wash:#16212D;
   --sh-xs:0 1px 2px rgba(0,0,0,.4);
   --sh-sm:0 1px 2px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25);
   --sh-md:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
@@ -122,17 +125,17 @@
   --sh-xl:0 6px 14px rgba(0,0,0,.45),0 32px 80px rgba(0,0,0,.55);
   --sh-paper:0 1px 1px rgba(0,0,0,.4),0 3px 6px rgba(0,0,0,.3),0 14px 30px -10px rgba(0,0,0,.6);
   --sh-paper-lift:0 2px 2px rgba(0,0,0,.4),0 8px 14px rgba(0,0,0,.35),0 30px 50px -14px rgba(0,0,0,.7);
-  --series-1:#c9ae85; --series-2:#b0475a; --series-3:#7fae92; --series-4:#9aa7c6; --chart-grid:#2c2926;
+  --series-1:#D4AF72; --series-2:#C25450; --series-3:#7fae92; --series-4:#9aa7c6; --chart-grid:#2E2722;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#191817; --bg-2:#131211; --bg-3:#0e0d0c; --surface:#22201e; --surface-2:#2a2825; --scrim:rgba(0,0,0,.62);
-  --fg:#f2efe9; --fg-2:#d8d3ca; --muted:#a9a49c; --faint:#8a857d;
-  --line:#33302c; --line-2:#45413b;
-  --brand:#6b2532; --brand-hover:#7a2b39; --brand-press:#561d28; --on-brand:#e8c98c; --brand-wash:#2f1a1d; --action:#e3c48e;
-  --accent:#c9ae85; --accent-text:#d4b98f; --accent-wash:#2b261f;
-  --dark:#0f0e0d; --dark-2:#1a1817; --dark-line:#2c2926;
-  --ok:#6cc294; --ok-wash:#15281d; --warn:#e3ae5a; --warn-wash:#2c2112; --bad:#ec8c7c; --bad-wash:#2e1714; --info:#8db2da; --info-wash:#16212d;
+  --bg:#171411; --bg-2:#110E0C; --bg-3:#0B0908; --surface:#221D19; --surface-2:#2B2520; --scrim:rgba(0,0,0,.62);
+  --fg:#F5F0E6; --fg-2:#DCD3C5; --muted:#B4AA9C; --faint:#8F857A;
+  --line:#352E28; --line-2:#4A4038;
+  --brand:#9B2522; --brand-hover:#AC2B27; --brand-press:#84201D; --on-brand:#F5F0E6; --brand-wash:#2E1715; --action:#D4AF72; --focus:#D4AF72;
+  --accent:#D4AF72; --accent-text:#D4AF72; --accent-wash:#2A231B;
+  --dark:#0F0C0A; --dark-2:#1B1714; --dark-line:#2E2722;
+  --ok:#6CC294; --ok-wash:#15281D; --warn:#E3AE5A; --warn-wash:#2C2112; --bad:#EC8C7C; --bad-wash:#2E1714; --info:#8DB2DA; --info-wash:#16212D;
   --sh-xs:0 1px 2px rgba(0,0,0,.4);
   --sh-sm:0 1px 2px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.25);
   --sh-md:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
@@ -140,7 +143,7 @@
   --sh-xl:0 6px 14px rgba(0,0,0,.45),0 32px 80px rgba(0,0,0,.55);
   --sh-paper:0 1px 1px rgba(0,0,0,.4),0 3px 6px rgba(0,0,0,.3),0 14px 30px -10px rgba(0,0,0,.6);
   --sh-paper-lift:0 2px 2px rgba(0,0,0,.4),0 8px 14px rgba(0,0,0,.35),0 30px 50px -14px rgba(0,0,0,.7);
-  --series-1:#c9ae85; --series-2:#b0475a; --series-3:#7fae92; --series-4:#9aa7c6; --chart-grid:#2c2926;
+  --series-1:#D4AF72; --series-2:#C25450; --series-3:#7fae92; --series-4:#9aa7c6; --chart-grid:#2E2722;
   color-scheme:dark;
 }
 :root[data-theme="light"]{color-scheme:light}
@@ -150,12 +153,12 @@
   --sunk:var(--bg-2);
   --maroon:var(--brand); --maroon-hover:var(--brand-hover); --on-maroon:var(--on-brand);
   --gold:var(--accent); --gold-ink:var(--accent-text);
-  --accent-ink:var(--action); --brand-word:#5e202b;
+  --accent-ink:var(--action); --brand-word:#8C1F1D;
   --ink:var(--dark); --ink-line:var(--dark-line); --on-ink:var(--on-dark); --on-ink-muted:var(--on-dark-muted);
   --ok-bg:var(--ok-wash); --warn-bg:var(--warn-wash); --bad-bg:var(--bad-wash);
   --shadow:var(--sh-sm); --radius:var(--r-4);
   --display:var(--font-serif); --body:var(--font-sans);
   --mkring:none;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand-word:#c19651;--mkring:inset 0 0 0 1px rgba(255,236,220,.16)}}
-:root[data-theme="dark"]{--brand-word:#c19651;--mkring:inset 0 0 0 1px rgba(255,236,220,.16)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand-word:#D4AF72;--mkring:inset 0 0 0 1px rgba(245,240,230,.16)}}
+:root[data-theme="dark"]{--brand-word:#D4AF72;--mkring:inset 0 0 0 1px rgba(245,240,230,.16)}

@@ -103,8 +103,8 @@
 
 /* watermark: the host's logo tiled across the card until the invitation is paid for */
 .wm{position:absolute;inset:0;z-index:15;pointer-events:none;overflow:hidden}
-.wmtile{position:absolute;inset:-60%;background-repeat:repeat;background-size:150px auto;background-position:center;opacity:.2;transform:rotate(-28deg);mix-blend-mode:multiply}
-.wmbadge{position:absolute;top:12px;right:12px;background:rgba(38,18,20,.78);color:#fbefe0;font-size:var(--fs-12);font-weight:600;
+.wmtile{position:absolute;inset:-60%;background-repeat:repeat;background-size:190px auto;background-position:center;opacity:.2;transform:rotate(-28deg);mix-blend-mode:multiply}
+.wmbadge{position:absolute;top:12px;right:12px;background:rgba(23,20,17,.78);color:#F5F0E6;font-size:var(--fs-12);font-weight:600;
   padding:.2rem .65rem;border-radius:var(--r-pill);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 
 /* what a save did, or that there are changes not saved yet */

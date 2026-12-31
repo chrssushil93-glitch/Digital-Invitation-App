@@ -9,7 +9,7 @@ import InviteReveal, { opensWithCurtain } from "@/components/InviteReveal";
 import InviteCard from "@/components/InviteCard";
 import DoorCredit from "@/components/DoorCredit";
 import MusicPlayer from "@/components/MusicPlayer";
-import { Monogram } from "@/components/BrandLogo";
+import { BrandIcon } from "@/components/BrandMarks";
 import { getSettings } from "@/lib/settings";
 import { fontCssUrl, fontFor } from "@/lib/fonts";
 import Icon from "@/components/Icon";
@@ -201,7 +201,7 @@ export default async function GuestPage({ params, searchParams }: { params: { sl
           )}
           <footer className="gfooter">
             <p className="gmade">
-              <a href="/">{!s.logoVersion && <Monogram />}<span>{g.foot.replace("Nimantran", s.siteName)}</span></a>
+              <a href="/">{!s.logoVersion && <BrandIcon />}<span>{g.foot.replace("Nimantran", s.siteName)}</span></a>
             </p>
             {!opensWithCurtain(inv.design) && <DoorCredit />}
           </footer>

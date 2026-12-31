@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Bell, ChevronRight, Copy, Download, Heart, House, LayoutTemplate, Mail, Plus, Search, Share2, Upload, UsersRound } from "lucide-react";
 import DesignArt from "@/components/DesignArt";
+import { BrandIcon, FullLogo, StackedLogo } from "@/components/BrandMarks";
 import { BusyDemo, OverlayDemos, RangeDemo, StepperDemo } from "@/components/DesignDemos";
 import EmptyState, { EmptyArtwork, type EmptyArt } from "@/components/EmptyState";
 import SiteFooter from "@/components/SiteFooter";
@@ -11,53 +12,62 @@ import "./design.css";
 
 export const metadata: Metadata = {
   title: "Design system",
-  description: "Nimantran's design language: colour, type, spacing, components and states.",
+  description: "Nimantran Studio's design language: logo, colour, type, spacing, components and states.",
   robots: { index: false },
 };
 
 type Swatch = { token: string; name: string; light: string; dark: string; use: string; ratio?: string };
 
+/** The brand sheet's four colours, for screen and for print. */
+const BRAND_COLOURS = [
+  { name: "Ink", hex: "#171411", cmyk: "C30 M35 Y40 K95", use: "Type on ivory; the footer, the intro and dark mode" },
+  { name: "Ivory", hex: "#F5F0E6", cmyk: "C4 M5 Y11 K0", use: "The page; type on ink and maroon" },
+  { name: "Maroon", hex: "#8C1F1D", cmyk: "C28 M98 Y93 K32", use: "What can be pressed; the logo on ivory" },
+  { name: "Gold", hex: "#D4AF72", cmyk: "C15 M30 Y60 K5", use: "The logo on ink and maroon; ornament" },
+];
+
 const COLOURS: { group: string; note: string; items: Swatch[] }[] = [
   {
     group: "Paper",
-    note: "The table the invitations lie on. Warm neutrals, never grey.",
+    note: "Ivory, the brand's paper. Warm neutrals, never grey.",
     items: [
-      { token: "--bg", name: "Page", light: "#FAF9F6", dark: "#191817", use: "Page background" },
-      { token: "--bg-2", name: "Well", light: "#F0EEE9", dark: "#131211", use: "Wells, canvas, secondary sections" },
-      { token: "--surface", name: "Card", light: "#FFFFFF", dark: "#22201E", use: "Cards, inputs, sheets" },
-      { token: "--line", name: "Hairline", light: "#E8E5DF", dark: "#33302C", use: "Dividers, card borders" },
-      { token: "--line-2", name: "Rule", light: "#D9D5CD", dark: "#45413B", use: "Input borders" },
+      { token: "--bg", name: "Ivory", light: "#F5F0E6", dark: "#171411", use: "Page background" },
+      { token: "--bg-2", name: "Well", light: "#EDE6D9", dark: "#110E0C", use: "Wells, canvas, secondary sections" },
+      { token: "--surface", name: "Card", light: "#FFFCF7", dark: "#221D19", use: "Cards, inputs, sheets" },
+      { token: "--line", name: "Hairline", light: "#E2D9C9", dark: "#352E28", use: "Dividers, card borders" },
+      { token: "--line-2", name: "Rule", light: "#CFC3AE", dark: "#4A4038", use: "Input borders" },
     ],
   },
   {
     group: "Ink",
     note: "Text. Every pair meets WCAG AA on the page background.",
     items: [
-      { token: "--fg", name: "Ink", light: "#242321", dark: "#F2EFE9", use: "Headings and body", ratio: "14.9 : 1" },
-      { token: "--fg-2", name: "Soft ink", light: "#4A4743", dark: "#D8D3CA", use: "Strong secondary text", ratio: "8.8 : 1" },
-      { token: "--muted", name: "Pencil", light: "#6B6760", dark: "#A9A49C", use: "Secondary text, labels", ratio: "5.3 : 1" },
-      { token: "--faint", name: "Graphite", light: "#85817B", dark: "#8A857D", use: "Icons and large text only", ratio: "3.7 : 1" },
+      { token: "--fg", name: "Ink", light: "#171411", dark: "#F5F0E6", use: "Headings and body", ratio: "16.2 : 1" },
+      { token: "--fg-2", name: "Soft ink", light: "#3E3631", dark: "#DCD3C5", use: "Strong secondary text", ratio: "10.4 : 1" },
+      { token: "--muted", name: "Pencil", light: "#675D54", dark: "#B4AA9C", use: "Secondary text, labels", ratio: "5.7 : 1" },
+      { token: "--faint", name: "Graphite", light: "#8A7F74", dark: "#8F857A", use: "Icons and large text only", ratio: "3.4 : 1" },
     ],
   },
   {
     group: "Maroon and gold",
-    note: "From the logo. Maroon marks what can be pressed; gold is ornament, never the only signal.",
+    note: "Maroon marks what can be pressed. Gold is ornament on ivory, and the type colour on ink and maroon: gold on ivory is too pale to read.",
     items: [
-      { token: "--brand", name: "Maroon", light: "#5E202B", dark: "#6B2532", use: "Primary buttons, the seal" },
-      { token: "--on-brand", name: "Gilt", light: "#DFBD7F", dark: "#E8C98C", use: "Type on maroon", ratio: "6.8 : 1" },
-      { token: "--accent", name: "Gold leaf", light: "#B79A70", dark: "#C9AE85", use: "Rules, lozenges, focus ring" },
-      { token: "--accent-text", name: "Old gold", light: "#7D6239", dark: "#D4B98F", use: "Gold you can read", ratio: "5.4 : 1" },
-      { token: "--dark", name: "Lacquer", light: "#191817", dark: "#0F0E0D", use: "Footer, premium cards, the intro" },
+      { token: "--brand", name: "Maroon", light: "#8C1F1D", dark: "#9B2522", use: "Primary buttons, the seal" },
+      { token: "--on-brand", name: "Ivory on maroon", light: "#F5F0E6", dark: "#F5F0E6", use: "Type on maroon", ratio: "7.9 : 1" },
+      { token: "--action", name: "Action", light: "#8C1F1D", dark: "#D4AF72", use: "Links, selected text, focus", ratio: "7.9 : 1" },
+      { token: "--accent", name: "Gold", light: "#D4AF72", dark: "#D4AF72", use: "Rules, lozenges, ornament" },
+      { token: "--accent-text", name: "Old gold", light: "#74582F", dark: "#D4AF72", use: "Gold you can read on ivory", ratio: "5.8 : 1" },
+      { token: "--dark", name: "Ink card", light: "#171411", dark: "#0F0C0A", use: "Footer, premium cards, the intro" },
     ],
   },
   {
     group: "Status",
     note: "Always with a word or an icon, never colour alone.",
     items: [
-      { token: "--ok", name: "Coming", light: "#2F6E4E", dark: "#6CC294", use: "Live, accepted, saved", ratio: "5.2 : 1" },
-      { token: "--warn", name: "Maybe", light: "#94600F", dark: "#E3AE5A", use: "Pending, needs attention", ratio: "4.6 : 1" },
-      { token: "--bad", name: "Can’t come", light: "#A93B2C", dark: "#EC8C7C", use: "Declined, errors, delete", ratio: "5.2 : 1" },
-      { token: "--info", name: "Note", light: "#3D5F86", dark: "#8DB2DA", use: "Tips and information", ratio: "5.6 : 1" },
+      { token: "--ok", name: "Coming", light: "#2F6E4E", dark: "#6CC294", use: "Live, accepted, saved", ratio: "5.3 : 1" },
+      { token: "--warn", name: "Maybe", light: "#8A5A0E", dark: "#E3AE5A", use: "Pending, needs attention", ratio: "5.2 : 1" },
+      { token: "--bad", name: "Can’t come", light: "#A93B2C", dark: "#EC8C7C", use: "Declined, errors, delete", ratio: "5.5 : 1" },
+      { token: "--info", name: "Note", light: "#3D5F86", dark: "#8DB2DA", use: "Tips and information", ratio: "5.8 : 1" },
     ],
   },
 ];
@@ -67,11 +77,11 @@ const TYPE = [
   { cls: "t-h1", label: "Heading 1", spec: "Playfair Display 400 · 34–56px · −1.8%", sample: "Meera & Kabir are getting married" },
   { cls: "t-h2", label: "Heading 2", spec: "Playfair Display 400 · 27–40px", sample: "Five functions, one link" },
   { cls: "t-h3", label: "Heading 3", spec: "Playfair Display 400 · 21–26px", sample: "Sangeet at Fateh Garh" },
-  { cls: "t-h4", label: "Heading 4", spec: "DM Sans 600 · 17px", sample: "Reply by 20 January" },
-  { cls: "t-lead", label: "Lead", spec: "DM Sans 400 · 17–20px · pencil", sample: "Pick a design, add your names and date, and share one link on WhatsApp." },
-  { cls: "t-body", label: "Body", spec: "DM Sans 400 · 16px / 1.6", sample: "Guests reply with a tap and you see who has opened it. No app or sign-up for guests." },
-  { cls: "t-note", label: "Note", spec: "DM Sans 400 · 14px · pencil", sample: "Drafts are private. Publish one to get a link for your guests." },
-  { cls: "t-meta", label: "Meta", spec: "DM Sans 400 · 13px · pencil", sample: "Wedding · Saturday, 14 February 2027" },
+  { cls: "t-h4", label: "Heading 4", spec: "Montserrat 600 · 17px", sample: "Reply by 20 January" },
+  { cls: "t-lead", label: "Lead", spec: "Montserrat 400 · 17–20px · pencil", sample: "Pick a design, add your names and date, and share one link on WhatsApp." },
+  { cls: "t-body", label: "Body", spec: "Montserrat 400 · 16px / 1.6", sample: "Guests reply with a tap and you see who has opened it. No app or sign-up for guests." },
+  { cls: "t-note", label: "Note", spec: "Montserrat 400 · 14px · pencil", sample: "Drafts are private. Publish one to get a link for your guests." },
+  { cls: "t-meta", label: "Meta", spec: "Montserrat 400 · 13px · pencil", sample: "Wedding · Saturday, 14 February 2027" },
 ];
 
 const SPACE = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128];
@@ -81,7 +91,7 @@ const MOTION = [["--t-fast", "120ms", "Presses, hovers"], ["--t-base", "200ms", 
 const ARTS: EmptyArt[] = ["envelope", "door", "pen", "guests", "search", "calendar", "heart", "chart"];
 
 const SECTIONS = [
-  ["principles", "Principles"], ["colour", "Colour"], ["type", "Type"], ["space", "Space and shape"], ["buttons", "Buttons"], ["forms", "Forms"],
+  ["principles", "Principles"], ["logo", "Logo"], ["colour", "Colour"], ["type", "Type"], ["space", "Space and shape"], ["buttons", "Buttons"], ["forms", "Forms"],
   ["labels", "Labels"], ["cards", "Cards"], ["navigation", "Navigation"], ["feedback", "Feedback"], ["empty", "Empty states"], ["motion", "Motion"],
 ];
 
@@ -91,11 +101,11 @@ export default function DesignSystem() {
       <SiteHeader />
       <main id="main" className="ds">
         <header className="dshero">
-          <p className="eyebrow">Nimantran design system</p>
+          <p className="eyebrow">Nimantran Studio design system</p>
           <h1 className="display">Paper, ink and a little gold</h1>
           <p className="lead">
-            The app is the quiet table the invitations are laid out on. The invitations carry the colour; the interface stays out of their way, and every
-            screen, state and message speaks the same language.
+            Ivory paper, ink type, maroon for what you press and gold for the logo and its ornament. The invitations carry the colour; the interface stays
+            out of their way, and every screen, state and message speaks the same language.
           </p>
         </header>
 
@@ -107,16 +117,80 @@ export default function DesignSystem() {
           <h2>Principles</h2>
           <ol className="dsprinciples">
             <li><b>The invitation is the hero.</b><span>Templates and the editor get the colour, the motion and the space. Chrome is neutral paper and ink.</span></li>
-            <li><b>Maroon means press.</b><span>One primary action per view, in maroon with gilt type. Gold is ornament: rules, lozenges, the focus ring.</span></li>
-            <li><b>Editorial type.</b><span>Playfair Display for anything a person would read aloud, DM Sans for everything they operate. Devanagari falls back to Tiro and Hind.</span></li>
+            <li><b>Maroon means press.</b><span>One primary action per view, in maroon with ivory type. Gold is ornament on ivory, and type on ink and maroon.</span></li>
+            <li><b>Editorial type.</b><span>Playfair Display for anything a person would read aloud, Montserrat for everything they operate, Poppins for Hindi and Marathi.</span></li>
             <li><b>Every state is designed.</b><span>Empty, loading, error, success and offline each have a drawing, a sentence and a next step.</span></li>
             <li><b>Motion answers people.</b><span>Things move when someone acts: a sheet rises, a card lifts, a toast confirms. One orchestrated moment per page at most.</span></li>
             <li><b>Phones first, desktops generous.</b><span>Bottom tab bar and sheets on phones; a roomy, two-pane studio on wide screens.</span></li>
           </ol>
         </section>
 
+        <section id="logo" className="dssec">
+          <h2>Logo</h2>
+          <p className="note measure">
+            The dove symbol is an N whose left stroke is a dove carrying an invitation, with its seal and three lines of sound. Nimantran, STUDIO and
+            निमंत्रण are custom drawings, not a font, so the logo is always drawn from its artwork and never typed out.
+          </p>
+          <div className="dslogos">
+            <figure className="dslogo on-ink wide">
+              <StackedLogo />
+              <figcaption>Primary, with the tagline: gold on ink. The footer and the opening screen.</figcaption>
+            </figure>
+            <figure className="dslogo on-ivory">
+              <FullLogo />
+              <figcaption>Horizontal: maroon on ivory. Headers in light mode.</figcaption>
+            </figure>
+            <figure className="dslogo on-ivory ink">
+              <FullLogo />
+              <figcaption>Or ink on ivory.</figcaption>
+            </figure>
+            <figure className="dslogo on-ink">
+              <FullLogo />
+              <figcaption>Gold on ink. Headers in dark mode.</figcaption>
+            </figure>
+            <figure className="dslogo on-maroon">
+              <FullLogo />
+              <figcaption>Gold on maroon.</figcaption>
+            </figure>
+          </div>
+          <div className="dscols">
+            <div className="dsstack">
+              <h3>Rules</h3>
+              <ul className="dsrules">
+                <li>The logo is always one colour: gold on maroon or ink, maroon or ink on ivory. Gold on ivory is too pale to read, unless it is real gold foil.</li>
+                <li>Smallest size: 280px wide with the tagline, 140px without (60mm and 30mm in print).</li>
+                <li>Keep clear space on every side at least as tall as the letter a.</li>
+              </ul>
+            </div>
+            <div className="dsstack">
+              <h3>Icon</h3>
+              <div className="dsicons-brand" aria-hidden="true">
+                <BrandIcon className="s64" /><BrandIcon className="s32" /><BrandIcon className="s16" />
+              </div>
+              <p className="note">The symbol, simplified, in gold on a maroon tile: the app icon, browser tabs, and the corner of a guest&apos;s invitation page.</p>
+            </div>
+          </div>
+          <h3>Pattern</h3>
+          <div className="dspattern" aria-hidden="true" />
+          <p className="note">A gold arch lattice with leaf motifs, from the brand sheet. On ink and maroon panels it sits at about a tenth of its strength, as a watermark.</p>
+        </section>
+
         <section id="colour" className="dssec">
           <h2>Colour</h2>
+          <div className="dsgroup">
+            <div className="dsgrouphead"><h3>The brand&apos;s four colours</h3><p className="note">From the brand sheet, for screen and print.</p></div>
+            <ul className="swatches">
+              {BRAND_COLOURS.map((c) => (
+                <li key={c.name}>
+                  <span className="chipcolor" style={{ background: c.hex }} />
+                  <span className="swname">{c.name}</span>
+                  <code>{c.hex}</code>
+                  <span className="meta">{c.cmyk}</span>
+                  <span className="meta">{c.use}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
           <p className="note">Swatches follow the theme switch in the header, so you can check both modes here. Ratios are against the page in light mode.</p>
           {COLOURS.map((g) => (
             <div key={g.group} className="dsgroup">
@@ -146,11 +220,11 @@ export default function DesignSystem() {
             </div>
             <div className="face sansface">
               <span className="facesample">Aa</span>
-              <div><b>DM Sans</b><p className="note">Interface, body, labels. Round and calm at small sizes.</p></div>
+              <div><b>Montserrat</b><p className="note">Interface, body, labels. Open and geometric, steady at small sizes.</p></div>
             </div>
             <div className="face devaface">
               <span className="facesample">अ</span>
-              <div><b>Tiro Devanagari · Hind</b><p className="note">हिन्दी और मराठी: शुभ विवाह, साखरपुडा, वाढदिवस.</p></div>
+              <div><b>Poppins</b><p className="note">हिन्दी और मराठी: शुभ विवाह, साखरपुडा, वाढदिवस.</p></div>
             </div>
           </div>
           <ul className="typescale">
