@@ -122,8 +122,8 @@ async function photoArt(url: string, dim: number, w: number, h: number): Promise
 
 /** The card as the guest sees it: the host's photo or paper when they chose one, the template's artwork otherwise. */
 async function cardPanel(d: Design, t: Theme, lay: Layout): Promise<Panel> {
-  // the templates are tall 9:16 cards; the original designs and the scenes are drawn at 3:4
-  const [w, h] = d.doc ? [315, 560] : [390, 520];
+  // the templates and the scenes are tall 9:16 cards (a scene's picture is its whole card); the original designs are drawn at 3:4
+  const [w, h] = d.doc || d.s ? [315, 560] : [390, 520];
   if (lay.bg) {
     try {
       return { w, h, src: await photoArt(lay.bg, lay.dim, w, h) };

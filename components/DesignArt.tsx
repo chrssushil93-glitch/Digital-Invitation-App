@@ -4,19 +4,17 @@ import { artSvg, sampleDates, sampleFor, type Design, type Lang } from "@/lib/de
 import { tplId } from "@/lib/doc";
 
 /**
- * A design's picture wherever designs are listed. A template drawn from a document shows its real card,
- * with sample details for its occasion, or with a host's own (inv) when the picture stands for their
- * invitation; the original designs show their artwork as before.
- *
- * full: the whole 9:16 card (the gallery). Otherwise the card fills the 3:4 frame the original artwork
- * uses, a little more of its top than its foot showing, so lists and fans keep their shape.
+ * A design's picture wherever designs are listed: always the card's own shape, 9:16, the whole card showing.
+ * A template drawn from a document shows its real card, with sample details for its occasion, or with a
+ * host's own (inv) when the picture stands for their invitation; the original designs show their artwork
+ * drawn at the card's shape (lib/designs.ts, artSvg with card).
  */
 export default function DesignArt({
-  d, className = "", full = false, lang = "en", inv, lazy = true,
+  d, className = "", lang = "en", inv, lazy = true,
 }: {
-  d: Design; className?: string; full?: boolean; lang?: Lang; inv?: Partial<InviteData>; lazy?: boolean;
+  d: Design; className?: string; lang?: Lang; inv?: Partial<InviteData>; lazy?: boolean;
 }) {
-  if (!d.doc) return <span className={`art ${className}`} dangerouslySetInnerHTML={{ __html: artSvg(d) }} />;
+  if (!d.doc) return <span className={`art ${className}`} dangerouslySetInnerHTML={{ __html: artSvg(d, { card: true }) }} />;
   const sample = sampleFor(d.c, lang);
   const data: InviteData = {
     ...sample,
@@ -26,7 +24,7 @@ export default function DesignArt({
     design: d.n,
   };
   return (
-    <span className={`art docart${full ? " full" : ""} ${className}`} role="img" aria-label={d.n}>
+    <span className={`art docart ${className}`} role="img" aria-label={d.n}>
       <DocCard inv={data} lang={lang} doc={d.doc} id={tplId(d.n)} lazy={lazy} />
     </span>
   );

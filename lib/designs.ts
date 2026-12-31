@@ -397,23 +397,32 @@ function motifSvg(m: Motif, a: string, b: string): string {
   }
 }
 
-/** SVG artwork for a design. Only constants from this file reach the markup. */
-export function artSvg(d: Design, opts: { noName?: boolean; crop?: boolean } = {}): string {
-  if (d.x === "club") return clubPosterSvg(d.n);
+/** The artwork's height, in units of its 300 width, at the card's own 9:16 shape. */
+const CARD_H = 1600 / 3;
+const u = (n: number) => String(+n.toFixed(2));
+
+/**
+ * SVG artwork for a design. Only constants from this file reach the markup. Drawn 300 x 400; with card, at the
+ * card's 9:16 shape for lists of designs (components/DesignArt.tsx): the same artwork centred on a taller card, a
+ * scene's 9:16 picture, the club's poster with more night sky.
+ */
+export function artSvg(d: Design, opts: { noName?: boolean; crop?: boolean; card?: boolean } = {}): string {
+  const h = opts.card && !opts.crop ? CARD_H : 400;
+  if (d.x === "club") return clubPosterSvg(d.n, { card: h !== 400 });
   if (d.s) {
-    return `<svg viewBox="0 0 300 400" role="img" aria-label="${d.n}" xmlns="http://www.w3.org/2000/svg"><image href="/scenes/${d.s}/thumb.webp" width="300" height="400" preserveAspectRatio="xMidYMid slice"/></svg>`;
+    return `<svg viewBox="0 0 300 ${u(h)}" role="img" aria-label="${d.n}" xmlns="http://www.w3.org/2000/svg"><image href="/scenes/${d.s}/thumb.webp" width="300" height="${u(h)}" preserveAspectRatio="xMidYMid slice"/></svg>`;
   }
   const label = opts.noName
     ? ""
     : `<text x="150" y="310" text-anchor="middle" style="font-family:var(--legacy-display,Georgia,serif)" font-size="24" fill="${d.b}">${d.n}</text>` +
       `<line x1="110" y1="330" x2="190" y2="330" stroke="${d.b}" stroke-width="1.2"/>`;
-  const viewBox = opts.crop ? "20 40 260 230" : "0 0 300 400";
+  const viewBox = opts.crop ? "20 40 260 230" : `0 0 300 ${u(h)}`;
+  const art = motifSvg(d.m, d.a, d.b) + label;
   return (
     `<svg viewBox="${viewBox}" role="img" aria-label="${d.n}" xmlns="http://www.w3.org/2000/svg">` +
-    `<rect width="300" height="400" fill="${d.a}"/>` +
-    `<rect x="14" y="14" width="272" height="372" rx="6" fill="none" stroke="${d.b}" stroke-width="1.5" opacity=".8"/>` +
-    motifSvg(d.m, d.a, d.b) +
-    label +
+    `<rect width="300" height="${u(h)}" fill="${d.a}"/>` +
+    `<rect x="14" y="14" width="272" height="${u(h - 28)}" rx="6" fill="none" stroke="${d.b}" stroke-width="1.5" opacity=".8"/>` +
+    (h === 400 ? art : `<g transform="translate(0 ${u((h - 400) / 2)})">${art}</g>`) +
     `</svg>`
   );
 }

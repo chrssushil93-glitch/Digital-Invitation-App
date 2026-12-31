@@ -54,10 +54,9 @@
 .tplwell::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.35),transparent 60%);pointer-events:none}
 :root[data-theme="dark"] .tplwell::before{background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.05),transparent 60%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tplwell::before{background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.05),transparent 60%)}}
-.tplwell .art{position:relative;width:100%;aspect-ratio:3/4;transform:rotate(var(--tilt,0deg));
+/* every card stands as tall as the well allows */
+.tplwell .art{position:relative;width:81%;transform:rotate(var(--tilt,0deg));
   transition:transform var(--t-slow) var(--ease-out),box-shadow var(--t-slow) var(--ease-out)}
-/* a whole 9:16 card stands as tall as the 3:4 artwork, so it is narrower */
-.tplwell .art.docart.full{width:81%;aspect-ratio:9/16}
 .tgrid>li:nth-child(4n+1) .tplwell .art{--tilt:-.7deg}
 .tgrid>li:nth-child(4n+2) .tplwell .art{--tilt:.5deg}
 .tgrid>li:nth-child(4n+3) .tplwell .art{--tilt:-.3deg}
@@ -151,7 +150,7 @@ dialog.tplview[open]{animation:modalin var(--t-slow) var(--ease-out)}
 .tvmore h3{margin:0;font-family:var(--font-sans);font-size:var(--fs-14);font-weight:500;color:var(--fg-2)}
 .tvmore ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3)}
 .tvmore button{display:grid;gap:6px;width:100%;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:var(--fs-12);text-align:left;cursor:pointer}
-.tvmore .art{width:100%;aspect-ratio:3/4;transition:transform var(--t-base) var(--ease-out),box-shadow var(--t-base) var(--ease-out)}
+.tvmore .art{width:100%;transition:transform var(--t-base) var(--ease-out),box-shadow var(--t-base) var(--ease-out)}
 .tvmore button:hover .art{transform:translateY(-3px);box-shadow:var(--sh-paper-lift)}
 .tvmore button:hover{color:var(--fg)}
 .tvmore button:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:6px}

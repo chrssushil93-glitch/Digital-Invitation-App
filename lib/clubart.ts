@@ -1,6 +1,7 @@
 /**
  * The Midnight Club's poster for galleries and lists: a vintage carnival bill at night. Drawn in the
- * same 300 x 400 frame as the original designs' artwork, from constants only.
+ * same 300 x 400 frame as the original designs' artwork, from constants only; with card, at the card's
+ * 9:16 shape: the fair stands on the same ground, with more night sky above it.
  */
 
 const NIGHT = "#0c1533";
@@ -28,12 +29,13 @@ function rays(cx: number, cy: number, n: number, r: number): string {
   return `<path d="${d}" fill="${NIGHT2}" opacity=".45"/>`;
 }
 
-function stars(): string {
+/** Stars over the sky's top `h` units (n of them), with four sparkles near the top. */
+function stars(n = 34, h = 250): string {
   const r = rng(2027);
   let out = "";
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < n; i++) {
     const x = f(12 + r() * 276);
-    const y = f(10 + r() * 250);
+    const y = f(10 + r() * h);
     out += `<circle cx="${x}" cy="${y}" r="${f(0.5 + r() * 1.2)}" fill="${GOLD}" opacity="${f(0.45 + r() * 0.55)}"/>`;
   }
   const spark = (x: number, y: number, s: number) =>
@@ -86,7 +88,7 @@ function tent(x: number, w: number, h: number, base: number): string {
 }
 
 /** The poster as SVG markup. */
-export function clubPosterSvg(label = "The Midnight Club"): string {
+export function clubPosterSvg(label = "The Midnight Club", opts: { card?: boolean } = {}): string {
   const sign =
     `<rect x="38" y="78" width="224" height="104" rx="8" fill="${VELVET}" stroke="${GOLD}" stroke-width="3"/>` +
     `<rect x="46" y="86" width="208" height="88" rx="5" fill="none" stroke="${GOLD}" stroke-width="1" opacity=".7"/>` +
@@ -105,21 +107,27 @@ export function clubPosterSvg(label = "The Midnight Club"): string {
     const y = f(258 + Math.sin(t * Math.PI) * 18);
     return `<circle cx="${x}" cy="${y}" r="2.2" fill="${i % 2 ? BULB : IVORY}"/>`;
   }).join("");
+  // at 9:16 everything that stands on the ground moves down; the sky, its stars and the moon fill the top
+  const h = opts.card ? 1600 / 3 : 400;
+  const dy = +(h - 400).toFixed(2);
+  const down = (svg: string) => (dy ? `<g transform="translate(0 ${dy})">${svg}</g>` : svg);
   return (
-    `<svg viewBox="0 0 300 400" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">` +
+    `<svg viewBox="0 0 300 ${+h.toFixed(2)}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">` +
     `<defs><radialGradient id="mcsky" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="${NIGHT2}"/><stop offset="1" stop-color="${NIGHT}"/></radialGradient></defs>` +
-    `<rect width="300" height="400" fill="url(#mcsky)"/>` +
-    rays(150, 130, 28, 330) +
-    stars() +
+    `<rect width="300" height="${+h.toFixed(2)}" fill="url(#mcsky)"/>` +
+    down(rays(150, 130, 28, 330)) +
+    (dy ? stars(52, 380) : stars()) +
     `<path d="M246 52a18 18 0 1 0 14 29 15 15 0 1 1-14-29Z" fill="${IVORY}" opacity=".9"/>` +
-    `<path d="M14 258Q150 294 286 258" fill="none" stroke="${GOLD}" stroke-width=".8" opacity=".7"/>` + lights +
-    wheel(78, 306, 58) +
-    tent(168, 74, 62, 372) + tent(222, 64, 48, 372) +
-    `<rect y="370" width="300" height="30" fill="${NIGHT}"/>` +
-    `<path d="M0 370h300" stroke="${GOLD}" stroke-width="1" opacity=".6"/>` +
-    sign + ribbon +
-    `<text x="150" y="390" text-anchor="middle" style="font-family:var(--f-dmsans,Arial,sans-serif)" font-weight="600" font-size="8.5" letter-spacing="2" fill="${GOLD}">ONE NIGHT. FOUR GAMES.</text>` +
-    `<rect x="7" y="7" width="286" height="386" rx="6" fill="none" stroke="${GOLD}" stroke-width="1.2" opacity=".55"/>` +
+    down(
+      `<path d="M14 258Q150 294 286 258" fill="none" stroke="${GOLD}" stroke-width=".8" opacity=".7"/>` + lights +
+      wheel(78, 306, 58) +
+      tent(168, 74, 62, 372) + tent(222, 64, 48, 372) +
+      `<rect y="370" width="300" height="30" fill="${NIGHT}"/>` +
+      `<path d="M0 370h300" stroke="${GOLD}" stroke-width="1" opacity=".6"/>` +
+      sign + ribbon +
+      `<text x="150" y="390" text-anchor="middle" style="font-family:var(--f-dmsans,Arial,sans-serif)" font-weight="600" font-size="8.5" letter-spacing="2" fill="${GOLD}">ONE NIGHT. FOUR GAMES.</text>`,
+    ) +
+    `<rect x="7" y="7" width="286" height="${+(h - 14).toFixed(2)}" rx="6" fill="none" stroke="${GOLD}" stroke-width="1.2" opacity=".55"/>` +
     `</svg>`
   );
 }

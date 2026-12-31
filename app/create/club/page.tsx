@@ -37,7 +37,7 @@ export default async function StartClub() {
       <SiteHeader />
       <main id="main" className="cstart">
         <div className="cstart-art" aria-hidden="true">
-          <DesignArt d={designBy(CLUB)} full lazy={false} />
+          <DesignArt d={designBy(CLUB)} lazy={false} />
         </div>
         <div className="cstart-body">
           <h1 className="pagetitle">The Midnight Club</h1>

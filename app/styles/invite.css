@@ -224,12 +224,9 @@
 .gcard.doc.photobg .dnames.ampfoil .damp,.gcard.doc.photobg .dnames .damp{color:#fff;background:none;text-shadow:0 .3cqw .9cqw rgba(0,0,0,.6),0 0 3cqw rgba(0,0,0,.35)}
 .gcard.doc.photobg .dorn{filter:brightness(0) invert(1) drop-shadow(0 .3cqw .6cqw rgba(0,0,0,.5))}
 .gcard.doc .freelayer{font-family:inherit}
-/* a template's own card standing in for artwork (components/DesignArt.tsx): in the 3:4 frame of the
-   original designs, showing a little more of its top than its foot; or whole (.full, the gallery) */
+/* a template's own card standing in for artwork (components/DesignArt.tsx): the whole card, in the frame's shape */
 .art.docart{border:0}
-.art.docart>.gcard{margin-top:-18.7%;border-radius:0;pointer-events:none}
-.art.docart.full{aspect-ratio:9/16;border-radius:5.5% / 3.094%}
-.art.docart.full>.gcard{margin-top:0;border-radius:inherit}
+.art.docart>.gcard{border-radius:inherit;pointer-events:none}
 
 /* the word joining the names in a hairline ring (NamesOpt.amp.ring), as on an engraved monogram */
 .gcard.doc .dnames .damp.ring{position:relative;display:inline-grid;place-items:center;box-sizing:border-box;width:1.62em;height:1.62em;

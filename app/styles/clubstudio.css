@@ -20,9 +20,12 @@
     gap: clamp(32px, 6vw, 88px);
     padding-top: var(--sp-12, 48px);
   }
+  .cstart-art {
+    width: min(100%, 340px);
+  }
 }
 .cstart-art {
-  width: min(100%, 420px);
+  width: min(100%, 240px);
   justify-self: center;
   transform: rotate(-1.5deg);
   filter: drop-shadow(0 24px 40px rgba(20, 12, 30, 0.35));

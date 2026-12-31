@@ -144,7 +144,7 @@ export function TemplateStep({
             return (
               <li key={d.n}>
                 <a className="tpcard tplink" href="/create/club" style={{ "--wa": d.a } as CSSProperties}>
-                  <span className="tplwell"><DesignArt d={d} full lang={ed.lang} /></span>
+                  <span className="tplwell"><DesignArt d={d} lang={ed.lang} /></span>
                   <span className="tpinfo">
                     <span className="tpname">{d.n}</span>
                     <span className="tpmeta">
@@ -164,7 +164,7 @@ export function TemplateStep({
                 style={{ "--wa": d.a } as CSSProperties}
               >
                 <span className="tplwell">
-                  <DesignArt d={d} full lang={ed.lang} inv={own || same ? { ...ed.inv, occ: same ? ed.inv.occ : d.c } : undefined} />
+                  <DesignArt d={d} lang={ed.lang} inv={own || same ? { ...ed.inv, occ: same ? ed.inv.occ : d.c } : undefined} />
                   {on && <span className="tpon" aria-hidden="true"><Check /></span>}
                 </span>
                 <span className="tpinfo">

@@ -10,7 +10,8 @@ section.block{padding-block:clamp(2.2rem,6vw,3.5rem);border-top:1px solid var(--
 .how li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem}
 .how p{color:var(--muted);font-size:.98rem;margin-top:.3rem}
 .hownum{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--maroon);color:var(--on-maroon);font-weight:700;margin-bottom:.7rem}
-.art{display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+/* a design's picture (components/DesignArt.tsx): always the card's own 9:16 shape, with its round corners */
+.art{display:block;aspect-ratio:9/16;border-radius:5.5% / 3.094%;overflow:hidden;border:1px solid var(--line)}
 .art svg{width:100%;height:100%;display:block}
 .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.6rem 2.2rem;margin-top:1.6rem}
 .feat p{color:var(--muted);font-size:.98rem;margin-top:.3rem}
